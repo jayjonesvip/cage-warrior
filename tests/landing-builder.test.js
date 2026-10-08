@@ -3,12 +3,31 @@ const LOGIC=require('../js/game-logic.js'),social=require('../js/cage-social.js'
 const source=fs.readFileSync(require.resolve('../js/game.js'),'utf8'),landingSource=fs.readFileSync(require.resolve('../js/landing.js'),'utf8');
 function landingHarness(state={},sharedFeed={configured:()=>true,loadChampionship:async()=>null,loadFeed:async()=>[]}){
  const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{dataset:{},style:{},classList:{add(){},remove(){}},removeAttribute(){}});return nodes.get(key)};
- const intervals=new Set(),entries=[];let champ=null;
+ const intervals=new Set(),entries=[],events=[];let champ=null;
  const ctx={document:{hidden:false,body:{classList:{remove(){}}}},setTimeout,clearTimeout,setInterval:fn=>{intervals.add(fn);return fn},clearInterval:fn=>intervals.delete(fn)};
  vm.createContext(ctx);vm.runInContext(landingSource,ctx);
- const feature=ctx.CAGE_LANDING.createLandingFeature({$,logic:LOGIC,getState:()=>state,getChampionship:()=>champ,setChampionship:value=>champ=value,sharedFeed,sharedUi:{isCurrentChampion:()=>false},trackEvent(){},tap(){},onEntered:mode=>entries.push(mode)});
- return {feature,$,ctx,state,intervals,entries};
+ const feature=ctx.CAGE_LANDING.createLandingFeature({$,logic:LOGIC,getState:()=>state,getChampionship:()=>champ,setChampionship:value=>champ=value,sharedFeed,sharedUi:{isCurrentChampion:()=>false},trackEvent:(name,parameters)=>events.push({name,parameters}),tap(){},onEntered:mode=>entries.push(mode)});
+ return {feature,$,ctx,state,intervals,entries,events};
 }
+test('first pack tracks a visible new-player offer once and deduplicates career entry clicks',()=>{
+ const h=landingHarness();let notify,disconnected=0;
+ h.ctx.IntersectionObserver=class{constructor(callback){notify=callback}observe(){}disconnect(){disconnected++}};
+ h.feature.render();assert.equal(h.$('#landingFirstPack').hidden,false);
+ assert.equal(h.events.length,0);
+ notify([{isIntersecting:true,intersectionRatio:.3}]);assert.equal(h.events.length,0);
+ notify([{isIntersecting:true,intersectionRatio:.8}]);h.feature.render();notify([{isIntersecting:true,intersectionRatio:1}]);
+ assert.equal(h.events.filter(e=>e.name==='landing_first_pack_viewed').length,1);
+ h.feature.enter({entryPoint:'first_pack'});h.feature.enter({entryPoint:'first_pack'});
+ assert.equal(h.events.filter(e=>e.name==='landing_first_pack_clicked').length,1);
+ assert.equal(h.events.filter(e=>e.name==='landing_enter').length,1);
+ assert.equal(h.$('#landingFirstPackBtn').disabled,true);assert.ok(disconnected>0);
+});
+test('returning careers and automatically resumed builds do not advertise or track the first pack',()=>{
+ for(const state of [{nameLocked:true,fighterCity:'boston',fighterStyle:'striker',fighterAvatar:'fighter-01'},{fighterCity:'boston'}]){
+  const h=landingHarness(state);h.feature.render();assert.equal(h.$('#landingFirstPack').hidden,true);
+  h.feature.resumeBuild();assert.equal(h.events.some(e=>e.name.startsWith('landing_first_pack_')),false);
+ }
+});
 test('landing displays dated actual feed text and rejects stale, future and malformed posts',async()=>{
  const now=Date.now(),post={author_handle:'CageReporter',created_at:new Date(now-120000).toISOString(),body:'@Rookie signed with Cage Grind.'};
  const h=landingHarness({}, {configured:()=>true,loadChampionship:async()=>({champion_handle:'Champion',defenses:3}),loadFeed:async()=>[post]});

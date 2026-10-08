@@ -10,6 +10,19 @@
   function createLandingFeature(options){
     const {$,logic,getState,getRank,getChampionship,setChampionship,sharedFeed,sharedUi,trackEvent,tap,onEntered,onChampionshipChange}=options;
     let mode='new',entered=false,championshipLoaded=false,championshipUnavailable=false,championshipPending=false,activityPending=false,activityLoaded=false,activityUnavailable=false,activityPosts=[],refreshTimer=null;
+    let firstPackViewed=false,firstPackObserver=null;
+    function recordFirstPackView(){
+      if(firstPackViewed||entered||mode!=='new'||document.hidden||$('#landingPage').hidden)return;
+      firstPackViewed=true;firstPackObserver?.disconnect();trackEvent('landing_first_pack_viewed',{career_state:mode,reward_requirement:'first_win'});
+    }
+    function renderFirstPack(){
+      const card=$('#landingFirstPack');card.hidden=mode!=='new';
+      if(card.hidden||entered){firstPackObserver?.disconnect();firstPackObserver=null;return}
+      if(firstPackViewed||firstPackObserver)return;
+      if(typeof IntersectionObserver==='function'){
+        firstPackObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>=.5))recordFirstPackView()},{threshold:.5});firstPackObserver.observe(card);
+      }else recordFirstPackView();
+    }
     function renderChampionship(){
       const proof=logic.landingChampionshipProof(championshipUnavailable?null:getChampionship(),championshipLoaded,championshipUnavailable);
       $('#landingChampionName').textContent=proof.heading;$('#landingChampionMeta').textContent=proof.state==='offline'?'You can still build your fighter.':proof.meta;
@@ -32,7 +45,7 @@
       $('#landingDetailOne').textContent=returning?`LEVEL ${state.level}`:building?'PROGRESS SAVED':'FREE TO PLAY';
       $('#landingDetailTwo').textContent=returning?`${state.wins}-${state.losses} PRO`:building?'FINISH YOUR FIGHTER':'NO DOWNLOAD';
       $('#landingDetailThree').textContent=returning?(champion?'WORLD CHAMPION':getRank?.()||'CAREER ACTIVE'):building?'SAVES AUTOMATICALLY':'PLAY INSTANTLY';
-      renderChampionship();renderActivity();
+      renderFirstPack();renderChampionship();renderActivity();
     }
     async function withDeadline(load){
       let timer;try{return await Promise.race([Promise.resolve().then(load),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Landing update timed out')),8000)})])}finally{clearTimeout(timer)}
@@ -57,8 +70,10 @@
       loadChampionship();loadActivity();
       refreshTimer=setInterval(()=>{if(!document.hidden&&!entered){loadChampionship(true);loadActivity()}},60000);
     }
-    function enter({automatic=false}={}){
-      if(entered)return;entered=true;if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
+    function enter({automatic=false,entryPoint='landing'}={}){
+      if(entered)return;
+      if(!automatic&&mode==='new'&&entryPoint==='first_pack'){recordFirstPackView();trackEvent('landing_first_pack_clicked',{career_state:mode,reward_requirement:'first_win'})}
+      entered=true;firstPackObserver?.disconnect();$('#landingFirstPackBtn').disabled=true;if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
       const page=$('#landingPage'),button=$('#landingEnterBtn'),entryMode=mode;button.disabled=true;trackEvent('landing_enter',{career_state:entryMode,automatic});if(!automatic)tap();page.classList.add('leaving');
       const finish=()=>{page.hidden=true;page.classList.remove('leaving');document.body.classList.remove('landing-active');$('#app').removeAttribute('aria-hidden');$('.screen[data-screen="home"]').scrollTop=0;trackEvent('game_screen_view',{screen_name:'home',entry_point:automatic?'build_resume':'landing'});onEntered(entryMode)};
       if(automatic)finish();else setTimeout(finish,230);
