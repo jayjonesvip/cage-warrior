@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050a12">
+<meta name="description" content="Compare Striker, Balanced and Grappler builds in Cage Grind. Test a custom 20-point fighter and see your style bonuses before you commit to a career.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cage Grind">
+<meta property="og:url" content="https://cagegrind.com/fighter-builds.html">
+<meta property="og:title" content="MMA Fighter Build Calculator | Cage Grind">
+<meta property="og:description" content="Compare Striker, Balanced and Grappler builds in Cage Grind. Test a custom 20-point fighter and see your style bonuses before you commit to a career.">
+<meta property="og:image" content="https://cagegrind.com/assets/cage-grind-social-card.png">
+<meta property="og:image:alt" content="Cage Grind. Build the fighter. Live the career.">
+<meta name="twitter:card" content="summary_large_image">
+<title>MMA Fighter Build Calculator | Cage Grind</title>
+<link rel="canonical" href="https://cagegrind.com/fighter-builds.html">
+<link rel="icon" href="assets/app-icon-192.png" type="image/png">
+<link rel="stylesheet" href="css/info-pages.css?v=2.7.238">
+<script defer src="js/game-logic.js?v=2.7.238"></script>
+<script defer src="js/onboarding.js?v=2.7.238"></script>
+<script defer src="js/build-planner.js?v=2.7.238"></script>
+</head>
+<body>
+<header>
+  <nav aria-label="Site navigation">
+    <a class="brand" href="./"><img src="assets/cage-grind-logo.png" alt="Play Cage Grind"></a>
+    <a href="how-to-play.html">How to play</a>
+  </nav>
+  <h1 aria-current="page">MMA fighter build calculator</h1>
+  <p>Spend 20 points to preview your Cage Grind style bonus before the tryout.</p>
+</header>
+<main>
+  <section id="planner" hidden>
+    <h2>Try a starting build</h2>
+    <div role="group" aria-label="Starting build">
+      <button type="button" data-build="striker">Striker</button>
+      <button type="button" data-build="balanced">Balanced</button>
+      <button type="button" data-build="grappler">Grappler</button>
+    </div>
+    <label>Power <input name="power" type="range" min="2" max="8"><b></b></label>
+    <label>Speed <input name="speed" type="range" min="2" max="8"><b></b></label>
+    <label>Chin <input name="chin" type="range" min="2" max="8"><b></b></label>
+    <label>Cardio <input name="cardio" type="range" min="2" max="8"><b></b></label>
+    <output aria-live="polite"><b></b><span></span></output>
+    <p>Use Customize attributes in the game to copy your build. This preview won’t change your save.</p>
+    <a class="play-link" href="./">PLAY CAGE GRIND →</a>
+  </section>
+  <noscript><p>Enable JavaScript to try custom builds. You can compare all three starting builds below.</p></noscript>
+  <section>
+    <h2>Striker, Balanced or Grappler?</h2>
+    <table>
+      <caption>Starting points before style bonuses</caption>
+      <thead><tr><th scope="col">Stat</th><th scope="col">Striker</th><th scope="col">Balanced</th><th scope="col">Grappler</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Power</th><td>7</td><td>5</td><td>4</td></tr>
+        <tr><th scope="row">Speed</th><td>6</td><td>5</td><td>3</td></tr>
+        <tr><th scope="row">Chin</th><td>4</td><td>5</td><td>6</td></tr>
+        <tr><th scope="row">Cardio</th><td>3</td><td>5</td><td>7</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Pick Striker</strong> if you want to chase an early finish. You start with 8 Power and 7 Speed after bonuses. With only 3 Cardio, a fast pace is a gamble if the fight goes the distance.</p>
+    <p><strong>Pick Balanced</strong> if you’re still learning how to call a fight. You get the same Striker bonus, but trade two points of Power and one of Speed for a stronger Chin and more Cardio.</p>
+    <p><strong>Pick Grappler</strong> if you want to win through control and submissions. The bonus takes Cardio to 8 and Power to 5. Speed stays at 3, the lowest of the three presets.</p>
+  </section>
+  <section>
+    <h2>Why does Balanced get Striker bonuses?</h2>
+    <p>Each stat starts between 2 and 8. Add Chin and Cardio together. If that total reaches 11 out of your 20 points, your fighter is a Grappler and gains +1 Power and +1 Cardio. Otherwise you get +1 Power and +1 Speed as a Striker. Balanced splits the points 10–10, and ties go to the Striker.</p>
+    <p>Try moving one point from Speed to Cardio on Balanced. Your base stats become 5, 4, 5 and 6. That one switch gives you a Grappler with 6 Power, 4 Speed, 5 Chin and 7 Cardio after bonuses.</p>
+    <p>Your starting choices lock when you accept the tryout. After signing, use <a href="how-to-play.html#training">free sparring with Coach Vega</a> to test a new pace before you spend energy on a ranked opponent.</p>
+  </section>
+</main>
+<footer>
+  <a class="play-link" href="./">PLAY CAGE GRIND →</a>
+  <nav aria-label="More information"><a href="how-to-play.html#fight-plan">Fight plans and Quick Sim</a><a href="privacy.html">Privacy</a><a href="https://facebook.com/CageGrind" target="_blank" rel="noopener noreferrer">Facebook</a></nav>
+</footer>
+<script>
+  if(location.protocol==='file:')document.querySelectorAll('a[href="./"]').forEach(link=>link.href='index.html');
+</script>
+</body>
+</html>
