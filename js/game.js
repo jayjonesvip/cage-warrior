@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.230';
+  const ICON_ASSET_VERSION = '2.7.232';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -353,7 +353,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
       const normalizePlan=value=>{const plan=value&&typeof value==='object'?value:{};return {pace:['slow','fast'].includes(plan.pace)?plan.pace:'slow',offense:['conservative','aggressive'].includes(plan.offense)?plan.offense:'conservative',tactics:['stick','adapt'].includes(plan.tactics)?plan.tactics:'stick'}};s.fightPlanPreference=normalizePlan(source.fightPlanPreference);s.sparringPlan=normalizePlan(source.sparringPlan);s.sparringTarget=/^[0-9a-f-]{36}$/i.test(String(source.sparringTarget||''))?source.sparringTarget:'';const savedSpar=source.lastSparringReport&&typeof source.lastSparringReport==='object'?source.lastSparringReport:null;s.lastSparringReport=savedSpar&&['A','B','C','D'].includes(savedSpar.grade)?{createdAt:Math.max(0,Math.floor(Number(savedSpar.createdAt))||0),target:String(savedSpar.target||'').slice(0,64),opponent:String(savedSpar.opponent||'').slice(0,32),opponentMeta:String(savedSpar.opponentMeta||'').slice(0,60),grade:savedSpar.grade,plan:normalizePlan(savedSpar.plan),recognition:String(savedSpar.recognition||'').slice(0,180),headline:String(savedSpar.headline||'').slice(0,120),attribute:String(savedSpar.attribute||'').slice(0,20),attributeAdvice:String(savedSpar.attributeAdvice||'').slice(0,160),planAdvice:String(savedSpar.planAdvice||'').slice(0,180)}:null;delete s.opponentFilter;delete s.fightModePreference;
       const pendingTitle=source.pendingChampionshipResult&&typeof source.pendingChampionshipResult==='object'?source.pendingChampionshipResult:null;s.pendingChampionshipResult=pendingTitle&&Number.isSafeInteger(Number(pendingTitle.challengeId))&&/^[0-9a-f-]{36}$/i.test(String(pendingTitle.challengerId||''))?{challengeId:Number(pendingTitle.challengeId),challengerId:String(pendingTitle.challengerId),challengerWon:pendingTitle.challengerWon===true,mode:['challenge','defense','rematch'].includes(pendingTitle.mode)?pendingTitle.mode:'challenge'}:null;
       delete s.focusTextDeck;delete s.lastFocusTextId;delete s.focusInterruptionDeck;delete s.lastFocusInterruptionId;
-      s.socialAccountCreated=typeof source.socialAccountCreated==='boolean'?source.socialAccountCreated:(Number(s.fans)||0)>0;s.socialFeed=Array.isArray(s.socialFeed)?s.socialFeed.filter(p=>p&&typeof p==='object').slice(0,30):[];s.socialCycle=Math.max(0,Math.floor(Number(s.socialCycle))||0);s.socialPostedCycle=clamp(Math.floor(Number(s.socialPostedCycle))||0,0,s.socialCycle);s.socialSerial=Math.max(s.socialFeed.length,Math.floor(Number(s.socialSerial))||0);s.socialLastReadSerial=source.socialLastReadSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastReadSerial))||0,0,s.socialSerial);s.socialLastMentionSerial=source.socialLastMentionSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastMentionSerial))||0,0,s.socialSerial);s.socialProfileId=typeof source.socialProfileId==='string'&&/^[0-9a-f-]{36}$/i.test(source.socialProfileId)?source.socialProfileId:'';s.socialLastRemotePostId=Math.max(0,Math.floor(Number(source.socialLastRemotePostId))||0);s.socialLastRemoteMentionPostId=source.socialLastRemoteMentionPostId===undefined?s.socialLastRemotePostId:Math.max(0,Math.floor(Number(source.socialLastRemoteMentionPostId))||0);s.socialConsumedChallengePostIds=Array.isArray(source.socialConsumedChallengePostIds)?[...new Set(source.socialConsumedChallengePostIds.filter(id=>typeof id==='string'&&/^shared-\d+$/.test(id)))].slice(-100):[];const savedChallengeResults=source.socialChallengeResults&&typeof source.socialChallengeResults==='object'&&!Array.isArray(source.socialChallengeResults)?source.socialChallengeResults:{};s.socialChallengeResults=Object.fromEntries(Object.entries(savedChallengeResults).filter(([id,winner])=>/^shared-\d+$/.test(id)&&typeof winner==='string'&&winner.length<=33).slice(-100));s.socialRemoteInitialized=source.socialRemoteInitialized===true;s.socialFollowingCount=Math.max(0,Math.floor(Number(source.socialFollowingCount))||0);const savedHeadlineCounts=source.socialHeadlineCounts&&typeof source.socialHeadlineCounts==='object'&&!Array.isArray(source.socialHeadlineCounts)?source.socialHeadlineCounts:{};s.socialHeadlineCounts={};for(const key of ['fightWin','fightStreak','fightLoss','lowerLevelWin','hurtWin','hurtLoss'])s.socialHeadlineCounts[key]=Math.max(0,Math.floor(Number(savedHeadlineCounts[key]))||0);s.ceoEvents=Array.isArray(source.ceoEvents)?[...new Set(source.ceoEvents.filter(key=>typeof key==='string'&&key.length<=40))].slice(-40):[];s.ceoBonusDate=typeof source.ceoBonusDate==='string'?source.ceoBonusDate:'';s.lastTitleLossSeenId=Math.max(0,Math.floor(Number(source.lastTitleLossSeenId))||0);s.hasHeldWorldTitle=source.hasHeldWorldTitle===true;if(!s.socialAccountCreated)s.socialFollowingCount=0;
+      s.socialAccountCreated=typeof source.socialAccountCreated==='boolean'?source.socialAccountCreated:(Number(s.fans)||0)>0;s.socialFeed=Array.isArray(s.socialFeed)?s.socialFeed.filter(p=>p&&typeof p==='object').slice(0,30):[];s.socialCycle=Math.max(0,Math.floor(Number(s.socialCycle))||0);s.socialPostedCycle=clamp(Math.floor(Number(s.socialPostedCycle))||0,0,s.socialCycle);s.socialSerial=Math.max(s.socialFeed.length,Math.floor(Number(s.socialSerial))||0);s.socialLastReadSerial=source.socialLastReadSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastReadSerial))||0,0,s.socialSerial);s.socialLastMentionSerial=source.socialLastMentionSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastMentionSerial))||0,0,s.socialSerial);s.socialProfileId=typeof source.socialProfileId==='string'&&/^[0-9a-f-]{36}$/i.test(source.socialProfileId)?source.socialProfileId:'';s.socialLastRemotePostId=Math.max(0,Math.floor(Number(source.socialLastRemotePostId))||0);s.socialLastRemoteMentionPostId=source.socialLastRemoteMentionPostId===undefined?s.socialLastRemotePostId:Math.max(0,Math.floor(Number(source.socialLastRemoteMentionPostId))||0);s.socialConsumedChallengePostIds=Array.isArray(source.socialConsumedChallengePostIds)?[...new Set(source.socialConsumedChallengePostIds.filter(id=>typeof id==='string'&&/^shared-\d+$/.test(id)))].slice(-100):[];const savedChallengeResults=source.socialChallengeResults&&typeof source.socialChallengeResults==='object'&&!Array.isArray(source.socialChallengeResults)?source.socialChallengeResults:{};s.socialChallengeResults=Object.fromEntries(Object.entries(savedChallengeResults).filter(([id,winner])=>/^shared-\d+$/.test(id)&&typeof winner==='string'&&winner.length<=33).slice(-100));s.socialRemoteInitialized=source.socialRemoteInitialized===true;s.socialFollowingCount=Math.max(0,Math.floor(Number(source.socialFollowingCount))||0);const savedHeadlineCounts=source.socialHeadlineCounts&&typeof source.socialHeadlineCounts==='object'&&!Array.isArray(source.socialHeadlineCounts)?source.socialHeadlineCounts:{};s.socialHeadlineCounts={};for(const key of ['fightWin','fightStreak','fightLoss','lowerLevelWin','hurtWin','hurtLoss',...Object.keys(STRINGS.social.ringside)])s.socialHeadlineCounts[key]=Math.max(0,Math.floor(Number(savedHeadlineCounts[key]))||0);s.ceoEvents=Array.isArray(source.ceoEvents)?[...new Set(source.ceoEvents.filter(key=>typeof key==='string'&&key.length<=40))].slice(-40):[];s.ceoBonusDate=typeof source.ceoBonusDate==='string'?source.ceoBonusDate:'';s.lastTitleLossSeenId=Math.max(0,Math.floor(Number(source.lastTitleLossSeenId))||0);s.hasHeldWorldTitle=source.hasHeldWorldTitle===true;if(!s.socialAccountCreated)s.socialFollowingCount=0;
       s.roster.forEach(opponent=>delete opponent.reward);
       s.fighterStyle=normalizeMajorArchetype(s.fighterStyle);
       s.rosterSerial=Math.max(0,Number(s.rosterSerial)||0);s.circuitLossStreak=Math.max(0,Math.floor(Number(source.circuitLossStreak))||0);s.fighterStyle=['striker','grappler'].includes(s.fighterStyle)?s.fighterStyle:'';s.fighterCity=['phoenix','los-angeles','chicago','new-york','miami','houston','cleveland','seattle','new-orleans','hawaii','boston','atlanta','san-francisco','denver','tampa-bay','philadelphia','san-antonio','las-vegas','portland','baltimore'].includes(s.fighterCity)?s.fighterCity:'';s.fighterAvatar=fighterAvatars.some(a=>a.id===s.fighterAvatar)?s.fighterAvatar:'';const avatar=fighterAvatars.find(a=>a.id===s.fighterAvatar);s.fighterBaseStats=avatar&&validFighterAllocation(s.fighterBaseStats)?Object.assign({},s.fighterBaseStats):avatar?Object.assign({},avatar.stats):null;if(avatar&&!s.fighterStyle)s.fighterStyle=LOGIC.fighterArchetypeFromStats(s.fighterBaseStats);if(!avatar)s.fighterStyle='';s.fighterDraftAvatar=!avatar&&fighterAvatars.some(a=>a.id===source.fighterDraftAvatar)?source.fighterDraftAvatar:'';s.fighterDraftStats=avatar?null:onboarding.draftStats(source.fighterDraftStats);delete s.milestones;s.roster=Array.isArray(s.roster)?s.roster.filter(o=>!o.championship&&!o.globalChampionship):[];const ownedFight=s.gear.filter(id=>itemCategory(id)==='Fight Gear');s.equippedGear=trimCategoryLoadout(source.equippedGear,ownedFight,['Fight Gear']);const ownedPerks=s.gear.filter(id=>itemCategory(id)&&itemCategory(id)!=='Fight Gear'),savedPerks=Array.isArray(source.equippedPerks)?source.equippedPerks:ownedPerks.slice().sort((a,b)=>perkValue(b)-perkValue(a));s.equippedPerks=trimCategoryLoadout(savedPerks,ownedPerks,LOADOUT_CATEGORIES.slice(1));s.leagueInitialized=source.leagueInitialized===true;
@@ -1017,20 +1017,82 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     const firstFollowers=firstAccount?changeFollowers(5):0;if(firstAccount)trackEvent('social_account_created',{followers_awarded:firstFollowers});if(firstAccount&&!state.debut){toast(`CAGE FEED ACCOUNT CREATED · +${firstFollowers} FOLLOWERS`,'#6ed7ff');sfx.win()}saveState();
   }
   function drawSocialHeadline(key,entries){
-    const pool=(Array.isArray(entries)?entries:[entries]).filter(entry=>entry?.profile==='media');if(!pool.length)return null;
-    const count=Math.max(0,Math.floor(Number(state.socialHeadlineCounts?.[key]))||0),deck=[...pool],batch=Math.floor(count/pool.length),random=seededRandom(hashSeed(`reporter-posts|${state.socialProfileId||state.name}|${key}|${batch}`));
-    for(let index=deck.length-1;index>0;index--){const swap=Math.floor(random()*(index+1));[deck[index],deck[swap]]=[deck[swap],deck[index]]}
-    state.socialHeadlineCounts=state.socialHeadlineCounts&&typeof state.socialHeadlineCounts==='object'?state.socialHeadlineCounts:{};state.socialHeadlineCounts[key]=count+1;return deck[count%deck.length];
+    const pool=(Array.isArray(entries)?entries:[entries]).filter(entry=>entry?.profile==='media');
+    if(!pool.length)return null;
+    const count=Math.max(0,Math.floor(Number(state.socialHeadlineCounts?.[key]))||0),batch=Math.floor(count/pool.length);
+    function shuffled(index){
+      const deck=[...pool],random=seededRandom(hashSeed(`reporter-posts|${state.socialProfileId||state.name}|${key}|${index}`));
+      for(let i=deck.length-1;i>0;i--){const swap=Math.floor(random()*(i+1));[deck[i],deck[swap]]=[deck[swap],deck[i]]}
+      return deck;
+    }
+    const deck=shuffled(batch),slot=count%deck.length;
+    // Only the first two slots can swap. The previous deck's last card stays reproducible after reload.
+    if(batch&&slot<2&&deck.length>2&&deck[0]===shuffled(batch-1).at(-1))[deck[0],deck[1]]=[deck[1],deck[0]];
+    state.socialHeadlineCounts=state.socialHeadlineCounts&&typeof state.socialHeadlineCounts==='object'?state.socialHeadlineCounts:{};
+    state.socialHeadlineCounts[key]=count+1;
+    return deck[slot];
+  }
+  function ringsideStory(data,values){
+    const {bout,win,priorMeeting}=data;
+    const rounds=bout.rounds,method=bout.method,round=bout.finishRound,clock=bout.finishClock;
+    const player='@'+String(values.name).replace(/^@/,''),opponent=values.opponent;
+    const finish=method.includes('KO')?method:method.toLowerCase();
+    Object.assign(values,{winner:win?player:opponent,loser:win?opponent:player,finish,round,clock,ordinal:['','first','second','third'][round]});
+    if(bout.forfeited||method==='FORFEIT')return 'forfeit';
+    if(bout.haymakerMiss)return 'countered';
+    if(win&&bout.lastChanceLanded)return 'finalSwing';
+    if(win&&priorMeeting&&!priorMeeting.won&&priorMeeting.method!=='FORFEIT')return 'payback';
+    if(bout.feedChallengePostId)return 'callout';
+    if(win&&bout.comeback){
+      const lost=rounds.slice(0,-1).find(r=>r.scoreP<r.scoreO);
+      if(lost){values.lostRound=lost.round;return 'rally'}
+    }
+    if(win&&bout.upset)return 'upset';
+    if(method==='SPLIT DECISION')return 'split';
+    if(round===3&&/^0:[0-5]\d$/.test(clock)&&!method.includes('DECISION'))return 'late';
+    const drops=bout.totals?.[win?'player':'opp']?.kd;
+    if(drops>=2){values.drops=drops;return 'knockdowns'}
+    if(win&&bout.mode==='live'){
+      const changed=rounds.find((r,i)=>i>0&&r.gamePlan&&rounds[i-1].gamePlan&&
+        ['pace','offense','tactics'].some(key=>r.gamePlan[key]!==rounds[i-1].gamePlan[key]));
+      if(changed){values.cornerRound=changed.round-1;values.restartRound=changed.round;return 'adjustment'}
+    }
+    if(method==='UNANIMOUS DECISION'){
+      return rounds.length===3&&rounds.every(r=>win?r.scoreP>r.scoreO:r.scoreO>r.scoreP)?'sweep':'cards';
+    }
+    if(method==='SUBMISSION'&&bout.submissionMove?.name){values.move=bout.submissionMove.name.toLowerCase();return 'tap'}
+    if(method==='KO'||method==='TKO')return round===1?'firstRound':'stoppage';
+    return null;
+  }
+  function careerHeadline(key,values){
+    const pool=STRINGS.social.ringside[key],index=hashSeed(key+'|'+state.name)%pool.length;
+    return copyText(pool[index],{name:state.name,...values});
   }
   function openSocialCycle(type,data={}){
     if(!ensureSocialFeed())return;state.socialCycle=Math.max(1,state.socialCycle+1);
-    const name=state.name,posts=[],cycles=STRINGS.social.cycles,addHeadline=(key,entries,values)=>{const headline=drawSocialHeadline(key,entries),reporterValues=Object.assign({},values,{name:`@${String(values.name||name).replace(/^@/,'')}`});if(headline)posts.push(...copyPosts([headline],reporterValues))};
+    const name=state.name,posts=[],cycles=STRINGS.social.cycles,stories=STRINGS.social.ringside;
     if(type==='fight'){
-      const values={name,opponent:data.opponent,finish:String(data.method||'decision').toUpperCase(),winStreak:data.winStreak,titleSuffix:data.title?` The new ${data.title} champion has arrived.`:''};
-      if(data.win&&data.lowerLevelWin)addHeadline('lowerLevelWin',cycles.lowerLevelWin,Object.assign(values,{followersLost:fmt(Math.abs(Number(data.followersLost)||0)),fighterLevel:Math.max(1,Number(data.fighterLevel)||state.level),opponentLevel:Math.max(1,Number(data.opponentLevel)||1)}));
-      else if(data.win){const key=data.winStreak>=2?'fightStreak':'fightWin',entries=key==='fightStreak'?cycles.fightStreakHeadline:cycles[key];addHeadline(key,entries,values)}
-      else addHeadline('fightLoss',cycles.fightLoss,values);
-      if(['BATTERED','BANGED UP'].includes(data.startingHealthTier)){const hurtPrefix=drawSocialHeadline(data.win?'hurtWin':'hurtLoss',cycles.fightingHurt[data.win?'win':'loss']);if(hurtPrefix)for(const post of posts)if(post.profile==='media')post.text=hurtPrefix.text+post.text;}
+      const values={name,opponent:data.opponent,finish:String(data.method||'decision').toUpperCase(),winStreak:data.winStreak,titleSuffix:data.title?` The new ${data.title} champion has arrived.`:'',priorStreak:data.priorStreak,nextWin:data.priorStreak+1};
+      let key=data.win?'fightWin':'fightLoss';
+      if(data.win&&data.lowerLevelWin){
+        key=data.followersLost===0?'mismatch':'lowerLevelWin';
+        Object.assign(values,{followersLost:fmt(Math.abs(Number(data.followersLost)||0)),fighterLevel:Math.max(1,Number(data.fighterLevel)||state.level),opponentLevel:Math.max(1,Number(data.opponentLevel)||1)});
+      }else if(data.bout)key=ringsideStory(data,values)||key;
+      values.name='@'+String(name).replace(/^@/,'');
+      const draw=category=>drawSocialHeadline(category,stories[category]?.map(text=>({profile:'media',text}))||cycles[category]);
+      const headline=draw(key);
+      if(!headline)return;
+      const [post]=copyPosts([headline],values);
+      if(['BATTERED','BANGED UP'].includes(data.startingHealthTier)){
+        const prefix=drawSocialHeadline(data.win?'hurtWin':'hurtLoss',cycles.fightingHurt[data.win?'win':'loss']);
+        if(prefix&&prefix.text.length+post.text.length<=280)post.text=prefix.text+post.text;
+      }
+      const streak=data.win?(data.winStreak>=2&&'streak'):(data.priorStreak>=3&&'snapped');
+      if(streak){
+        const [note]=copyPosts([draw(streak)],values);
+        if(post.text.length+note.text.length+1<=280)post.text+=' '+note.text;
+      }
+      posts.push(post);
     }
     const reporterPosts=posts.filter(post=>post.profile==='media');if(reporterPosts.length){addSocialPosts(reporterPosts);saveState();renderSocial();queueSharedPosts(reporterPosts.map(post=>({kind:'reporter',body:post.text})))}
   }
@@ -1398,8 +1460,9 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   }
 
   function selectFightMoment({side,type,landed,kd,playerCondition,oppCondition}){
-    if(side==='player'&&kd||oppCondition<=38)return 'opponentHurt';
-    if(side==='opp'&&kd||playerCondition<=38)return 'playerHurt';
+    if(kd)return side==='player'?'opponentHurt':'playerHurt';
+    if(playerCondition<=38&&playerCondition<oppCondition)return 'playerHurt';
+    if(oppCondition<=38)return 'opponentHurt';
     if(side==='opp'&&landed&&type==='takedown')return 'opponentShot';
     if(side==='player'&&landed&&type==='takedown')return 'topControl';
     if(side==='opp'&&landed)return 'underPressure';
@@ -1410,18 +1473,24 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     if(pMetric>oMetric||(pMetric===oMetric&&Math.random()<.5)){rs.scoreP=10;rs.scoreO=(pMetric-oMetric>dominantMargin||rs.player.kd>rs.opp.kd)?8:9}else{rs.scoreO=10;rs.scoreP=(oMetric-pMetric>dominantMargin||rs.opp.kd>rs.player.kd)?8:9}
   }
 
-  function simulateRound(sim,round,planId,opening=null){
+  // Quick Sim runs to completion. A live round yields its actual stats before
+  // rolling any later exchanges, then resumes once the player has made a call.
+  function simulateRound(sim,round){
+    if(sim.pausedRound)return;
+    const sequence=roundExchanges(sim,round),step=sequence.next();
+    if(!step.done)sim.pausedRound={sequence,stats:step.value};
+  }
+  function* roundExchanges(sim,round){
       if(sim.winner||round>FIGHT_ROUNDS)return;
       const playerStyle=state.fighterStyle||'striker',opponentStyle=sim.o.tendency||'striker';
-      const playerRound=LOGIC.combatPlanRound({fighter:sim.player,opponent:sim.opp,plan:sim.gamePlan||state.fightPlanPreference,style:playerStyle,opponentStyle,round});
+      const playerRound=LOGIC.combatPlanRound({fighter:sim.player,opponent:sim.opp,plan:sim.roundPlan||sim.gamePlan||state.fightPlanPreference,style:playerStyle,opponentStyle,round});
       const opponentRound=LOGIC.combatPlanRound({fighter:sim.opp,opponent:sim.player,plan:sim.opponentPlan,style:opponentStyle,opponentStyle:playerStyle,round});
       const plan=planDefs.find(p=>p.id===playerRound.style)||planDefs[0],gamePlan=playerRound.plan,adapting=gamePlan.tactics==='adapt'&&round>1,edge=(playerRound.edge-opponentRound.edge)/2,familiarity=planFamiliarity(playerStyle,plan.id),fastPace=playerRound.fast,crowdEdge=LOGIC.auraComebackEdge({round,rounds:sim.rounds,playerAura:sim.playerAura,opponentAura:sim.opponentAura});
       if(round===1)sim.planAssessment=playerRound.assessment;sim.lastPlan=plan.id;sim.plans.push(plan.id);
-      const P=sim.player,O=sim.opp,rs={round,plan:plan.id,player:emptyFightStats(),opp:emptyFightStats(),scoreP:0,scoreO:0};let stopped=false;sim.rocked={player:0,opp:0};
+      const P=sim.player,O=sim.opp,rs={round,plan:plan.id,gamePlan,player:emptyFightStats(),opp:emptyFightStats(),scoreP:0,scoreO:0};let stopped=false;sim.rocked={player:0,opp:0};
       sim.timeline.push({type:'roundStart',round,clock:'5:00'});
       if(crowdEdge){const favorite=crowdEdge>0?P:O;sim.timeline.push({type:'action',round,clock:'4:59',text:`THE FANS ARE TRYING TO WILL ${favorite.name.toUpperCase()}'S COMEBACK INTO EXISTENCE.`,className:'crowd-surge',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,side:crowdEdge>0?'player':'opp'})}
-      if(opening?.damage){const damage=opening.damage,knockdown=damage>=26||sim.oppCondition-damage<32;rs.player.attempted++;rs.player.landed++;rs.player.sig++;rs.player.damage+=damage;if(knockdown)rs.player.kd++;sim.oppCondition=clamp(sim.oppCondition-damage,0,100);sim.timeline.push({type:'action',round,clock:'4:56',text:`HAYMAKER LANDS! ${P.name} detonates a desperate right hand${knockdown?` and drops ${O.name}`:''}!`,className:'big',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,big:true,landed:true,side:'player'});const finishChance=sim.oppCondition<=0?1:sim.oppCondition<18?.42:0;if(finishChance&&Math.random()<finishChance){sim.winner='player';sim.method='KO';sim.finishRound=round;sim.finishClock='4:54';stopped=true;sim.timeline.push({type:'ko',round,clock:'4:54',text:`IT'S OVER! ${P.name} came back from the brink!`,className:'ko',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition})}else if(knockdown){sim.rocked.opp=Math.round(fightRule('fightFinishes.rockedExchanges',2));sim.timeline.push({type:'rocked',round,clock:'4:53',text:`${O.name} is rocked! ${P.name} surges forward looking for the finish.`,className:'rocked',fighterName:O.name,side:'opp',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,big:true})}}
-      if(!stopped){const discipline=familiarity<=-.08?' It is outside their natural discipline.':'',planAction=adapting?(round===2?'begins adjusting toward':'fully shifts to'):'opens with',openingText=opening?.damage?`${P.name} has life again and pours on pressure.`:`${P.name} ${planAction} the ${plan.name.toLowerCase()} game plan at a ${fastPace?'fast':'measured'} pace.${discipline}`;sim.timeline.push({type:'action',round,clock:opening?.damage?'4:48':'5:00',text:openingText,className:'big',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition});if(round===1){const assessment=sim.planAssessment;sim.timeline.push({type:'action',round,clock:'4:55',text:fightPlanFeedback(assessment,gamePlan),className:`plan-${assessment.grade.toLowerCase()}`,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition})}}
+      if(!stopped){const discipline=familiarity<=-.08?' It is outside their natural discipline.':'',planAction=adapting?(round===2?'begins adjusting toward':'fully shifts to'):'opens with',openingText=`${P.name} ${planAction} the ${plan.name.toLowerCase()} game plan at a ${fastPace?'fast':'measured'} pace.${discipline}`;sim.timeline.push({type:'action',round,clock:'5:00',text:openingText,className:'big',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition});if(round===1){const assessment=sim.planAssessment;sim.timeline.push({type:'action',round,clock:'4:55',text:fightPlanFeedback(assessment,gamePlan),className:`plan-${assessment.grade.toLowerCase()}`,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition})}}
       const fastCount=rint(fightRule('exchangeCounts.fastPaceMinimum',9),fightRule('exchangeCounts.fastPaceMaximum',11)),slowCount=rint(fightRule('exchangeCounts.slowPaceMinimum',6),fightRule('exchangeCounts.slowPaceMaximum',7));
       const exchanges=Math.round(((playerRound.fast?fastCount:slowCount)+(opponentRound.fast?fastCount:slowCount))/2);
       for(let ex=1;ex<=exchanges&&!stopped;ex++){
@@ -1472,21 +1541,36 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
             }
           }
         }
-        if(sim.mode==='sim-plus'&&!stopped&&ex===Math.ceil(exchanges/2)){
-          const moment=selectFightMoment({side,type,landed,kd,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition});
-          sim.timeline.push({type:'fightMoment',round,clock:fightClock(ex+.35,exchanges),moment,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition});
+        if(sim.mode==='live'&&!stopped&&ex<exchanges&&sim.resolvedMoments.length<2&&!sim.resolvedMoments.includes(round)){
+          const final=round===FIGHT_ROUNDS,score=LOGIC.fightScore(sim.rounds);
+          // Save the second call for the closing round. A trailing fighter gets
+          // the last-ten-seconds option only if still behind at the bell.
+          const eligible=round===1||(final&&score.player>=score.opponent);
+          if(eligible&&(kd||newlyRocked||(landed&&type==='takedown')||ex>=Math.ceil(exchanges/2))){
+            let moment=selectFightMoment({side,type,landed,kd,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition});
+            if(newlyRocked)moment=newlyRocked==='player'?'playerHurt':'opponentHurt';
+            else if(final&&score.player>score.opponent&&moment==='tactical')moment='protectLead';
+            const momentClock=fightClock(ex+.35,exchanges);
+            sim.timeline.push({type:'fightMoment',round,clock:momentClock,moment,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition});
+            yield rs;
+            if(!sim.playerCondition||!sim.oppCondition){
+              sim.winner=sim.playerCondition?'player':'opp';sim.method='TKO';sim.finishRound=round;sim.finishClock=momentClock;stopped=true;
+              sim.timeline.push({type:'ko',round,clock:momentClock,text:'The referee stops the fight!',className:'ko',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,healthDamage:sim.winner==='opp'?LOGIC.liveFightHealthDamage({finish:'TKO'}):0});
+            }
+          }
         }
       }
       scoreRoundState(rs);
       addFightStats(sim.totals.player,rs.player);addFightStats(sim.totals.opp,rs.opp);sim.rounds.push(rs);
-      if(sim.mode==='sim-plus'&&!stopped&&round===3&&!sim.crisisUsed){sim.finalDecisionPending=true;sim.timeline.push({type:'lastChance',round:3,clock:'0:10'})}
+      if(sim.mode==='live'&&!stopped&&round===FIGHT_ROUNDS&&sim.resolvedMoments.length<2&&LOGIC.playerTrailing(sim.rounds)){sim.finalDecisionPending=true;sim.timeline.push({type:'lastChance',round:3,clock:'0:10'})}
+      if(sim.mode==='live'&&!stopped&&round===FIGHT_ROUNDS&&!sim.finalDecisionPending)sim.timeline.push({type:'closing',round,clock:'0:10'});
       if(!stopped)sim.timeline.push({type:'roundEnd',round,clock:'0:00',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition});
-    if(round===3&&!sim.winner&&!sim.finalDecisionPending)settleFightDecision(sim)
+    if(round===FIGHT_ROUNDS&&!sim.winner&&!sim.finalDecisionPending)settleFightDecision(sim)
   }
   function settleFightDecision(sim){const score=LOGIC.fightScore(sim.rounds),margin=Math.abs(score.player-score.opponent);sim.winner=(score.player>score.opponent||(score.player===score.opponent&&Math.random()<.5))?'player':'opp';sim.method=margin<=1&&Math.random()<.45?'SPLIT DECISION':'UNANIMOUS DECISION';sim.finishRound=3;sim.finishClock='0:00';sim.finalDecisionPending=false}
 
   function renderTapeBreakdown(f=fight){
-    if(!f?.o)return;const aura=Math.floor(effectiveAura()),opponentAura=f.opponentAura??opponentFightAura(f.o),crowd=aura===opponentAura?'CROWD EVEN':aura>opponentAura?'CROWD FAVORS YOU':`CROWD FAVORS ${f.o.name.toUpperCase()}`,callout=Boolean(f.feedChallengePostId),lowerLevel=f.o.min<state.level&&!callout&&!LOGIC.sameFighterTier(f.attributeRewardContext),upset=f.opp.power+f.opp.speed+f.opp.chin+f.opp.cardio>=f.player.power+f.player.speed+f.player.chin+f.player.cardio+4,rivalry=(f.o.meetings||0)>=2,followerArgs={opponentBaseFollowers:f.o.fans,aura,upset,rivalry,won:true},followerMinimum=LOGIC.fightFollowerReward({...followerArgs,randomMultiplier:.9}),followerMaximum=LOGIC.fightFollowerReward({...followerArgs,randomMultiplier:1.2});$('#tapeAuraBonus').textContent=`CROWD SUPPORT · ${crowd}`;$('#tapeBreakdownFollowers').textContent=lowerLevel?`WIN · −${fightRule('experienceRewards.lowerLevelOpponentFollowerLossPercent',5)}% FOLLOWER BACKLASH`:`WIN · ${fmt(followerMinimum)}–${fmt(followerMaximum)} FOLLOWERS · 0.75 PAYOUT`;$('#tapeBreakdownMode').textContent='PLANNED FULL SIM';$('#tapeEnergy').textContent=`ABOVE 0 REQUIRED · UP TO ${FIGHT_ENERGY_COST} USED`;$('#tapeBreakdownHaymaker').textContent='THE CROWD CAN LIFT ITS FAVORITE WHEN A COMEBACK IS NEEDED.';$('#tapeBreakdownNetwork').hidden=!f.o.network;
+    if(!f?.o)return;const aura=Math.floor(effectiveAura()),opponentAura=f.opponentAura??opponentFightAura(f.o),crowd=aura===opponentAura?'CROWD EVEN':aura>opponentAura?'CROWD FAVORS YOU':`CROWD FAVORS ${f.o.name.toUpperCase()}`,callout=Boolean(f.feedChallengePostId),lowerLevel=f.o.min<state.level&&!callout&&!LOGIC.sameFighterTier(f.attributeRewardContext),upset=f.opp.power+f.opp.speed+f.opp.chin+f.opp.cardio>=f.player.power+f.player.speed+f.player.chin+f.player.cardio+4,rivalry=(f.o.meetings||0)>=2,followerArgs={opponentBaseFollowers:f.o.fans,aura,upset,rivalry,won:true},followerMinimum=LOGIC.fightFollowerReward({...followerArgs,randomMultiplier:.9}),followerMaximum=LOGIC.fightFollowerReward({...followerArgs,randomMultiplier:1.2});$('#tapeAuraBonus').textContent=`CROWD SUPPORT · ${crowd}`;$('#tapeBreakdownFollowers').textContent=lowerLevel?`WIN · −${fightRule('experienceRewards.lowerLevelOpponentFollowerLossPercent',5)}% FOLLOWER BACKLASH`:`WIN · ${fmt(followerMinimum)}–${fmt(followerMaximum)} FOLLOWERS · 0.75 PAYOUT`;$('#tapeBreakdownMode').textContent='LIVE OR QUICK SIM';$('#tapeEnergy').textContent=`ABOVE 0 REQUIRED · UP TO ${FIGHT_ENERGY_COST} USED`;$('#tapeBreakdownHaymaker').textContent='THE CROWD CAN LIFT ITS FAVORITE WHEN A COMEBACK IS NEEDED.';$('#tapeBreakdownNetwork').hidden=!f.o.network;
   }
   function openTapeStats(){if(!fight)return;closeTapeBreakdown(false);$('#tapeStatsPanel').hidden=false;$('#tapeStatsToggle').setAttribute('aria-expanded','true');$('#tapeStatsClose').focus();sfx.tap()}
   function closeTapeStats(restoreFocus=true){const panel=$('#tapeStatsPanel');if(panel.hidden)return;panel.hidden=true;$('#tapeStatsToggle').setAttribute('aria-expanded','false');if(restoreFocus)$('#tapeStatsToggle').focus()}
@@ -1528,7 +1612,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     renderTapeAttributes(f);$('#tapeTitleBout').hidden=!titleBout;$('#tapeStage .tape-card').classList.toggle('title-bout',titleBout);$('#tapeChampionLabel').textContent=titleBout?(playerIsChampion?`${state.name} IS THE REIGNING CHAMPION`:`${f.o.name} IS THE REIGNING CHAMPION`):'';const advice=firstContract?{tone:'step-up',headline:'YOUR FIRST CONTRACT',message:'Handle Diego’s grappling pressure to prove your debut was no fluke.'}:LOGIC.matchupAdvice({playerLevel:state.level,opponentLevel:f.o.tier,playerRating:f.player.power+f.player.speed+f.player.chin+f.player.cardio,opponentRating:f.opp.power+f.opp.speed+f.opp.chin+f.opp.cardio,titleBout,playerIsChampion,rookieShowcase,...f.attributeRewardContext});const agentRead=$('#tapeAgentRead');agentRead.className=`tape-agent-read ${advice.tone}`;$('#tapeAgentHeadline').textContent=advice.headline;$('#tapeAgentMessage').textContent=advice.message;
     $('#tapeBoutClass').textContent=titleBout?'WORLD TITLE':f.o.network?'ROSTER BOUT':'UNRANKED PRO BOUT';$('#tapeBoutRounds').textContent='3 ROUNDS';$('#tapeCardPlacement').textContent=titleBout?'MAIN EVENT':'MAIN CARD';const xpTier=opponentXpTier(f.o),reward=fightWinRewardPreview(f.o,f.attributeRewardContext),xpStatus=$('#tapeXpStatus'),needsEnergy=opponentCleared&&fightsLeft>0&&!hasActionEnergy(),fightButton=$('#opponentProfileFight'),callout=Boolean(f.feedChallengePostId),playerRating=f.player.power+f.player.speed+f.player.chin+f.player.cardio,opponentRating=f.o.power+f.o.speed+f.o.chin+f.o.cardio,auraWin=LOGIC.auraFightChange({...fightRewardRanks(f.o),won:true,callout,playerLevel:state.level,opponentLevel:f.o.min,...f.attributeRewardContext,upset:opponentRating>=playerRating+4,titleWon:titleBout&&!f.o.championDefense,titleDefense:!!f.o.championDefense,exhausted:xpTier.tier==='exhausted',currentAura:state.aura});xpStatus.textContent=`WIN REWARD · +${reward.xp} XP · +${reward.points} ATTR PT${reward.points===1?'':'S'}${callout?` · CALLOUT +${auraWin} / −10 AURA`:` · ${auraWin>0?'+':''}${auraWin} AURA`}`;xpStatus.className=`tape-xp-status ${xpTier.tier}`;fightButton.hidden=false;fightButton.disabled=fightBooking||!cleared;$('#tapeClearance').classList.toggle('recovery-needed',needsEnergy);const rematchRemaining=opponentRematchRemaining(f.o);if(rematchRemaining>0)$('#tapeClearance').dataset.rematchUntil=Date.now()+rematchRemaining;else delete $('#tapeClearance').dataset.rematchUntil;$('#tapeClearance').textContent=rematchRemaining>0?`REMATCH IN ${rematchTimeLabel(rematchRemaining)}`:f.o.selfProfile?'YOUR FIGHTER · CANNOT FIGHT YOURSELF':combatStatsPending(f.o)?'FIGHTER STATS AWAITING SYNC':!opponentCleared?(f.o.titleCooldown?(f.o.championDefense?'TITLE DEFENSE USED · AVAILABLE AT MIDNIGHT':'TITLE ATTEMPT USED · AVAILABLE AT MIDNIGHT'):'MATCHUP UNAVAILABLE'):!fightsLeft?'DAILY FIGHT LIMIT REACHED · NEW FIGHTS AT LOCAL MIDNIGHT':state.health<MINIMUM_FIGHT_HEALTH?`MEDICAL CLEARANCE REQUIRES ${MINIMUM_FIGHT_HEALTH} HEALTH`:needsEnergy?`0 ENERGY · CHARGING AUTOMATICALLY · ${LOGIC.formatCountdown(LOGIC.recoveryTimeRemaining(state.energy,state.maxEnergy,state.energyRecoveryAt,energyRecoveryInterval()))}`:startingCondition<100?`LIMITED CLEARANCE · ${startingCondition}% STARTING CONDITION`:`CLEARED · FIGHT USES UP TO ${FIGHT_ENERGY_COST} ENERGY`;
     const odds=LOGIC.matchupOdds({player:f.player,opponent:combatStatsPending(f.o)?null:f.opp,playerCondition:f.playerCondition,opponentCondition:f.oppCondition}),playerFavorite=!!odds&&odds.playerProbability>.5,oppFavorite=!!odds&&odds.playerProbability<.5;$('#tapeStatsPlayerMeta').textContent=statsFighterBio({city:state.fighterCity,style:state.fighterStyle,wins:state.wins,losses:state.losses,favorite:playerFavorite,even:!playerFavorite&&!oppFavorite});$('#tapeStatsOppMeta').textContent=statsFighterBio({city:f.o.networkCity,country:f.o.country,style:f.o.tendency,wins:f.o.wins,losses:f.o.losses,favorite:oppFavorite,showEven:false,even:!playerFavorite&&!oppFavorite});
-    const edge=(f.player.power+f.player.speed+f.player.chin+f.player.cardio)-(f.opp.power+f.opp.speed+f.opp.chin+f.opp.cardio),matchup=edge>4?'YOU HAVE THE STATISTICAL EDGE':edge<-4?'OPPONENT HAS THE STATISTICAL EDGE':'ATTRIBUTES ARE EVENLY MATCHED',titleAction=f.o.titleMode==='defense'?'DEFEND THE TITLE':f.o.titleMode==='rematch'?'RECLAIM THE TITLE':'FIGHT FOR THE TITLE';$('#walkoutText').textContent=rookieShowcase?ROOKIE_SHOWCASE.headline:firstContract?FIRST_CONTRACT.headline:matchup;$('#tapeFightBtn').textContent='SET FIGHT PLAN';$('#opponentProfileFight').textContent=titleBout?titleAction:'START FIGHT';$('#fightPlanConfirm').textContent=titleBout?titleAction:firstContract?FIRST_CONTRACT.actionLabel:'LOCK IN FIGHT PLAN';renderTapeBreakdown();renderOpponentProfile(f);
+    const edge=(f.player.power+f.player.speed+f.player.chin+f.player.cardio)-(f.opp.power+f.opp.speed+f.opp.chin+f.opp.cardio),matchup=edge>4?'YOU HAVE THE STATISTICAL EDGE':edge<-4?'OPPONENT HAS THE STATISTICAL EDGE':'ATTRIBUTES ARE EVENLY MATCHED',titleAction=f.o.titleMode==='defense'?'DEFEND THE TITLE':f.o.titleMode==='rematch'?'RECLAIM THE TITLE':'FIGHT FOR THE TITLE';$('#walkoutText').textContent=rookieShowcase?ROOKIE_SHOWCASE.headline:firstContract?FIRST_CONTRACT.headline:matchup;$('#tapeFightBtn').textContent='SET FIGHT PLAN';$('#opponentProfileFight').textContent=titleBout?titleAction:'START FIGHT';renderTapeBreakdown();renderOpponentProfile(f);
   }
 
   function renderProfileSponsor({wallpaper,surface},sponsor){
@@ -1559,7 +1643,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     $('#opponentProfileClearance').textContent=clearance+($('#opponentProfileFight').disabled?'':'. Starting commits you to this fight.');
   }
 
-  function showFightStage(stage){['tapeStage','planStage','liveStage','winnerStage'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==stage));$('#opponentProfileModal').classList.toggle('open',stage==='opponentProfileModal');$('#opponentProfileModal').setAttribute('aria-hidden',String(stage!=='opponentProfileModal'));walkoutMusic.setScene('off',effectiveAura());if(stage==='planStage'){walkoutPending=false;$('#fightPlanConfirm').disabled=false;$$('[data-plan-setting]').forEach(button=>button.disabled=false);renderLockerMusic()}}
+  function showFightStage(stage){['tapeStage','planStage','liveStage','winnerStage'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==stage));$('#opponentProfileModal').classList.toggle('open',stage==='opponentProfileModal');$('#opponentProfileModal').setAttribute('aria-hidden',String(stage!=='opponentProfileModal'));walkoutMusic.setScene('off',effectiveAura());if(stage==='planStage'){walkoutPending=false;$('#fightPlanConfirm').disabled=false;$('#quickSim').disabled=false;$$('[data-plan-setting]').forEach(button=>button.disabled=false);renderLockerMusic()}}
   const fightPlanFeature=globalThis.CAGE_FIGHT_PLAN.createFightPlanFeature({$,$$,getFight:()=>fight,getState:()=>state,isCombatLocked:()=>combatLocked,currentStyle,escapeHtml,showFightStage,saveState,trackEvent,tap:()=>sfx.tap(),beginFight:beginPlannedFight});
   function fightPlanLabel(plan=fight?.gamePlan){return fightPlanFeature.label(plan)}
   function beginFightPlan(){
@@ -1568,7 +1652,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     const goal=state.careerGoals.daily.goals[1];
     const eligible=fight&&fight.o.min>=fight.playerLevelAtBooking&&goal.count<goal.target;
     hint.classList.toggle('active-plan-goal',Boolean(eligible));
-    hint.textContent=eligible?'Daily goal · '+goal.label+' · +1 Aura':'Choose how your fighter approaches the entire bout.';
+    hint.textContent=eligible?'Daily goal · '+goal.label+' · +1 Aura':'Choose your opening strategy.';
     fightPlanFeature.begin();
   }
   function selectFightPlanSetting(setting,value){if(!walkoutPending)fightPlanFeature.select(setting,value)}
@@ -1600,8 +1684,11 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     if(aura>=40)return 'Cheers build as fans recognize you on the walk to the cage.';
     return 'The fans give you polite applause as you approach the cage.';
   }
-  function confirmFightPlan(){
+  function confirmFightPlan(mode='planned'){
     if(!fight||walkoutPending)return;
+    if(fight.ended||fight.rounds?.length||fight.pausedRound)return;
+    fight.mode=mode==='live'&&!fight.tryout&&!isTutorialShowcase(fight,state)?'live':'planned';
+    $('#quickSim').disabled=true;
     walkoutPending=true;$('#fightPlanConfirm').disabled=true;$$('[data-plan-setting]').forEach(button=>button.disabled=true);renderLockerMusic();
     const bout=fight,modal=$('#walkoutModal'),message=$('#walkoutMessage'),progress=$('#walkoutProgress'),musicOn=walkoutMusic.enabled&&walkoutMusic.supported,opening=bout.o?.rookieShowcase===true,duration=opening?1500:3000;
     modal.style.setProperty('--walkout-duration',`${duration}ms`);
@@ -1660,21 +1747,13 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   }
 
   function forfeitFight(){
-    if(!fightExitGuarded())return;closeForfeitFightDialog();fight.forfeited=true;fight.winner='opp';fight.method='FORFEIT';fight.finishRound=Math.max(1,fight.rounds.length||1);fight.finishClock='5:00';trackEvent('fight_forfeited',{round_number:fight.finishRound,opponent_archetype:fight.o.tendency,is_title:!!fight.o.globalChampionship});finishFightSimulation();
+    if(!fightExitGuarded())return;closeForfeitFightDialog();fight.forfeited=true;fight.winner='opp';fight.method='FORFEIT';fight.finishRound=fight.timeline[fightTimelineIndex]?.round||Math.max(1,fight.rounds.length);fight.finishClock=fight.timeline[fightTimelineIndex]?.clock||'5:00';fight.pausedRound=null;trackEvent('fight_forfeited',{round_number:fight.finishRound,opponent_archetype:fight.o.tendency,is_title:!!fight.o.globalChampionship});finishFightSimulation();
   }
 
-  function cornerFightState(rounds){const score=LOGIC.fightScore(rounds);return score.player>score.opponent?'ahead':score.player<score.opponent?'behind':'even'}
-  function renderCornerPlans(container,nextRound){
-    const signature=state.fighterStyle||'striker',opponentStyle=fight?.o.tendency||signature,signaturePlan=planDefs.find(plan=>plan.id===signature)||planDefs[0],matchup=STRINGS.corner.matchups[opponentStyle]||STRINGS.corner.matchups.striker,responsePlan=planDefs.find(plan=>plan.id===matchup.plan)||signaturePlan,sameStyle=signature===opponentStyle||signature===responsePlan.id;
-    const signatureDescription=sameStyle&&signature===opponentStyle?'You know this style. Stay disciplined and win the familiar exchanges.':`Trust your ${signaturePlan.name.toLowerCase()} game and dictate the round.`;
-    const choices=[{plan:signaturePlan,isSignature:true,label:'FIGHT YOUR WAY',description:signatureDescription}];
-    if(!sameStyle){
-      const edge=strategyEdge(responsePlan.id,opponentStyle),deepRead=fight?.deepRead?(edge>=.08?' Your corner sees a strong tactical edge.':edge<=-.08?' This is a risky switch outside your natural game.':' Your corner sees a workable adjustment.') : '';
-      choices.push({plan:responsePlan,isSignature:false,label:matchup.action,description:matchup.description+deepRead});
-    }
-    container.innerHTML=choices.map(({plan,isSignature,label,description})=>`<button class="corner-plan-btn ${isSignature?'signature':'response'}" data-fight-plan="${plan.id}" data-plan-context="corner"><b>${label}</b><small>${description}</small></button>`).join('');
+  function haymakerChance(sim){
+    const edge=(sim.player.power-sim.opp.chin)*.012+(sim.player.speed-sim.opp.speed)*.006;
+    return clamp(.08+edge+sim.playerCondition*.0006+(100-sim.oppCondition)*.001+(state.fighterStyle==='striker'?.02:0),.08,.45);
   }
-  function haymakerChance(sim){return clamp(.15+(sim.player.power-sim.opp.chin)*.018+(sim.player.speed-sim.opp.speed)*.01+sim.playerCondition*.0015+(100-sim.oppCondition)*.002+(state.fighterStyle==='striker'?.04:0)+fightFocusModifier(sim),.15,.68)}
   function resetBloodSportBurst(){const layer=$('#bloodSportBurst');if(!layer)return;clearTimeout(layer._clearTimer);layer.classList.remove('active');layer.replaceChildren()}
   function prepareLiveFight(){
     $('#livePlayerStyle').textContent=String(currentStyle()?.name||state.fighterStyle||'UNKNOWN STYLE').toUpperCase();
@@ -1706,55 +1785,95 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     sim.timeline.push({type:'ko',round:1,clock:'2:58',text:`THE REFEREE STEPS IN! ${sim.player.name} wins the opening showcase!`,className:'ko',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,healthDamage:0});
   }
   function beginPlannedFight(){
-    if(!fight||fight.rounds.length)return;fight.openingApproach=fightPlanLabel(fight.gamePlan).toLowerCase();fight.tendencyRevealed=true;
+    if(!fight||fight.ended||fight.rounds.length||fight.pausedRound)return;fight.openingApproach=fightPlanLabel(fight.gamePlan).toLowerCase();fight.tendencyRevealed=true;
     const defendingPlan=LOGIC.normalizeFightPlan(fight.gamePlan);
     if(!fight.tryout)Promise.resolve().then(()=>SHARED_FEED.saveDefendingPlan(defendingPlan)).catch(()=>{});
     fight.startingPlayerCondition=fight.playerCondition;
     if(fight.tryout)simulateTryout(fight);
     else if(isTutorialShowcase(fight,state))simulateProtectedShowcase(fight);
-    else for(let round=1;round<=FIGHT_ROUNDS&&!fight.winner;round++)simulateRound(fight,round,plannedStyleForRound(fight,round));
-    fight.finalDecisionPending=false;if(!fight.winner&&fight.rounds.length>=FIGHT_ROUNDS)settleFightDecision(fight);fight.timeline=fight.timeline.filter(item=>item.type!=='fightMoment'&&item.type!=='lastChance');prepareLiveFight();trackEvent('fight_planned_sim_started',{player_archetype:state.fighterStyle,pace:fight.gamePlan.pace,offense:fight.gamePlan.offense,tactics:fight.gamePlan.tactics,rounds_simulated:fight.rounds.length});fightTimelineIndex=0;playFightTimeline(0);
+    else if(fight.mode==='live')simulateRound(fight,1);
+    else for(let round=1;round<=FIGHT_ROUNDS&&!fight.winner;round++)simulateRound(fight,round);
+    prepareLiveFight();
+    setupBroadcast();
+    trackEvent('fight_planned_sim_started',{fight_mode:fight.mode,player_archetype:state.fighterStyle,pace:fight.gamePlan.pace,offense:fight.gamePlan.offense,tactics:fight.gamePlan.tactics,rounds_simulated:fight.rounds.length});
+    fightTimelineIndex=0;playFightTimeline(0);
   }
   function setFightDecisionFocus(active){const card=$('#liveStage .live-card');if(card)card.classList.toggle('decision-active',!!active)}
-  function showCornerChoice(){
-    if(!fight||fight.winner||fight.rounds.length>=3){finishFightSimulation();return}
-    const next=fight.rounds.length+1,box=$('#cornerChoice'),crisisThreshold=25;setFightDecisionFocus(true);box.scrollTop=0;
-    if(fight.playerCondition<=crisisThreshold&&!fight.crisisUsed){
-      const chance=Math.round(haymakerChance(fight)*100);
-      box.innerHTML=`<div class="corner-panel crisis-panel"><h3>${gameIcon('corner-danger','🚨')} ${Math.round(fight.playerCondition)}% CONDITION · MAKE THE CALL</h3><p>Your fighter is badly hurt. The corner needs an answer before round ${next}.</p><div class="crisis-grid"><button class="crisis-btn towel" data-crisis="towel"><b>${gameIcon('corner-towel','🏳️')} THROW IN THE TOWEL</b><small>Protect your fighter. ${fight.o.name} wins by TKO.</small></button><button class="crisis-btn haymaker" data-crisis="haymaker"><b>${gameIcon('corner-haymaker','💥')} THROW A HAYMAKER</b><small>${chance}% chance. Miss and you are knocked out.</small></button></div></div>`;
-      return;
+  function cornerAdvice(sim){
+    const last=sim.rounds.at(-1),score=LOGIC.fightScore(sim.rounds);
+    const plan=sim.roundPlan||sim.gamePlan,behind=score.player<score.opponent,ahead=score.player>score.opponent;
+    const hurt=sim.playerCondition<=35||last.opp.kd>0;
+    const fullPressure=plan.offense==='aggressive'&&plan.pace==='fast';
+    const measured=plan.offense==='conservative'&&plan.pace==='slow';
+    const push=(hurt||ahead)?measured:!fullPressure;
+    const options=[
+      {id:'keep',label:'Stay the course',plan:{...plan}},
+      {id:'tempo',label:push?(plan.pace==='fast'?'Turn up the pressure':'Push the pace'):'Settle down',plan:{...plan,pace:push?'fast':'slow',offense:push?'aggressive':'conservative'}},
+      {id:'adjust',label:plan.tactics==='adapt'?'Trust your style':'Adapt to them',plan:{...plan,tactics:plan.tactics==='adapt'?'stick':'adapt'}}
+    ];
+    const outworked=last.opp.landed>last.player.landed;
+    let pick='keep',line;
+    if(hurt&&!push){
+      pick='tempo';line='That round took a toll. Ease off and give them fewer openings.';
+    }else if(hurt){
+      line='We’ve taken plenty of damage. Keep it measured and give them fewer openings.';
+    }else if(behind&&push){
+      pick='tempo';line=outworked?'They landed '+last.opp.landed+' to our '+last.player.landed+'. We need more activity to get this back.':'We’re down on my card. Push the pace and give the judges a reason to look our way.';
+    }else if(last.opp.takedowns>last.player.takedowns||last.scoreP<last.scoreO){
+      pick='adjust';line=(last.opp.takedowns>last.player.takedowns?'They got us to the mat. ':'They took that round. ')+(plan.tactics==='adapt'?'Go back to the style you know best.':'Change the matchup. Make them adjust to us.');
+    }else if(ahead&&!push){
+      pick='tempo';line='We’ve got the lead. Slow it down and make them take the risks.';
+    }else{
+      line=last.player.kd?'That knockdown made the difference. Keep making them come to you.':ahead?'We’re ahead. Keep the same rhythm and make them chase us.':'It’s close. Keep your rhythm and make every exchange count.';
     }
-    const style=fighterStyles.find(item=>item.id===fight.o.tendency),fightState=cornerFightState(fight.rounds),stateCopy=STRINGS.corner.states[fightState],matchup=STRINGS.corner.matchups[fight.o.tendency]||STRINGS.corner.matchups.striker,roundLabel=next===3?'FINAL ROUND':'ROUND 2',readLabel=fight.deepRead?'DEEP READ':'OPPONENT READ';
-    box.innerHTML=`<div class="corner-panel coach-corner"><h3>${roundLabel} — ${stateCopy.label}</h3><div class="corner-readline">${readLabel} · ${style?.name||fight.o.tag}</div><div class="corner-coach-quote"><b>COACH'S CORNER</b><p>“${stateCopy.advice} ${matchup.advice}”</p></div><div class="corner-plan-list" id="cornerPlanGrid"></div></div>`;renderCornerPlans($('#cornerPlanGrid'),next);
+    return {score,options,pick,line};
   }
-  function chooseCornerPlan(planId){if(!fight||fight.winner)return;const next=fight.rounds.length+1;trackEvent('fight_strategy_selected',{round_number:next,plan_id:planId,is_signature:planId===state.fighterStyle});setFightDecisionFocus(false);$('#cornerChoice').innerHTML='';simulateRound(fight,next,planId);playFightTimeline(fightTimelineIndex)}
-  function resolveFightCrisis(choice){
-    if(!fight||fight.winner||fight.crisisUsed||fight.playerCondition>25)return;
-    const next=fight.rounds.length+1,startIndex=fightTimelineIndex;
-    fight.crisisUsed=true;setFightDecisionFocus(false);$('#cornerChoice').innerHTML='';
-    if(choice==='towel'){
-      trackEvent('fight_crisis_choice',{round_number:next,choice:'towel',outcome:'tko_loss'});fight.cornerTowel=true;fight.winner='opp';fight.method='TKO';fight.finishRound=next;fight.finishClock='5:00';fight.timeline.push({type:'roundStart',round:next,clock:'5:00'},{type:'ko',round:next,clock:'5:00',text:`The towel is in. ${state.name}'s corner stops the fight and ${fight.o.name} wins by TKO.`,className:'ko',playerCondition:fight.playerCondition,oppCondition:fight.oppCondition});playFightTimeline(startIndex);return;
-    }
-    const chance=haymakerChance(fight),landed=Math.random()<chance;trackEvent('fight_crisis_choice',{round_number:next,choice:'haymaker',outcome:landed?'landed':'missed'});
-    if(!landed){
-      const damage=Math.max(12,Math.round(16+fight.opp.power*.65)),playerRound=emptyFightStats(),oppRound=emptyFightStats();playerRound.attempted=1;oppRound.attempted=1;oppRound.landed=1;oppRound.sig=1;oppRound.kd=1;oppRound.damage=damage;addFightStats(fight.totals.player,playerRound);addFightStats(fight.totals.opp,oppRound);fight.rounds.push({round:next,plan:'haymaker',player:playerRound,opp:oppRound,scoreP:8,scoreO:10});fight.haymakerMiss=true;fight.playerCondition=0;fight.winner='opp';fight.method='KO';fight.finishRound=next;fight.finishClock='4:55';fight.timeline.push({type:'roundStart',round:next,clock:'5:00'},{type:'action',round:next,clock:'4:57',text:`${state.name} loads up on the haymaker—but ${fight.o.name} sees it coming.`,className:'opp',playerCondition:fight.playerCondition,oppCondition:fight.oppCondition,side:'opp',healthDamage:LOGIC.liveFightHealthDamage({landed:true,knockdown:true})},{type:'ko',round:next,clock:'4:55',text:`COUNTER SHOT! ${state.name} is knocked out cold.`,className:'ko',playerCondition:0,oppCondition:fight.oppCondition,healthDamage:LOGIC.liveFightHealthDamage({finish:'KO'})});playFightTimeline(startIndex);return;
-    }
-    const damage=Math.max(16,Math.round((18+fight.player.power*.72)*rand(.88,1.16)));simulateRound(fight,next,'striker',{damage});playFightTimeline(startIndex);
+  function showDecision(html){
+    const box=$('#cornerChoice');setFightDecisionFocus(true);
+    box.innerHTML=html;box.scrollTop=0;box.focus({preventScroll:true});
+    const feed=$('#actionFeed');feed.scrollTop=feed.scrollHeight;
+  }
+  function showCornerChoice(){
+    if(!fight||fight.ended||fight.winner||fight.mode!=='live'||fight.pausedRound||fight.cornerOptions)return;
+    const next=fight.rounds.length+1,{score,options,pick,line}=cornerAdvice(fight);
+    fight.cornerOptions=options;
+    const buttons=options.map(option=>{
+      const recommended=pick===option.id;
+      return `<button type="button" class="bout-call${recommended?' recommended':''}" data-fight-plan="${option.id}">
+        <b>${option.label}</b>${recommended?'<em>Vega’s pick</em>':''}<small>${fightPlanLabel(option.plan)}</small></button>`;
+    }).join('');
+    showDecision(`<section class="bout-decision">
+      <div class="call-kicker">Round ${next} <span>Corner score · You ${score.player}–${score.opponent}</span></div>
+      <div class="corner-vega"><img src="${$('#trainingRoom .coach-note img').src}" alt=""><div><h3>Coach Vega</h3><p>${line}</p></div></div>
+      ${buttons}</section>`);
+  }
+  function chooseCornerPlan(planId){
+    const choice=fight?.cornerOptions?.find(option=>option.id===planId);
+    if(!choice||fight.ended||fight.winner)return;
+    const next=fight.rounds.length+1;
+    fight.cornerOptions=null;fight.roundPlan=choice.plan;
+    trackEvent('fight_strategy_selected',{round_number:next,plan_id:planId,...choice.plan});
+    setFightDecisionFocus(false);$('#cornerChoice').replaceChildren();
+    simulateRound(fight,next);playFightTimeline(fightTimelineIndex);
   }
   function fightMomentChance(choice){
-    const stat=choice.stat||'speed',styleBonus=choice.styles?.includes(state.fighterStyle)?.08:0,statEdge=(fight.player[stat]-fight.opp[stat])*.018;
-    return clamp(choice.base+styleBonus+statEdge+fightFocusModifier(fight),.22,.90);
+    const stat=choice.stat||'speed',styleBonus=choice.styles?.includes(state.fighterStyle)?.04:0;
+    const condition=(fight.playerCondition-fight.oppCondition)*.001;
+    return clamp(choice.base+styleBonus+(fight.player[stat]-fight.opp[stat])*.018+fightFocusModifier(fight)+condition,.22,.90);
   }
   function showFightMoment(item){
-    if(!fight||fight.resolvedMoments.includes(item.round)){playFightTimeline(fightTimelineIndex+1);return}
-    const def=fightMomentDefs[item.moment]||fightMomentDefs.tactical,box=$('#cornerChoice');fight.pendingMoment=item;setFightDecisionFocus(true);
-    const choices=def.choices.map(choice=>{const chance=Math.round(fightMomentChance(choice)*100),successLabel=fight.deepRead?` · ${chance}% SUCCESS`:'';return `<button class="moment-choice" data-fight-moment="${choice.id}"><b>${choice.label}</b><small>${choice.risk}${successLabel}</small></button>`}).join('');
-    box.innerHTML=`<div class="corner-panel fight-moment-panel"><div class="moment-kicker">${item.clock} · SIM+ DECISION</div><h3>${def.title}</h3><p>${def.prompt}</p><div class="moment-choice-list">${choices}</div></div>`;box.scrollTop=0;sfx.tap();
+    if(!fight?.pausedRound||fight.ended||fight.pendingMoment)return;
+    const def=fightMomentDefs[item.moment];fight.pendingMoment=item;
+    const buttons=def.choices.map(option=>`<button type="button" class="bout-call" data-fight-moment="${option.id}">
+      <b>${escapeHtml(option.label)}</b><em>${Math.round(fightMomentChance(option)*100)}%</em>
+      <small>${option.risk} · ${option.stat}</small></button>`).join('');
+    showDecision(`<section class="bout-decision"><div class="call-kicker">Fight moment <span>Success odds</span></div>
+      <h3>${def.title}</h3><p>${def.prompt}</p>${buttons}</section>`);sfx.tap();
   }
-  function addMomentStats(stats,totals,{damage=0,control=0,takedown=0}={}){
-    if(damage){stats.attempted++;stats.landed++;stats.sig++;stats.damage+=damage;totals.attempted++;totals.landed++;totals.sig++;totals.damage+=damage}
-    if(control){stats.control+=control;totals.control+=control}
-    if(takedown){stats.attempted++;stats.landed++;stats.takedowns+=takedown;totals.attempted++;totals.landed++;totals.takedowns+=takedown}
+  function addMomentStats(stats,damage,control,takedown=0){
+    if(damage||takedown){stats.attempted++;stats.landed++}
+    if(damage){stats.damage+=damage;if(!takedown)stats.sig++}
+    stats.control+=control;stats.takedowns+=takedown;
   }
   function fightMomentEffectChips({damage=0,selfDamage=0,control=0,oppControl=0,takedown=0}={}){
     const chips=[];if(damage)chips.push(`+${damage} DAMAGE`);if(selfDamage)chips.push(`-${selfDamage} CONDITION`);if(control)chips.push(`+${control}s CONTROL`);if(oppControl)chips.push(`OPP +${oppControl}s CONTROL`);if(takedown)chips.push(`+${takedown} TAKEDOWN`);if(!chips.length)chips.push('POSITION RESET');return chips;
@@ -1763,35 +1882,54 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const bar=$(target==='player'?'#livePlayerCondition':'#liveOppCondition');if(!bar)return;bar.classList.remove('moment-impact');void bar.offsetWidth;bar.classList.add('moment-impact');
   }
   function resolveFightMoment(choiceId){
-    if(!fight?.pendingMoment)return;const item=fight.pendingMoment,def=fightMomentDefs[item.moment]||fightMomentDefs.tactical,choice=def.choices.find(option=>option.id===choiceId);if(!choice)return;
-    const success=Math.random()<fightMomentChance(choice),effect=success?choice.success:choice.fail,round=fight.rounds.find(entry=>entry.round===item.round);if(!round)return;
-    const damage=Math.max(0,effect.damage||0),selfDamage=Math.max(0,effect.selfDamage||0),control=Math.max(0,effect.control||0),oppControl=Math.max(0,effect.oppControl||0),takedown=Math.max(0,effect.takedown||0);
-    addMomentStats(round.player,fight.totals.player,{damage,control,takedown});addMomentStats(round.opp,fight.totals.opp,{damage:selfDamage,control:oppControl});scoreRoundState(round);
-    const playerConditionBefore=fight.playerCondition;fight.playerCondition=clamp(fight.playerCondition-selfDamage,0,100);fight.oppCondition=clamp(fight.oppCondition-damage,0,100);const playerConditionLoss=playerConditionBefore-fight.playerCondition;
-    for(let i=fightTimelineIndex+1;i<fight.timeline.length;i++){const future=fight.timeline[i];if(future.round!==item.round)break;if(future.playerCondition!=null){future.playerCondition=clamp(future.playerCondition-playerConditionLoss,0,100);future.oppCondition=clamp(future.oppCondition-damage,0,100)}}
-    const outcome=success?(damage>=12?'The gamble pays off with a major momentum swing.':control>=30?'You take command of the position.':'The adjustment works and you win the exchange.'):(selfDamage>=8?'The gamble backfires and you eat a hard counter.':oppControl>=18?'The opponent reads it and takes control.':'The opening closes before you can capitalize.');
+    if(!fight?.pendingMoment||!fight.pausedRound||fight.ended)return;
+    const item=fight.pendingMoment,choice=fightMomentDefs[item.moment].choices.find(option=>option.id===choiceId);
+    if(!choice)return;
+    const success=Math.random()<fightMomentChance(choice),effect=success?choice.success:choice.fail;
+    const {damage=0,selfDamage=0,control=0,oppControl=0,takedown=0}=effect;
+    const {stats,sequence}=fight.pausedRound;
+    fight.pendingMoment=null;fight.resolvedMoments.push(item.round);
+    // Only the round owns these stats until its normal scoring step.
+    addMomentStats(stats.player,damage,control,takedown);
+    addMomentStats(stats.opp,selfDamage,oppControl);
+    fight.playerCondition=clamp(fight.playerCondition-selfDamage,0,100);
+    fight.oppCondition=clamp(fight.oppCondition-damage,0,100);
+    if(success&&choice.id==='shell')fight.rocked.player=0;
     trackEvent('fight_moment_selected',{round_number:item.round,moment_id:item.moment,choice_id:choice.id,outcome:success?'success':'failure',player_archetype:state.fighterStyle});
-    const chips=fightMomentEffectChips({damage,selfDamage,control,oppControl,takedown}),resultTitle=success?`${choice.label} WORKED`:`${choice.label} COUNTERED`,box=$('#cornerChoice');
-    fight.resolvedMoments.push(item.round);fight.pendingMoment=null;box.innerHTML=`<div class="corner-panel fight-moment-result ${success?'success':'failure'}"><div class="moment-result-mark">${success?'✓':'✕'}</div><div><h3>${resultTitle}</h3><div class="moment-effect-chips">${chips.map(chip=>`<span>${chip}</span>`).join('')}</div><p>${outcome}</p></div></div>`;box.scrollTop=0;if(damage)pulseFightCondition('opponent');if(selfDamage)pulseFightCondition('player');
-    scheduleFight(()=>{setFightDecisionFocus(false);box.innerHTML='';$('#livePlayerCondition').classList.remove('moment-impact');$('#liveOppCondition').classList.remove('moment-impact');appendFightLine({clock:item.clock,text:`${choice.label}: ${outcome}`,className:success?'big':'opp',playerCondition:clamp(item.playerCondition-playerConditionLoss,0,100),oppCondition:clamp(item.oppCondition-damage,0,100),big:success&&damage>=12,landed:success,side:success?'player':'opp',healthDamage:!success&&selfDamage?LOGIC.liveFightHealthDamage({landed:true,knockdown:selfDamage>=10}):0});playFightTimeline(fightTimelineIndex+1)},900);
+    const chips=fightMomentEffectChips(effect),result=success?'Worked':'Countered';
+    const event={type:'action',clock:item.clock,text:choice.label+' · '+result+' · '+chips.join(' · '),className:success?'big':'opp',
+      playerCondition:fight.playerCondition,oppCondition:fight.oppCondition,side:success?'player':'opp',landed:Boolean(damage||selfDamage||control||oppControl),
+      healthDamage:selfDamage?LOGIC.liveFightHealthDamage({landed:true}):0};
+    appendFightLine(event);updateBroadcast(event);
+    if(damage||selfDamage)pulseFightCondition(damage?'opp':'player');
+    showDecision(`<section class="bout-decision call-result ${success?'success':'failure'}"><div class="call-kicker">${escapeHtml(choice.label)}</div><h3>${result}</h3><p>${chips.join(' · ')}</p></section>`);
+    scheduleFight(()=>{
+      if(!fight||fight.ended||fight.pausedRound?.sequence!==sequence)return;
+      setFightDecisionFocus(false);$('#cornerChoice').replaceChildren();
+      fight.pausedRound=null;sequence.next();playFightTimeline(fightTimelineIndex+1);
+    },1550);
   }
   function showLastChanceDecision(){
-    if(!fight||!fight.finalDecisionPending||fight.lastChanceResolved)return;if(!LOGIC.playerTrailing(fight.rounds)){settleFightDecision(fight);playFightTimeline(fightTimelineIndex+1);return}const score=LOGIC.fightScore(fight.rounds),chance=Math.round(haymakerChance(fight)*100),box=$('#cornerChoice');setFightDecisionFocus(true);
-    box.innerHTML=`<div class="corner-panel last-chance-panel"><h3>0:10 LEFT · YOUR CORNER HAS YOU BEHIND</h3><p>The scorecards are slipping away. Stay disciplined and live with the decision, or risk one final knockout swing.</p><div class="last-chance-score"><b>UNOFFICIAL SCORE</b> · YOU ${score.player} · ${fight.o.name.toUpperCase()} ${score.opponent}</div><div class="last-chance-actions"><button class="last-chance-btn discipline" data-last-chance="discipline">STAY DISCIPLINED</button><button class="last-chance-btn haymaker" data-last-chance="haymaker">THROW THE HAYMAKER · ${chance}%</button></div></div>`;
+    if(!fight?.finalDecisionPending||fight.lastChanceResolved||fight.ended)return;
+    const score=LOGIC.fightScore(fight.rounds),chance=Math.round(haymakerChance(fight)*100);
+    showDecision(`<section class="bout-decision"><div class="call-kicker">Final 10 seconds <span>You ${score.player}–${score.opponent}</span></div>
+      <h3>Last chance</h3><p>Vega has you behind. A missed swing means a knockout loss.</p>
+      <button type="button" class="bout-call" data-last-chance="discipline"><b>Stay disciplined</b><small>Go to the judges</small></button>
+      <button type="button" class="bout-call" data-last-chance="haymaker"><b>Throw the haymaker</b><em>${chance}% to land</em><small>Risk a KO to turn the fight around</small></button></section>`);
   }
   function resolveLastChance(choice){
-    if(!fight||!fight.finalDecisionPending||fight.lastChanceResolved||!['discipline','haymaker'].includes(choice))return;const startIndex=fightTimelineIndex;fight.lastChanceResolved=true;setFightDecisionFocus(false);$('#cornerChoice').innerHTML='';
-    if(choice==='discipline'){trackEvent('fight_last_chance_choice',{choice:'discipline',outcome:'decision'});settleFightDecision(fight);playFightTimeline(startIndex+1);return}
+    if(!fight||fight.ended||!fight.finalDecisionPending||fight.lastChanceResolved||!['discipline','haymaker'].includes(choice))return;const startIndex=fightTimelineIndex;fight.lastChanceResolved=true;fight.resolvedMoments.push(3);setFightDecisionFocus(false);$('#cornerChoice').innerHTML='';
+    if(choice==='discipline'){trackEvent('fight_last_chance_choice',{choice:'discipline',outcome:'decision'});settleFightDecision(fight);fight.timeline.splice(startIndex+1,0,{type:'closing',round:3,clock:'0:10'});playFightTimeline(startIndex+1);return}
     fight.crisisUsed=true;const landed=Math.random()<haymakerChance(fight),round=fight.rounds[fight.rounds.length-1];trackEvent('fight_last_chance_choice',{choice:'haymaker',outcome:landed?'landed':'missed'});round.player.attempted++;fight.totals.player.attempted++;
     if(!landed){const damage=Math.max(12,Math.round(16+fight.opp.power*.65));round.opp.attempted++;round.opp.landed++;round.opp.sig++;round.opp.kd++;round.opp.damage+=damage;fight.totals.opp.attempted++;fight.totals.opp.landed++;fight.totals.opp.sig++;fight.totals.opp.kd++;fight.totals.opp.damage+=damage;fight.playerCondition=0;fight.haymakerMiss=true;fight.winner='opp';fight.method='KO';fight.finishRound=3;fight.finishClock='0:04';fight.finalDecisionPending=false;fight.timeline.splice(startIndex+1,1,{type:'action',round:3,clock:'0:07',text:`${state.name} loads up—but ${fight.o.name} reads the final swing.`,className:'opp',playerCondition:fight.playerCondition,oppCondition:fight.oppCondition,side:'opp',healthDamage:LOGIC.liveFightHealthDamage({landed:true,knockdown:true})},{type:'ko',round:3,clock:'0:04',text:`COUNTER SHOT! ${state.name} is knocked out with seconds left.`,className:'ko',playerCondition:0,oppCondition:fight.oppCondition,healthDamage:LOGIC.liveFightHealthDamage({finish:'KO'})});playFightTimeline(startIndex+1);return}
-    const damage=Math.max(18,Math.round((20+fight.player.power*.78)*rand(.9,1.18)));round.player.landed++;round.player.sig++;round.player.kd++;round.player.damage+=damage;fight.totals.player.landed++;fight.totals.player.sig++;fight.totals.player.kd++;fight.totals.player.damage+=damage;fight.oppCondition=clamp(fight.oppCondition-damage,0,100);round.scoreP=10;round.scoreO=8;fight.lastChanceLanded=true;const finishChance=clamp(.22+(100-fight.oppCondition)*.004,.22,.68),knockout=fight.oppCondition<=0||Math.random()<finishChance;fight.timeline.splice(startIndex+1,0,{type:'action',round:3,clock:'0:06',text:`HAYMAKER LANDS! ${state.name} drops ${fight.o.name} with the fight slipping away!`,className:'big',playerCondition:fight.playerCondition,oppCondition:fight.oppCondition,big:true,landed:true,side:'player'});if(knockout){fight.winner='player';fight.method='KO';fight.finishRound=3;fight.finishClock='0:03';fight.finalDecisionPending=false;fight.timeline.splice(startIndex+2,1,{type:'ko',round:3,clock:'0:03',text:`IT'S OVER! ${state.name} steals it in the final seconds!`,className:'ko',playerCondition:fight.playerCondition,oppCondition:fight.oppCondition})}else settleFightDecision(fight);playFightTimeline(startIndex+1);
+    const damage=Math.max(18,Math.round((20+fight.player.power*.78)*rand(.9,1.18)));round.player.landed++;round.player.sig++;round.player.kd++;round.player.damage+=damage;fight.totals.player.landed++;fight.totals.player.sig++;fight.totals.player.kd++;fight.totals.player.damage+=damage;fight.oppCondition=clamp(fight.oppCondition-damage,0,100);scoreRoundState(round);fight.lastChanceLanded=true;Object.assign(fight.timeline[startIndex+1],{playerCondition:fight.playerCondition,oppCondition:fight.oppCondition});const finishChance=clamp(.22+(100-fight.oppCondition)*.004,.22,.68),knockout=fight.oppCondition<=0||Math.random()<finishChance;fight.timeline.splice(startIndex+1,0,{type:'action',round:3,clock:'0:06',text:`HAYMAKER LANDS! ${state.name} drops ${fight.o.name} with the fight slipping away!`,className:'big',playerCondition:fight.playerCondition,oppCondition:fight.oppCondition,big:true,landed:true,side:'player'});if(knockout){fight.winner='player';fight.method='KO';fight.finishRound=3;fight.finishClock='0:03';fight.finalDecisionPending=false;fight.timeline.splice(startIndex+2,1,{type:'ko',round:3,clock:'0:03',text:`IT'S OVER! ${state.name} steals it in the final seconds!`,className:'ko',playerCondition:fight.playerCondition,oppCondition:fight.oppCondition})}else settleFightDecision(fight);playFightTimeline(startIndex+1);
   }
 
   function applyLiveFightHealthDamage(item){
     const requested=Math.max(0,Math.round(Number(item?.healthDamage)||0));if(!requested||item.healthApplied)return 0;item.healthApplied=true;const before=state.health;state.health=clamp(state.health-requested,1,state.maxHealth);const lost=Math.max(0,Number((before-state.health).toFixed(2)));if(!lost)return 0;fight.healthLost=Number(((fight.healthLost||0)+lost).toFixed(2));$('#hudHealthText').textContent=`${Math.floor(state.health)}/${state.maxHealth}`;$('#hudHealthBar').style.width=(state.health/state.maxHealth*100)+'%';flashResource('health',lost);lastShownHealth=Math.floor(state.health);saveState();return lost;
   }
   function showBloodSportBurst(item){
-    const majorDamage=LOGIC.liveFightHealthDamage({landed:true,knockdown:true}),layer=$('#bloodSportBurst');if(!layer||Number(item?.healthDamage)<majorDamage)return;clearTimeout(layer._clearTimer);layer.classList.remove('active');layer.replaceChildren();const particles=document.createDocumentFragment(),count=item.type==='ko'?20:14;
+    const majorDamage=LOGIC.liveFightHealthDamage({landed:true,knockdown:true}),layer=$('#bloodSportBurst');if(!layer||!(Number(item?.healthDamage)>=majorDamage))return;clearTimeout(layer._clearTimer);layer.classList.remove('active');layer.replaceChildren();const particles=document.createDocumentFragment(),count=item.type==='ko'?20:14;
     for(let i=0;i<count;i++){const particle=document.createElement('i');particle.style.setProperty('--blood-x',`${rand(-145,175)}px`);particle.style.setProperty('--blood-y',`${rand(-150,125)}px`);particle.style.setProperty('--blood-size',`${rand(3,8)}px`);particle.style.setProperty('--blood-delay',`${rint(0,85)}ms`);particle.style.setProperty('--blood-rotate',`${rint(-170,170)}deg`);particles.appendChild(particle)}
     layer.appendChild(particles);void layer.offsetWidth;layer.classList.add('active');layer._clearTimer=setTimeout(()=>resetBloodSportBurst(),760);
   }
@@ -1805,7 +1943,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   }
 
   function showFightEventToast(item){
-    if(item.type==='rocked'){toast(`${String(item.fighterName||'FIGHTER').toUpperCase()} IS ROCKED!`,'#fff','','',1900,'fight-rocked-toast');return}
+    if(item.type==='rocked'&&fight?.mode!=='live'){toast(`${String(item.fighterName||'FIGHTER').toUpperCase()} IS ROCKED!`,'#fff','','',1900,'fight-rocked-toast');return}
     if(!['ko','submission'].includes(item.type)||!fight?.winner)return;
     const winner=fight.winner==='player'?fight.player:fight.opp,loser=fight.winner==='player'?fight.opp:fight.player,playerWon=fight.winner==='player',message=item.type==='submission'?`${fightMethodLabel(fight).toUpperCase()} · ${winner.name.toUpperCase()} FORCES ${loser.name.toUpperCase()} TO TAP`:`${fight.method} · ${winner.name.toUpperCase()} STOPS ${loser.name.toUpperCase()}`;
     toast(message,'#fff','','',2400,`fight-finish-toast ${playerWon?'fight-finish-win':'fight-finish-loss'}`);
@@ -1816,15 +1954,64 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   }
 
   function showRoundInterstitial(round,resume){
-    const intro=$('#roundInterstitial');if(!intro){resume();return}const score=$('#roundInterstitialScore');$('#roundInterstitialIcon').innerHTML=gameIcon(`round-intro-${round}`,'🔔');$('#roundInterstitialNumber').textContent=`ROUND ${round}`;if(round===1){score.textContent='THE FIGHT STARTS NOW'}else{const totals=LOGIC.fightScore(fight.rounds.filter(item=>item.round<round)),read=totals.player>totals.opponent?'YOU LEAD':totals.player<totals.opponent?'YOU TRAIL':'EVEN';score.textContent=`CORNER SCORE · ${read} ${totals.player}–${totals.opponent}`}intro.classList.remove('leaving');intro.classList.add('active');intro.setAttribute('aria-hidden','false');scheduleFight(()=>{intro.classList.add('leaving');intro.classList.remove('active');scheduleFight(()=>{intro.classList.remove('leaving');intro.setAttribute('aria-hidden','true');resume()},300)},2000);
+    const intro=$('#roundInterstitial');if(!intro){resume();return}const score=$('#roundInterstitialScore');$('#roundInterstitialIcon').innerHTML=gameIcon(`round-intro-${round}`,'🔔');$('#roundInterstitialNumber').textContent=`ROUND ${round}`;if(round===1){score.textContent=fight.o.globalChampionship?'WORLD CHAMPIONSHIP':'THE FIGHT STARTS NOW'}else{const totals=LOGIC.fightScore(fight.rounds.filter(item=>item.round<round)),read=totals.player>totals.opponent?'YOU LEAD':totals.player<totals.opponent?'YOU TRAIL':'EVEN';score.textContent=`CORNER SCORE · ${read} ${totals.player}–${totals.opponent}`}intro.classList.remove('leaving');intro.classList.add('active');intro.setAttribute('aria-hidden','false');scheduleFight(()=>{intro.classList.add('leaving');intro.classList.remove('active');scheduleFight(()=>{intro.classList.remove('leaving');intro.setAttribute('aria-hidden','true');resume()},300)},2000);
   }
 
+  function setupBroadcast(){
+    const title=!!fight.o.globalChampionship,card=$('#liveStage .live-card');
+    card.classList.toggle('title-bout',title);card.classList.remove('closing');
+    $('#boutLabel').textContent=title?'Title fight':'Fight night';
+    $('#roundBanner').textContent=title?'WORLD CHAMPIONSHIP':'FIGHT NIGHT';
+    $('#liveMode').textContent=fight.tryout?'Tryout':fight.mode==='live'?'Live':'Sim';
+    $('#livePlayerArt').src=currentAvatar()?.asset||$('#heroFighterArt').src;
+    const circuitLooks=fighterAvatars.filter(avatar=>avatar.id!==state.fighterAvatar);
+    const circuitArt=!fight.o.network&&!fight.o.portraitAsset&&circuitLooks[spriteIndexForOpponent(fight.o)%circuitLooks.length]?.asset;
+    $('#liveOppArt').src=circuitArt||silhouetteForOpponent(fight.o);
+    fight.recentExchanges=[];
+    updateBroadcast({type:'roundStart',round:1});
+  }
+  function updateBroadcast(item){
+    const swings=fight.recentExchanges,bar=$('#momentumBar'),label=$('#momentumLabel');
+    if(item.type==='roundStart'){
+      fight.momentumSide=0;swings.length=0;
+      $('#livePlayerStyle').textContent=String(fight.plans[item.round-1]||state.fighterStyle).toUpperCase();
+    }
+    if(item.type==='action'&&item.side&&item.landed!=null){
+      swings.push(item.landed?(item.side==='player'?1:-1)*(item.big?2:1):0);
+      if(swings.length>4)swings.shift();
+    }
+    const total=swings.reduce((a,b)=>a+b,0),value=clamp(total,-4,4);
+    bar.style.width=(Math.abs(value)*12.5)+'%';
+    bar.style.left=(value>0?50-value*12.5:50)+'%';
+    bar.classList.toggle('opponent',value<0);
+    const shift=fight.momentumSide*total<0;
+    if(total)fight.momentumSide=Math.sign(total);
+    const highlight=item.type==='rocked'?'Rocked':item.type==='recovery'?'Recovered':
+      item.big&&item.type==='action'&&item.landed?'Knockdown':shift?'Momentum shift':'';
+    if(highlight){
+      const side=item.side==='player'?'You':fight.opp.name;
+      label.textContent=highlight+' · '+side;
+    }else label.textContent=total===0?'Momentum even':total>0?'Momentum · You':'Momentum · '+fight.opp.name;
+    label.classList.toggle('highlight',!!highlight);
+    if(item.round===FIGHT_ROUNDS&&item.clock?.startsWith('0:')&&Number(item.clock.slice(2))<=12)$('#liveStage .live-card').classList.add('closing');
+  }
+  function closeFinalRound(index){
+    const ticks=Array.from({length:10},(_,index)=>'0:'+String(10-index).padStart(2,'0'));
+    appendFightLine({clock:'0:10',className:'big',text:'FINAL TEN SECONDS'});
+    ticks.forEach((clock,i)=>scheduleFight(()=>{$('#liveClock').textContent=clock},i*220));
+    scheduleFight(()=>playFightTimeline(index+1),ticks.length*220);
+  }
   function playFightTimeline(index){
-    if(!fight)return;
-    fightTimelineIndex=index;if(index>=fight.timeline.length){if(fight.winner||fight.rounds.length>=3)scheduleFight(()=>finishFightSimulation(),420);else showCornerChoice();return}
-    const item=fight.timeline[index];$('#liveRound').textContent=`ROUND ${item.round||1}`;$('#liveClock').textContent=item.clock||'5:00';if(item.type==='roundStart'&&!fight.roundIntros.includes(item.round)){fight.roundIntros.push(item.round);showRoundInterstitial(item.round,()=>playFightTimeline(index));return}if(item.type==='fightMoment'){showFightMoment(item);return}if(item.type==='lastChance'){showLastChanceDecision();return}
+    if(!fight||fight.ended)return;
+    fightTimelineIndex=index;if(index>=fight.timeline.length){if(fight.winner||fight.rounds.length>=FIGHT_ROUNDS)scheduleFight(()=>finishFightSimulation(),420);else showCornerChoice();return}
+    const item=fight.timeline[index];$('#liveRound').textContent=`ROUND ${item.round||1}`;$('#liveClock').textContent=item.clock||'5:00';if(item.type==='roundStart'&&!fight.roundIntros.includes(item.round)){fight.roundIntros.push(item.round);showRoundInterstitial(item.round,()=>playFightTimeline(index));return}updateBroadcast(item);
+    if(item.type==='closing'){closeFinalRound(index);return}
+    if(item.type==='fightMoment'){showFightMoment(item);return}if(item.type==='lastChance'){showLastChanceDecision();return}
     if(item.type==='roundStart')appendFightLine({type:'roundStart',clock:item.clock,text:`ROUND ${item.round} BEGINS`,className:'round-divider'});else if(item.type==='roundEnd'){appendFightLine({type:'roundEnd',clock:item.clock,text:`ROUND ${item.round} ENDS`,className:'round-divider',playerCondition:item.playerCondition,oppCondition:item.oppCondition});unofficialScoreLine(item.round)}else{appendFightLine(item);showFightEventToast(item)}
-    const delay=item.type==='roundStart'?430:item.type==='roundEnd'?560:['ko','submission'].includes(item.type)?900:item.type==='rocked'?650:300;
+    const quickDelay=item.type==='roundStart'?430:item.type==='roundEnd'?560:['ko','submission'].includes(item.type)?900:item.type==='rocked'?650:300;
+    const delay=fight.mode!=='live'?quickDelay:
+      ['ko','submission'].includes(item.type)?1800:item.big||item.type==='rocked'?1450:
+      item.type==='recovery'||item.type==='roundEnd'?1200:item.landed===false?530:850;
     scheduleFight(()=>playFightTimeline(index+1),delay);
   }
 
@@ -1961,6 +2148,8 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     if(fight?.tryout){finishTryout();return}
     if(!fight||fight.ended)return;fight.ended=true;clearFightTimers();combatLocked=true;ensureDailyCounters();state.dailyCounters.fight++;
 
+    const priorStreak=state.winStreak,opponentId=fight.o.sourceProfileId||fight.o.key;
+    const priorMeeting=state.fightHistory.slice().reverse().find(b=>b.opponentId&&b.opponentId===opponentId);
     const o=fight.o,playerLevelBefore=state.level,ranks=fightRewardRanks(),win=fight.winner==='player',lowerLevelWin=win&&o.min<state.level,sameTier=LOGIC.sameFighterTier(fight.attributeRewardContext),backlashWin=lowerLevelWin&&!sameTier,calloutFight=Boolean(fight.feedChallengePostId),circuitOpponent=!o.network&&!o.rookieShowcase&&!o.firstContract&&!o.globalChampionship,firstCareerWin=win&&state.wins===0,firstContractUnlocked=LOGIC.firstContractUnlockEligible({won:win,rookieShowcase:o.rookieShowcase===true}),winsToday=opponentWinsToday(o),xpTier=fightRewardTier(o),dropEligible=LOGIC.fightDropEligible(winsToday),isRematch=(o.meetings||0)>0,rivalry=(o.meetings||0)>=2,ordinaryRival=!o.network&&!o.globalChampionship&&(o.lossesToPlayer||0)>0,playerRating=fight.player.power+fight.player.speed+fight.player.chin+fight.player.cardio,oppRating=fight.opp.power+fight.opp.chin+fight.opp.speed+fight.opp.cardio,upset=win&&oppRating>=playerRating+4,healthLoss=finalizePersistentFightDamage(fight),titleWon=!!(win&&o.globalChampionship&&!fight.championshipBout?.player_is_champion),titleDefense=!!(win&&o.globalChampionship&&fight.championshipBout?.player_is_champion),xpResult=LOGIC.fightXp({...ranks,playerLevel:state.level,opponentLevel:o.min,won:win,forfeited:!!fight.forfeited,upset,ranked:!!o.network&&!o.globalChampionship,championship:!!o.globalChampionship,titleWon,rival:ordinaryRival,opponentWinsToday:winsToday}),auraBefore=state.aura,auraTitleBefore=LOGIC.auraTitle(state.aura),auraBaseChange=LOGIC.auraFightChange({...ranks,won:win,forfeited:!!fight.forfeited,callout:calloutFight,playerLevel:state.level,opponentLevel:o.min,...fight.attributeRewardContext,upset,titleWon,titleDefense,exhausted:xpTier.tier==='exhausted',currentAura:state.aura});let fans=0,xp=xpResult.xp,auraAppliedChange=0,ceoAura=0,gearDrop=null,attributePoint=0;const lootNotes=[];o.meetings=(o.meetings||0)+1;
     const victoryPackEligible=win&&LOGIC.victoryPackWinEligible({...ranks,playerLevel:state.level,opponentLevel:o.min,repeatEligible:dropEligible}),victoryPackProgressSteps=victoryPackEligible&&(upset||rivalry||fight.method.includes('KO'))?2:victoryPackEligible?1:0;
     if(win){
@@ -2003,7 +2192,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const resultDamage=$('#resultDamage');resultDamage.hidden=!healthLoss;resultDamage.textContent=healthLoss?`♥ HEALTH −${healthLoss}`:'';
     $('#ceoResultSpotlight').hidden=true;
     if(consumeFeedChallenge(fight.feedChallengePostId,win?`@${state.name}`:`@${o.networkHandle||o.name}`))trackEvent('feed_challenge_completed',{opponent_id:o.sourceProfileId||'',result:win?'win':'loss',forfeited:!!fight.forfeited,aura_change:state.aura-auraBefore});
-    if(!signingTryout)openSocialCycle('fight',{win,opponent:o.name,method:fightMethodLabel(fight),startingHealthTier:fight.startingHealthTier,winStreak:state.winStreak,title:'',lowerLevelWin:backlashWin&&!calloutFight,followersLost:Math.abs(fans),fighterLevel:state.level,opponentLevel:o.min});
+    if(!signingTryout)openSocialCycle('fight',{win,bout:fight,priorMeeting,priorStreak,opponent:o.name,method:fightMethodLabel(fight),startingHealthTier:fight.startingHealthTier,winStreak:state.winStreak,lowerLevelWin:backlashWin&&!calloutFight,followersLost:Math.abs(fans),fighterLevel:playerLevelBefore,opponentLevel:o.min});
     renderResultBonuses(lootNotes,{auraInRewards:!win});renderDailyHeatResult({won:win,lowerLevelWin,rankRepeatExhausted:false,forfeited:!!fight.forfeited,dailyStreakBefore,dailyBonusAwarded});
     const xpResultLabel=fight.forfeited?'FORFEIT · NO XP':xpTier.resultLabel,planAssessment=fight.planAssessment||assessFightPlan(fight),auraChange=state.aura-auraBefore;trackEvent('fight_completed',{result:win?'win':'loss',fight_mode:'planned',plan_pace:fight.gamePlan.pace,plan_offense:fight.gamePlan.offense,plan_tactics:fight.gamePlan.tactics,plan_grade:planAssessment.grade.toLowerCase(),plan_modifier:Number(planAssessment.modifier.toFixed(3)),health_lost:healthLoss,method:String(fight.method).toLowerCase().replace(/\s+/g,'_'),finish_round:fight.finishRound,rounds_fought:fight.rounds.length,player_archetype:state.fighterStyle,opponent_key:o.key,opponent_archetype:o.tendency,is_rematch:isRematch,is_title:!!o.globalChampionship,is_callout:calloutFight,rookie_showcase:!!o.rookieShowcase,first_contract:!!o.firstContract,title_won:titleWon,upset,rivalry,attribute_points_earned:attributePoint,followers_change:fans,aura_change:auraChange,xp_earned:xp,xp_category:xpResult.category,xp_repeat_tier:xpTier.tier,gear_rarity:gearDrop?.rarity?.toLowerCase()||'none'});
     if(signingTryout){completeSigning(gearDrop);return}
@@ -2072,7 +2261,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.230" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.232" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2244,7 +2433,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     $('#toast').classList.remove('show-toast');
   }
   function signingStory(){
-    return `@${state.name} signs with Cage Grind! The ${currentStyle().name.toLowerCase()} from ${currentCity().name} won a first-round ${state.debut.choice==='pressure'?'TKO':'submission'} against ${ROOKIE_SHOWCASE.name}.`;
+    return careerHeadline('signing',{style:currentStyle().name.toLowerCase(),city:currentCity().name,finish:state.debut.choice==='pressure'?'TKO':'submission',opponent:ROOKIE_SHOWCASE.name});
   }
   function showSigningNews(){
     $('#signedName').textContent='@'+state.name;
@@ -2290,7 +2479,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const name=onboarding.nickname(state);if(!name)return;
     state.nickname=name;
     notes.push({kind:'milestone',text:'NICKNAME EARNED · '+name});
-    const text=`Five bouts in, @${state.name} has a new name in the cage. Meet “${name}”.`;
+    const text=careerHeadline('nickname',{nickname:name});
     state.socialCycle++;addSocialPosts([{profile:'media',kind:'nickname',text,targetProfileId:state.socialProfileId}]);
     queueSharedPosts([{kind:'reporter',body:text}]);
   }
@@ -2302,7 +2491,6 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   document.addEventListener('click',e=>{
     const fightMoment=e.target.closest('[data-fight-moment]');if(fightMoment){resolveFightMoment(fightMoment.dataset.fightMoment);return}
     const lastChance=e.target.closest('[data-last-chance]');if(lastChance){resolveLastChance(lastChance.dataset.lastChance);return}
-    const crisis=e.target.closest('[data-crisis]');if(crisis){resolveFightCrisis(crisis.dataset.crisis);return}
     const planSetting=e.target.closest('[data-plan-setting]');if(planSetting){selectFightPlanSetting(planSetting.dataset.planSetting,planSetting.dataset.planValue);return}
     const sparTarget=e.target.closest('[data-spar-target]');if(sparTarget){selectSparTarget(sparTarget.dataset.sparTarget);return}
     const sparSetting=e.target.closest('[data-spar-setting]');if(sparSetting){selectSparSetting(sparSetting.dataset.sparSetting,sparSetting.dataset.sparValue);return}
@@ -2375,7 +2563,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   $('#levelUpContinue').addEventListener('click',closeLevelUp);
   $('#opponentProfileModal').addEventListener('click',event=>{if(event.target===$('#opponentProfileModal'))closeFightPreview()});
   $('#opponentProfileModal').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeFightPreview()}if(event.key==='Tab'){const buttons=[$('#opponentProfileBack'),$('#opponentProfileFight')].filter(button=>!button.disabled);if(!buttons.length){event.preventDefault();return}const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
-  $('#opponentProfileBack').addEventListener('click',closeFightPreview);$('#opponentProfileFight').addEventListener('click',()=>commitFight());$('#tapeFightBtn').addEventListener('click',()=>{if(combatLocked)beginFightPlan()});$('#fightPlanConfirm').addEventListener('click',confirmFightPlan);$('#tapeStatsToggle').addEventListener('click',openTapeStats);$('#tapeStatsClose').addEventListener('click',()=>closeTapeStats());$('#tapeStatsBackdrop').addEventListener('click',()=>closeTapeStats());$('#tapeStatsPanel').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeStats()});$('#tapeTermsToggle').addEventListener('click',openTapeBreakdown);$('#tapeBreakdownClose').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdownBackdrop').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdown').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeBreakdown()});
+  $('#opponentProfileBack').addEventListener('click',closeFightPreview);$('#opponentProfileFight').addEventListener('click',()=>commitFight());$('#tapeFightBtn').addEventListener('click',()=>{if(combatLocked)beginFightPlan()});$('#fightPlanConfirm').addEventListener('click',()=>confirmFightPlan('live'));$('#quickSim').addEventListener('click',()=>confirmFightPlan('planned'));$('#tapeStatsToggle').addEventListener('click',openTapeStats);$('#tapeStatsClose').addEventListener('click',()=>closeTapeStats());$('#tapeStatsBackdrop').addEventListener('click',()=>closeTapeStats());$('#tapeStatsPanel').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeStats()});$('#tapeTermsToggle').addEventListener('click',openTapeBreakdown);$('#tapeBreakdownClose').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdownBackdrop').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdown').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeBreakdown()});
   $('#detailsToggle').addEventListener('click',()=>{resetRewardAnimations();$('#resultRewardsStage').hidden=true;$('#resultDetails').classList.add('open');$('#resultScorecardClose').hidden=false;$('#resultModal .result-card').classList.remove('showing-rewards');$('#resultModal .result-card').setAttribute('aria-labelledby','resultScorecardToggle');$('#resultModal .result-card').scrollTop=0;$('#resultModal').style.display='flex';$('#detailsToggle').setAttribute('aria-expanded','true');$('#resultScorecardClose').focus()});$('#resultScorecardToggle').addEventListener('click',()=>toggleResultSection('resultScorecardSection'));$('#resultTapeToggle').addEventListener('click',()=>toggleResultSection('resultTapeSection'));$('#shareWinBtn').addEventListener('click',shareFightWin);
   $('#shareFallbackClose').addEventListener('click',closeShareFallback);$('#shareFallbackModal').addEventListener('click',e=>{if(e.target===$('#shareFallbackModal'))closeShareFallback()});$('#sponsorAnnouncementClose').addEventListener('click',closeSponsorAnnouncement);$('#sponsorAnnouncementModal').addEventListener('click',e=>{if(e.target===$('#sponsorAnnouncementModal'))closeSponsorAnnouncement()});
   $('#postFightMessageClose').addEventListener('click',closePostFightText);$('#postFightMessageModal').addEventListener('keydown',event=>{if(event.key==='Escape')closePostFightText()});

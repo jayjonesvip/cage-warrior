@@ -149,8 +149,8 @@ opponentNames: {
 
   social: {
     profiles: {
-      media: {author:'CageReporter',handle:'@CageReporter',tone:'media',avatar:'assets/cage-reporter.jpg?v=2.7.230',verified:true,bio:'Cage Grind’s official fight desk. Publishes contract signings and official fight results.'},
-      ceo: {author:'Cage Grind CEO',handle:'@CageGrindCEO',tone:'ceo',avatar:'assets/cage-grind-ceo.jpg?v=2.7.230',verified:true,bio:'Founder and CEO of Cage Grind. Builds the cards, signs the title fights, and decides which performances deserve the biggest stage.'},
+      media: {author:'CageReporter',handle:'@CageReporter',tone:'media',avatar:'assets/cage-reporter.jpg?v=2.7.232',verified:true,bio:'Cage Grind’s official fight desk. Publishes contract signings and official fight results.'},
+      ceo: {author:'Cage Grind CEO',handle:'@CageGrindCEO',tone:'ceo',avatar:'assets/cage-grind-ceo.jpg?v=2.7.232',verified:true,bio:'Founder and CEO of Cage Grind. Builds the cards, signs the title fights, and decides which performances deserve the biggest stage.'},
       promoter: {author:'Mack Vale',handle:'@MackMakesFights',tone:'promoter'},
       gym: {author:'Iron District Gym',handle:'@IronDistrict',tone:'gym'},
       rival: {author:'Fight Night Rival',handle:'@NoEasyRounds',tone:'rival'}
@@ -164,6 +164,168 @@ opponentNames: {
       {profile:'fan',text:'First follow. Let’s see where this goes.'},
       {profile:'promoter',text:'Account is live. Now give the timeline something worth talking about, {name}.'}
     ],
+    ringside: {
+      payback: [
+        'Last time, {opponent} got the win. This time {name} gets the last word with a {finish}.',
+        '{name} just crossed {opponent} off the revenge list. A {finish} settles the rematch.',
+        'Pull up the tape of their last meeting. Now flip the result. {name} beats {opponent} by {finish}.',
+        '{opponent} had the bragging rights coming in. {name} walks out with them after a {finish} win.',
+        'Asked for a different result, delivered one. {name} avenges the loss to {opponent} by {finish}.'
+      ],
+      rally: [
+        'Round {lostRound} went to {opponent}. The fight went to {name} by {finish}.',
+        'I had {opponent} taking round {lostRound}. Good thing for {name} that the night didn’t end there. A comeback by {finish}.',
+        '{name} gave up round {lostRound} to {opponent} and still found a way to win by {finish}. That’s a tape worth keeping.',
+        '{opponent} took round {lostRound}. I’d love to hear what was said on the stool after that. {name} wins by {finish}.',
+        'The best part of the {finish} win for {name}? Seeing the response after dropping round {lostRound} to {opponent}.'
+      ],
+      upset: [
+        'So much for the tale of the tape. {name} upsets {opponent} by {finish}.',
+        'Anyone who picked {name} over {opponent} can take a bow. The underdog wins by {finish}.',
+        '{opponent} had the edge on paper. {name} gets the win by {finish}. Who saw that coming?',
+        'There goes my prediction. {name} pulls off the upset against {opponent} by {finish}.',
+        'Circle this one on the card. {name} just beat the odds against {opponent} with a {finish} win.',
+        'The numbers liked {opponent}. The result belongs to {name}. Upset by {finish}.'
+      ],
+      finalSwing: [
+        'Ten seconds left and behind on the cards. {name} took the gamble and beat {opponent} by {finish}.',
+        'I was already writing up a win for {opponent}. Then {name} landed that last swing and won by {finish}.',
+        'Save the last ten seconds of this one. {name} lands the desperation shot and steals a {finish} win over {opponent}.',
+        'A final swing flips the script for {name}. {opponent} was ahead with ten seconds to go and loses by {finish}.'
+      ],
+      countered: [
+        '{name} needed a miracle with ten seconds left. {opponent} saw it coming and won by KO.',
+        'Four seconds on the clock. {opponent} catches {name} on the last gamble and ends it by KO.',
+        'That last swing cost {name}. A counter gives {opponent} the KO with just {clock} left.',
+        'Rewind the final ten seconds. {name} went for broke and {opponent} answered with a KO.'
+      ],
+      split: [
+        'Which way did you score it? {winner} edges {loser} by split decision.',
+        'There’s a scorecard out there with the other name on it. {winner} takes a split decision over {loser}.',
+        'Two judges for {winner}, one for {loser}. I’ll take arguments from both sides on this one.',
+        'Somebody get the replay up. {winner} gets the split decision over {loser}. Who had it the other way?',
+        'A long wait for two words. Split decision. {winner} gets the nod over {loser}.',
+        'If you scored it for {loser}, you’ve got company. {winner} takes the split decision.',
+        'The judges couldn’t agree. {winner} gets the split over {loser}.',
+        'One judge apart. {winner} slips past {loser} by split decision. I want to see those cards.'
+      ],
+      sweep: [
+        'I couldn’t find a round to give {loser}. {winner} takes all three and wins by unanimous decision.',
+        'Three rounds, three for {winner} on my card. A unanimous decision over {loser}.',
+        '{loser} made it to the final bell. {winner} took every round on the way to a unanimous decision.',
+        'Round one set the pattern. {winner} sweeps the next two as well and beats {loser} by unanimous decision.',
+        'My scorecard has the same name on every line. {winner} over {loser} by unanimous decision.'
+      ],
+      cards: [
+        'All three judges picked {winner} over {loser}. Which round made up your mind?',
+        '{winner} goes the distance with {loser} and comes away with a unanimous decision.',
+        'Fifteen minutes later, every judge has {winner} ahead of {loser}.',
+        'I’d watch that last round again. {winner} takes a unanimous decision over {loser}.',
+        'No split in the verdict tonight. All three cards go to {winner} against {loser}.',
+        'From the opening bell to the last. {winner} beats {loser} by unanimous decision.',
+        'The judges had plenty to look at over three rounds. All three give it to {winner} over {loser}.',
+        'Both heard the final horn. {winner} gets the unanimous decision over {loser}.'
+      ],
+      firstRound: [
+        'If you were getting a drink, you missed it. {winner} stops {loser} by {finish} in the first.',
+        'The round two sign can stay backstage. {winner} beats {loser} by {finish} with {clock} left in the first.',
+        'One round was more than enough for {winner}. A {finish} ends the night for {loser} with {clock} to spare in the first.',
+        'No corner break for these two. {winner} gets {loser} out of there by {finish} in round one.',
+        '{winner} wraps it up before either corner gets the stool out. First-round {finish} against {loser}.',
+        'Check the clock. Still {clock} left in round one when {winner} beat {loser} by {finish}.',
+        'First round, {clock} remaining. That’s where the replay ends for {loser}. {winner} wins by {finish}.',
+        'So much for pacing this one over three rounds. {winner} gets a first-round {finish} over {loser}.'
+      ],
+      late: [
+        'Just {clock} left in the fight when {winner} stopped {loser} by {finish}. So close to the bell.',
+        'The judges can put down their pens. {winner} finishes {loser} by {finish} in the final minute.',
+        '{loser} was less than a minute from the cards. {winner} closed the show by {finish}.',
+        'If you switched off early, get back here. {winner} beats {loser} by {finish} with {clock} left in the third.',
+        'Three rounds on the schedule. Just {clock} left unused. {winner} over {loser} by {finish}.'
+      ],
+      tap: [
+        'The tap came with {clock} left in round {round}. {winner} submits {loser} with the {move}.',
+        'Put that {move} on the highlight reel. {winner} gets the tap from {loser} in round {round}.',
+        'The judges get the night off on this one. {winner} submits {loser} in round {round} with the {move}.',
+        '{loser} taps. {winner} gets the submission with the {move} and {clock} left in round {round}.',
+        'There’s the tap. {winner} catches {loser} with the {move} in the {ordinal} round.',
+        'I’ll be rewinding that {move}. {winner} takes the submission win over {loser} in round {round}.',
+        'The finish on the official sheet is a {move}. {winner} submits {loser} with {clock} left in the {ordinal}.',
+        '{winner} only needed one tap. The {move} ends it for {loser} in round {round}.'
+      ],
+      stoppage: [
+        'That’s a wrap in round {round}. {winner} stops {loser} by {finish} with {clock} on the clock.',
+        'The last sound in this one was the crowd. {winner} gets the {finish} against {loser} in the {ordinal}.',
+        '{winner} takes the judges out of it. A {ordinal}-round {finish} ends the night for {loser}.',
+        'Here’s where to start the replay. Round {round}, {clock} remaining. {winner} over {loser} by {finish}.',
+        'A {finish} for {winner}. {loser} made it to round {round}, but never heard the bell to end it.',
+        'I’d keep an eye on {winner} after that one. A {finish} puts {loser} away in the {ordinal}.',
+        'Somebody save that clip. {winner} closes the show against {loser} by {finish} in round {round}.',
+        'The official call is a {finish}. {winner} beats {loser} with {clock} left in the {ordinal} round.'
+      ],
+      callout: [
+        'From the feed to the cage. {winner} takes the callout fight against {loser} by {finish}.',
+        'The receipts are in. {winner} beats {loser} by {finish} after the callout.',
+        'The last word on that callout belongs to {winner}. A {finish} win over {loser}.',
+        'You saw the challenge on the feed. Here’s the result. {winner} over {loser} by {finish}.'
+      ],
+      forfeit: [
+        '{name} forfeits. The official win goes to {opponent}.',
+        'No scorecards needed. {opponent} gets the win after {name} forfeits.',
+        'The record book will show a forfeit loss for {name} against {opponent}.',
+        'Mark it down as a win by forfeit for {opponent}. {name} takes the loss.'
+      ],
+      streak: [
+        'That’s {winStreak} straight.',
+        'The run now stands at {winStreak} wins.',
+        'Make it {winStreak} in a row.',
+        'Who stops this run? It’s at {winStreak} now.',
+        'Win streak up to {winStreak}.',
+        'That’s win number {winStreak} on the bounce.',
+        'Count them up. {winStreak} straight wins.',
+        'The streak lives on at {winStreak}.'
+      ],
+      snapped: [
+        'That ends a {priorStreak}-fight winning streak.',
+        'The run stops at {priorStreak} wins.',
+        'So much for win number {nextWin}. The streak ends at {priorStreak}.',
+        'A streak of {priorStreak} straight wins is over.'
+      ],
+      signing: [
+        '@{name} signs with Cage Grind after a first-round {finish} over {opponent}. Keep an eye on this {style} from {city}.',
+        'From {city} to the roster. @{name} earns a Cage Grind contract with a first-round {finish} against {opponent}.',
+        'Remember the tryout against {opponent}? That first-round {finish} just got @{name} from {city} signed to Cage Grind.',
+        'New name on the Cage Grind roster. @{name}, a {style} out of {city}, signs after beating {opponent} by {finish} in the first.',
+        'The ink is dry. Cage Grind signs @{name} from {city} after a first-round {finish} over {opponent}.',
+        'Put {city} on the map. @{name} beat {opponent} by {finish} in round one and earned a Cage Grind contract.'
+      ],
+      nickname: [
+        'Five bouts in, the name fits. Say hello to @{name} “{nickname}”.',
+        'After five bouts, I’m adding “{nickname}” to my notes next to @{name}.',
+        'Somebody tell the announcer. After five fights, @{name} has earned “{nickname}”.',
+        'Update the tale of the tape. Five fights have earned @{name} the nickname “{nickname}”.',
+        'A new nickname after fight five. How does “{nickname}” sound for @{name}?',
+        'From here on out, listen for “{nickname}” when @{name} walks in. Five fights earned it.'
+      ],
+      adjustment: [
+        'A change of plan after round {cornerRound}, then a {finish} win. I want the corner audio from {name} against {opponent}.',
+        '{name} switched things up for round {restartRound} and went on to beat {opponent} by {finish}. Give that corner a listen.',
+        'I’d start the replay on the stool after round {cornerRound}. {name} changed the plan and beat {opponent} by {finish}.',
+        'A new look from {name} in round {restartRound}. The final word against {opponent} was a {finish} win.'
+      ],
+      knockdowns: [
+        '{loser} hit the canvas {drops} times. {winner} takes it by {finish}.',
+        'I counted {drops} knockdowns for {winner} against {loser}. Mark that one down as a {finish} win.',
+        'The number that jumps off the page is {drops}. That’s how many times {winner} dropped {loser} on the way to a {finish} win.',
+        'Put the knockdown counter at {drops} for {winner}. A {finish} settles it against {loser}.'
+      ],
+      mismatch: [
+        '{name} picks up the win over {opponent}. I’d like to see someone from the same tier next.',
+        'A win by {finish} for {name} over {opponent}. Time to move back up the ladder.',
+        'A lower-tier opponent in {opponent} and a win for {name}. Who wants to see a tougher booking?',
+        'The result is in. {name} beat {opponent} by {finish}. The bigger story is still the gap in tiers.'
+      ]
+    },
     contractSigning:{profile:'media',text:'SIGNED: @{name} has put pen to paper on a Cage Grind contract. The new {archetype} out of {city} is officially on the roster.'},
     ceo: {
       dailyHeat:["Ten straight today, @{name}. That is not luck. That is a fighter making the whole roster uncomfortable. Keep the lights on for this one.",
