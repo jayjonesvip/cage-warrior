@@ -1,6 +1,6 @@
 {
   "name": "cage-grind",
-  "version": "2.7.235",
+  "version": "2.7.236",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.js",

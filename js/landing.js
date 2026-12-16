@@ -40,14 +40,18 @@
       $('#landingEyebrow').textContent=champion?'THE CHAMP IS BACK':returning?'CAREER':building?'SAVED DRAFT':'MMA CAREER';
       $('#landingTitleLead').textContent=returning?'WELCOME BACK,':building?'FINISH YOUR':'FIGHT FIRST.';
       const titleAccent=$('#landingTitleAccent');titleAccent.textContent=returning?state.name:building?'FIGHTER BUILD.':'EARN YOUR NAME.';
-      const portrait=getPortrait?.();
-      if(portrait)$('#landingPortrait').src=portrait;
       $('#landingDescription').textContent=returning?'':building?'Your choices are saved.':'Win your tryout. Sign your first contract.';
       $('#landingAction').textContent=returning?'CONTINUE CAREER →':building?'CONTINUE YOUR BUILD →':'ENTER THE CAGE →';
       if(returning){
         $('#landingDetailOne').textContent=`LEVEL ${state.level}`;
         $('#landingDetailTwo').textContent=`${state.wins}-${state.losses} PRO`;
         $('#landingDetailThree').textContent=champion?'WORLD CHAMPION':getRank?.()||'CAREER ACTIVE';
+      }
+      // Reveal only the resolved career. Drafts enter the builder directly.
+      if(!entered&&!building&&page.hidden){
+        const portrait=$('#landingPortrait');
+        portrait.src=getPortrait?.()||portrait.dataset.defaultPortrait;
+        page.hidden=false;
       }
       renderFirstPack();renderChampionship();renderActivity();
     }
