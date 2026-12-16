@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.231';
+  const ICON_ASSET_VERSION = '2.7.232';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -353,7 +353,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
       const normalizePlan=value=>{const plan=value&&typeof value==='object'?value:{};return {pace:['slow','fast'].includes(plan.pace)?plan.pace:'slow',offense:['conservative','aggressive'].includes(plan.offense)?plan.offense:'conservative',tactics:['stick','adapt'].includes(plan.tactics)?plan.tactics:'stick'}};s.fightPlanPreference=normalizePlan(source.fightPlanPreference);s.sparringPlan=normalizePlan(source.sparringPlan);s.sparringTarget=/^[0-9a-f-]{36}$/i.test(String(source.sparringTarget||''))?source.sparringTarget:'';const savedSpar=source.lastSparringReport&&typeof source.lastSparringReport==='object'?source.lastSparringReport:null;s.lastSparringReport=savedSpar&&['A','B','C','D'].includes(savedSpar.grade)?{createdAt:Math.max(0,Math.floor(Number(savedSpar.createdAt))||0),target:String(savedSpar.target||'').slice(0,64),opponent:String(savedSpar.opponent||'').slice(0,32),opponentMeta:String(savedSpar.opponentMeta||'').slice(0,60),grade:savedSpar.grade,plan:normalizePlan(savedSpar.plan),recognition:String(savedSpar.recognition||'').slice(0,180),headline:String(savedSpar.headline||'').slice(0,120),attribute:String(savedSpar.attribute||'').slice(0,20),attributeAdvice:String(savedSpar.attributeAdvice||'').slice(0,160),planAdvice:String(savedSpar.planAdvice||'').slice(0,180)}:null;delete s.opponentFilter;delete s.fightModePreference;
       const pendingTitle=source.pendingChampionshipResult&&typeof source.pendingChampionshipResult==='object'?source.pendingChampionshipResult:null;s.pendingChampionshipResult=pendingTitle&&Number.isSafeInteger(Number(pendingTitle.challengeId))&&/^[0-9a-f-]{36}$/i.test(String(pendingTitle.challengerId||''))?{challengeId:Number(pendingTitle.challengeId),challengerId:String(pendingTitle.challengerId),challengerWon:pendingTitle.challengerWon===true,mode:['challenge','defense','rematch'].includes(pendingTitle.mode)?pendingTitle.mode:'challenge'}:null;
       delete s.focusTextDeck;delete s.lastFocusTextId;delete s.focusInterruptionDeck;delete s.lastFocusInterruptionId;
-      s.socialAccountCreated=typeof source.socialAccountCreated==='boolean'?source.socialAccountCreated:(Number(s.fans)||0)>0;s.socialFeed=Array.isArray(s.socialFeed)?s.socialFeed.filter(p=>p&&typeof p==='object').slice(0,30):[];s.socialCycle=Math.max(0,Math.floor(Number(s.socialCycle))||0);s.socialPostedCycle=clamp(Math.floor(Number(s.socialPostedCycle))||0,0,s.socialCycle);s.socialSerial=Math.max(s.socialFeed.length,Math.floor(Number(s.socialSerial))||0);s.socialLastReadSerial=source.socialLastReadSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastReadSerial))||0,0,s.socialSerial);s.socialLastMentionSerial=source.socialLastMentionSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastMentionSerial))||0,0,s.socialSerial);s.socialProfileId=typeof source.socialProfileId==='string'&&/^[0-9a-f-]{36}$/i.test(source.socialProfileId)?source.socialProfileId:'';s.socialLastRemotePostId=Math.max(0,Math.floor(Number(source.socialLastRemotePostId))||0);s.socialLastRemoteMentionPostId=source.socialLastRemoteMentionPostId===undefined?s.socialLastRemotePostId:Math.max(0,Math.floor(Number(source.socialLastRemoteMentionPostId))||0);s.socialConsumedChallengePostIds=Array.isArray(source.socialConsumedChallengePostIds)?[...new Set(source.socialConsumedChallengePostIds.filter(id=>typeof id==='string'&&/^shared-\d+$/.test(id)))].slice(-100):[];const savedChallengeResults=source.socialChallengeResults&&typeof source.socialChallengeResults==='object'&&!Array.isArray(source.socialChallengeResults)?source.socialChallengeResults:{};s.socialChallengeResults=Object.fromEntries(Object.entries(savedChallengeResults).filter(([id,winner])=>/^shared-\d+$/.test(id)&&typeof winner==='string'&&winner.length<=33).slice(-100));s.socialRemoteInitialized=source.socialRemoteInitialized===true;s.socialFollowingCount=Math.max(0,Math.floor(Number(source.socialFollowingCount))||0);const savedHeadlineCounts=source.socialHeadlineCounts&&typeof source.socialHeadlineCounts==='object'&&!Array.isArray(source.socialHeadlineCounts)?source.socialHeadlineCounts:{};s.socialHeadlineCounts={};for(const key of ['fightWin','fightStreak','fightLoss','lowerLevelWin','hurtWin','hurtLoss'])s.socialHeadlineCounts[key]=Math.max(0,Math.floor(Number(savedHeadlineCounts[key]))||0);s.ceoEvents=Array.isArray(source.ceoEvents)?[...new Set(source.ceoEvents.filter(key=>typeof key==='string'&&key.length<=40))].slice(-40):[];s.ceoBonusDate=typeof source.ceoBonusDate==='string'?source.ceoBonusDate:'';s.lastTitleLossSeenId=Math.max(0,Math.floor(Number(source.lastTitleLossSeenId))||0);s.hasHeldWorldTitle=source.hasHeldWorldTitle===true;if(!s.socialAccountCreated)s.socialFollowingCount=0;
+      s.socialAccountCreated=typeof source.socialAccountCreated==='boolean'?source.socialAccountCreated:(Number(s.fans)||0)>0;s.socialFeed=Array.isArray(s.socialFeed)?s.socialFeed.filter(p=>p&&typeof p==='object').slice(0,30):[];s.socialCycle=Math.max(0,Math.floor(Number(s.socialCycle))||0);s.socialPostedCycle=clamp(Math.floor(Number(s.socialPostedCycle))||0,0,s.socialCycle);s.socialSerial=Math.max(s.socialFeed.length,Math.floor(Number(s.socialSerial))||0);s.socialLastReadSerial=source.socialLastReadSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastReadSerial))||0,0,s.socialSerial);s.socialLastMentionSerial=source.socialLastMentionSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastMentionSerial))||0,0,s.socialSerial);s.socialProfileId=typeof source.socialProfileId==='string'&&/^[0-9a-f-]{36}$/i.test(source.socialProfileId)?source.socialProfileId:'';s.socialLastRemotePostId=Math.max(0,Math.floor(Number(source.socialLastRemotePostId))||0);s.socialLastRemoteMentionPostId=source.socialLastRemoteMentionPostId===undefined?s.socialLastRemotePostId:Math.max(0,Math.floor(Number(source.socialLastRemoteMentionPostId))||0);s.socialConsumedChallengePostIds=Array.isArray(source.socialConsumedChallengePostIds)?[...new Set(source.socialConsumedChallengePostIds.filter(id=>typeof id==='string'&&/^shared-\d+$/.test(id)))].slice(-100):[];const savedChallengeResults=source.socialChallengeResults&&typeof source.socialChallengeResults==='object'&&!Array.isArray(source.socialChallengeResults)?source.socialChallengeResults:{};s.socialChallengeResults=Object.fromEntries(Object.entries(savedChallengeResults).filter(([id,winner])=>/^shared-\d+$/.test(id)&&typeof winner==='string'&&winner.length<=33).slice(-100));s.socialRemoteInitialized=source.socialRemoteInitialized===true;s.socialFollowingCount=Math.max(0,Math.floor(Number(source.socialFollowingCount))||0);const savedHeadlineCounts=source.socialHeadlineCounts&&typeof source.socialHeadlineCounts==='object'&&!Array.isArray(source.socialHeadlineCounts)?source.socialHeadlineCounts:{};s.socialHeadlineCounts={};for(const key of ['fightWin','fightStreak','fightLoss','lowerLevelWin','hurtWin','hurtLoss',...Object.keys(STRINGS.social.ringside)])s.socialHeadlineCounts[key]=Math.max(0,Math.floor(Number(savedHeadlineCounts[key]))||0);s.ceoEvents=Array.isArray(source.ceoEvents)?[...new Set(source.ceoEvents.filter(key=>typeof key==='string'&&key.length<=40))].slice(-40):[];s.ceoBonusDate=typeof source.ceoBonusDate==='string'?source.ceoBonusDate:'';s.lastTitleLossSeenId=Math.max(0,Math.floor(Number(source.lastTitleLossSeenId))||0);s.hasHeldWorldTitle=source.hasHeldWorldTitle===true;if(!s.socialAccountCreated)s.socialFollowingCount=0;
       s.roster.forEach(opponent=>delete opponent.reward);
       s.fighterStyle=normalizeMajorArchetype(s.fighterStyle);
       s.rosterSerial=Math.max(0,Number(s.rosterSerial)||0);s.circuitLossStreak=Math.max(0,Math.floor(Number(source.circuitLossStreak))||0);s.fighterStyle=['striker','grappler'].includes(s.fighterStyle)?s.fighterStyle:'';s.fighterCity=['phoenix','los-angeles','chicago','new-york','miami','houston','cleveland','seattle','new-orleans','hawaii','boston','atlanta','san-francisco','denver','tampa-bay','philadelphia','san-antonio','las-vegas','portland','baltimore'].includes(s.fighterCity)?s.fighterCity:'';s.fighterAvatar=fighterAvatars.some(a=>a.id===s.fighterAvatar)?s.fighterAvatar:'';const avatar=fighterAvatars.find(a=>a.id===s.fighterAvatar);s.fighterBaseStats=avatar&&validFighterAllocation(s.fighterBaseStats)?Object.assign({},s.fighterBaseStats):avatar?Object.assign({},avatar.stats):null;if(avatar&&!s.fighterStyle)s.fighterStyle=LOGIC.fighterArchetypeFromStats(s.fighterBaseStats);if(!avatar)s.fighterStyle='';s.fighterDraftAvatar=!avatar&&fighterAvatars.some(a=>a.id===source.fighterDraftAvatar)?source.fighterDraftAvatar:'';s.fighterDraftStats=avatar?null:onboarding.draftStats(source.fighterDraftStats);delete s.milestones;s.roster=Array.isArray(s.roster)?s.roster.filter(o=>!o.championship&&!o.globalChampionship):[];const ownedFight=s.gear.filter(id=>itemCategory(id)==='Fight Gear');s.equippedGear=trimCategoryLoadout(source.equippedGear,ownedFight,['Fight Gear']);const ownedPerks=s.gear.filter(id=>itemCategory(id)&&itemCategory(id)!=='Fight Gear'),savedPerks=Array.isArray(source.equippedPerks)?source.equippedPerks:ownedPerks.slice().sort((a,b)=>perkValue(b)-perkValue(a));s.equippedPerks=trimCategoryLoadout(savedPerks,ownedPerks,LOADOUT_CATEGORIES.slice(1));s.leagueInitialized=source.leagueInitialized===true;
@@ -1017,20 +1017,82 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     const firstFollowers=firstAccount?changeFollowers(5):0;if(firstAccount)trackEvent('social_account_created',{followers_awarded:firstFollowers});if(firstAccount&&!state.debut){toast(`CAGE FEED ACCOUNT CREATED · +${firstFollowers} FOLLOWERS`,'#6ed7ff');sfx.win()}saveState();
   }
   function drawSocialHeadline(key,entries){
-    const pool=(Array.isArray(entries)?entries:[entries]).filter(entry=>entry?.profile==='media');if(!pool.length)return null;
-    const count=Math.max(0,Math.floor(Number(state.socialHeadlineCounts?.[key]))||0),deck=[...pool],batch=Math.floor(count/pool.length),random=seededRandom(hashSeed(`reporter-posts|${state.socialProfileId||state.name}|${key}|${batch}`));
-    for(let index=deck.length-1;index>0;index--){const swap=Math.floor(random()*(index+1));[deck[index],deck[swap]]=[deck[swap],deck[index]]}
-    state.socialHeadlineCounts=state.socialHeadlineCounts&&typeof state.socialHeadlineCounts==='object'?state.socialHeadlineCounts:{};state.socialHeadlineCounts[key]=count+1;return deck[count%deck.length];
+    const pool=(Array.isArray(entries)?entries:[entries]).filter(entry=>entry?.profile==='media');
+    if(!pool.length)return null;
+    const count=Math.max(0,Math.floor(Number(state.socialHeadlineCounts?.[key]))||0),batch=Math.floor(count/pool.length);
+    function shuffled(index){
+      const deck=[...pool],random=seededRandom(hashSeed(`reporter-posts|${state.socialProfileId||state.name}|${key}|${index}`));
+      for(let i=deck.length-1;i>0;i--){const swap=Math.floor(random()*(i+1));[deck[i],deck[swap]]=[deck[swap],deck[i]]}
+      return deck;
+    }
+    const deck=shuffled(batch),slot=count%deck.length;
+    // Only the first two slots can swap. The previous deck's last card stays reproducible after reload.
+    if(batch&&slot<2&&deck.length>2&&deck[0]===shuffled(batch-1).at(-1))[deck[0],deck[1]]=[deck[1],deck[0]];
+    state.socialHeadlineCounts=state.socialHeadlineCounts&&typeof state.socialHeadlineCounts==='object'?state.socialHeadlineCounts:{};
+    state.socialHeadlineCounts[key]=count+1;
+    return deck[slot];
+  }
+  function ringsideStory(data,values){
+    const {bout,win,priorMeeting}=data;
+    const rounds=bout.rounds,method=bout.method,round=bout.finishRound,clock=bout.finishClock;
+    const player='@'+String(values.name).replace(/^@/,''),opponent=values.opponent;
+    const finish=method.includes('KO')?method:method.toLowerCase();
+    Object.assign(values,{winner:win?player:opponent,loser:win?opponent:player,finish,round,clock,ordinal:['','first','second','third'][round]});
+    if(bout.forfeited||method==='FORFEIT')return 'forfeit';
+    if(bout.haymakerMiss)return 'countered';
+    if(win&&bout.lastChanceLanded)return 'finalSwing';
+    if(win&&priorMeeting&&!priorMeeting.won&&priorMeeting.method!=='FORFEIT')return 'payback';
+    if(bout.feedChallengePostId)return 'callout';
+    if(win&&bout.comeback){
+      const lost=rounds.slice(0,-1).find(r=>r.scoreP<r.scoreO);
+      if(lost){values.lostRound=lost.round;return 'rally'}
+    }
+    if(win&&bout.upset)return 'upset';
+    if(method==='SPLIT DECISION')return 'split';
+    if(round===3&&/^0:[0-5]\d$/.test(clock)&&!method.includes('DECISION'))return 'late';
+    const drops=bout.totals?.[win?'player':'opp']?.kd;
+    if(drops>=2){values.drops=drops;return 'knockdowns'}
+    if(win&&bout.mode==='live'){
+      const changed=rounds.find((r,i)=>i>0&&r.gamePlan&&rounds[i-1].gamePlan&&
+        ['pace','offense','tactics'].some(key=>r.gamePlan[key]!==rounds[i-1].gamePlan[key]));
+      if(changed){values.cornerRound=changed.round-1;values.restartRound=changed.round;return 'adjustment'}
+    }
+    if(method==='UNANIMOUS DECISION'){
+      return rounds.length===3&&rounds.every(r=>win?r.scoreP>r.scoreO:r.scoreO>r.scoreP)?'sweep':'cards';
+    }
+    if(method==='SUBMISSION'&&bout.submissionMove?.name){values.move=bout.submissionMove.name.toLowerCase();return 'tap'}
+    if(method==='KO'||method==='TKO')return round===1?'firstRound':'stoppage';
+    return null;
+  }
+  function careerHeadline(key,values){
+    const pool=STRINGS.social.ringside[key],index=hashSeed(key+'|'+state.name)%pool.length;
+    return copyText(pool[index],{name:state.name,...values});
   }
   function openSocialCycle(type,data={}){
     if(!ensureSocialFeed())return;state.socialCycle=Math.max(1,state.socialCycle+1);
-    const name=state.name,posts=[],cycles=STRINGS.social.cycles,addHeadline=(key,entries,values)=>{const headline=drawSocialHeadline(key,entries),reporterValues=Object.assign({},values,{name:`@${String(values.name||name).replace(/^@/,'')}`});if(headline)posts.push(...copyPosts([headline],reporterValues))};
+    const name=state.name,posts=[],cycles=STRINGS.social.cycles,stories=STRINGS.social.ringside;
     if(type==='fight'){
-      const values={name,opponent:data.opponent,finish:String(data.method||'decision').toUpperCase(),winStreak:data.winStreak,titleSuffix:data.title?` The new ${data.title} champion has arrived.`:''};
-      if(data.win&&data.lowerLevelWin)addHeadline('lowerLevelWin',cycles.lowerLevelWin,Object.assign(values,{followersLost:fmt(Math.abs(Number(data.followersLost)||0)),fighterLevel:Math.max(1,Number(data.fighterLevel)||state.level),opponentLevel:Math.max(1,Number(data.opponentLevel)||1)}));
-      else if(data.win){const key=data.winStreak>=2?'fightStreak':'fightWin',entries=key==='fightStreak'?cycles.fightStreakHeadline:cycles[key];addHeadline(key,entries,values)}
-      else addHeadline('fightLoss',cycles.fightLoss,values);
-      if(['BATTERED','BANGED UP'].includes(data.startingHealthTier)){const hurtPrefix=drawSocialHeadline(data.win?'hurtWin':'hurtLoss',cycles.fightingHurt[data.win?'win':'loss']);if(hurtPrefix)for(const post of posts)if(post.profile==='media')post.text=hurtPrefix.text+post.text;}
+      const values={name,opponent:data.opponent,finish:String(data.method||'decision').toUpperCase(),winStreak:data.winStreak,titleSuffix:data.title?` The new ${data.title} champion has arrived.`:'',priorStreak:data.priorStreak,nextWin:data.priorStreak+1};
+      let key=data.win?'fightWin':'fightLoss';
+      if(data.win&&data.lowerLevelWin){
+        key=data.followersLost===0?'mismatch':'lowerLevelWin';
+        Object.assign(values,{followersLost:fmt(Math.abs(Number(data.followersLost)||0)),fighterLevel:Math.max(1,Number(data.fighterLevel)||state.level),opponentLevel:Math.max(1,Number(data.opponentLevel)||1)});
+      }else if(data.bout)key=ringsideStory(data,values)||key;
+      values.name='@'+String(name).replace(/^@/,'');
+      const draw=category=>drawSocialHeadline(category,stories[category]?.map(text=>({profile:'media',text}))||cycles[category]);
+      const headline=draw(key);
+      if(!headline)return;
+      const [post]=copyPosts([headline],values);
+      if(['BATTERED','BANGED UP'].includes(data.startingHealthTier)){
+        const prefix=drawSocialHeadline(data.win?'hurtWin':'hurtLoss',cycles.fightingHurt[data.win?'win':'loss']);
+        if(prefix&&prefix.text.length+post.text.length<=280)post.text=prefix.text+post.text;
+      }
+      const streak=data.win?(data.winStreak>=2&&'streak'):(data.priorStreak>=3&&'snapped');
+      if(streak){
+        const [note]=copyPosts([draw(streak)],values);
+        if(post.text.length+note.text.length+1<=280)post.text+=' '+note.text;
+      }
+      posts.push(post);
     }
     const reporterPosts=posts.filter(post=>post.profile==='media');if(reporterPosts.length){addSocialPosts(reporterPosts);saveState();renderSocial();queueSharedPosts(reporterPosts.map(post=>({kind:'reporter',body:post.text})))}
   }
@@ -2086,6 +2148,8 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     if(fight?.tryout){finishTryout();return}
     if(!fight||fight.ended)return;fight.ended=true;clearFightTimers();combatLocked=true;ensureDailyCounters();state.dailyCounters.fight++;
 
+    const priorStreak=state.winStreak,opponentId=fight.o.sourceProfileId||fight.o.key;
+    const priorMeeting=state.fightHistory.slice().reverse().find(b=>b.opponentId&&b.opponentId===opponentId);
     const o=fight.o,playerLevelBefore=state.level,ranks=fightRewardRanks(),win=fight.winner==='player',lowerLevelWin=win&&o.min<state.level,sameTier=LOGIC.sameFighterTier(fight.attributeRewardContext),backlashWin=lowerLevelWin&&!sameTier,calloutFight=Boolean(fight.feedChallengePostId),circuitOpponent=!o.network&&!o.rookieShowcase&&!o.firstContract&&!o.globalChampionship,firstCareerWin=win&&state.wins===0,firstContractUnlocked=LOGIC.firstContractUnlockEligible({won:win,rookieShowcase:o.rookieShowcase===true}),winsToday=opponentWinsToday(o),xpTier=fightRewardTier(o),dropEligible=LOGIC.fightDropEligible(winsToday),isRematch=(o.meetings||0)>0,rivalry=(o.meetings||0)>=2,ordinaryRival=!o.network&&!o.globalChampionship&&(o.lossesToPlayer||0)>0,playerRating=fight.player.power+fight.player.speed+fight.player.chin+fight.player.cardio,oppRating=fight.opp.power+fight.opp.chin+fight.opp.speed+fight.opp.cardio,upset=win&&oppRating>=playerRating+4,healthLoss=finalizePersistentFightDamage(fight),titleWon=!!(win&&o.globalChampionship&&!fight.championshipBout?.player_is_champion),titleDefense=!!(win&&o.globalChampionship&&fight.championshipBout?.player_is_champion),xpResult=LOGIC.fightXp({...ranks,playerLevel:state.level,opponentLevel:o.min,won:win,forfeited:!!fight.forfeited,upset,ranked:!!o.network&&!o.globalChampionship,championship:!!o.globalChampionship,titleWon,rival:ordinaryRival,opponentWinsToday:winsToday}),auraBefore=state.aura,auraTitleBefore=LOGIC.auraTitle(state.aura),auraBaseChange=LOGIC.auraFightChange({...ranks,won:win,forfeited:!!fight.forfeited,callout:calloutFight,playerLevel:state.level,opponentLevel:o.min,...fight.attributeRewardContext,upset,titleWon,titleDefense,exhausted:xpTier.tier==='exhausted',currentAura:state.aura});let fans=0,xp=xpResult.xp,auraAppliedChange=0,ceoAura=0,gearDrop=null,attributePoint=0;const lootNotes=[];o.meetings=(o.meetings||0)+1;
     const victoryPackEligible=win&&LOGIC.victoryPackWinEligible({...ranks,playerLevel:state.level,opponentLevel:o.min,repeatEligible:dropEligible}),victoryPackProgressSteps=victoryPackEligible&&(upset||rivalry||fight.method.includes('KO'))?2:victoryPackEligible?1:0;
     if(win){
@@ -2128,7 +2192,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const resultDamage=$('#resultDamage');resultDamage.hidden=!healthLoss;resultDamage.textContent=healthLoss?`♥ HEALTH −${healthLoss}`:'';
     $('#ceoResultSpotlight').hidden=true;
     if(consumeFeedChallenge(fight.feedChallengePostId,win?`@${state.name}`:`@${o.networkHandle||o.name}`))trackEvent('feed_challenge_completed',{opponent_id:o.sourceProfileId||'',result:win?'win':'loss',forfeited:!!fight.forfeited,aura_change:state.aura-auraBefore});
-    if(!signingTryout)openSocialCycle('fight',{win,opponent:o.name,method:fightMethodLabel(fight),startingHealthTier:fight.startingHealthTier,winStreak:state.winStreak,title:'',lowerLevelWin:backlashWin&&!calloutFight,followersLost:Math.abs(fans),fighterLevel:state.level,opponentLevel:o.min});
+    if(!signingTryout)openSocialCycle('fight',{win,bout:fight,priorMeeting,priorStreak,opponent:o.name,method:fightMethodLabel(fight),startingHealthTier:fight.startingHealthTier,winStreak:state.winStreak,lowerLevelWin:backlashWin&&!calloutFight,followersLost:Math.abs(fans),fighterLevel:playerLevelBefore,opponentLevel:o.min});
     renderResultBonuses(lootNotes,{auraInRewards:!win});renderDailyHeatResult({won:win,lowerLevelWin,rankRepeatExhausted:false,forfeited:!!fight.forfeited,dailyStreakBefore,dailyBonusAwarded});
     const xpResultLabel=fight.forfeited?'FORFEIT · NO XP':xpTier.resultLabel,planAssessment=fight.planAssessment||assessFightPlan(fight),auraChange=state.aura-auraBefore;trackEvent('fight_completed',{result:win?'win':'loss',fight_mode:'planned',plan_pace:fight.gamePlan.pace,plan_offense:fight.gamePlan.offense,plan_tactics:fight.gamePlan.tactics,plan_grade:planAssessment.grade.toLowerCase(),plan_modifier:Number(planAssessment.modifier.toFixed(3)),health_lost:healthLoss,method:String(fight.method).toLowerCase().replace(/\s+/g,'_'),finish_round:fight.finishRound,rounds_fought:fight.rounds.length,player_archetype:state.fighterStyle,opponent_key:o.key,opponent_archetype:o.tendency,is_rematch:isRematch,is_title:!!o.globalChampionship,is_callout:calloutFight,rookie_showcase:!!o.rookieShowcase,first_contract:!!o.firstContract,title_won:titleWon,upset,rivalry,attribute_points_earned:attributePoint,followers_change:fans,aura_change:auraChange,xp_earned:xp,xp_category:xpResult.category,xp_repeat_tier:xpTier.tier,gear_rarity:gearDrop?.rarity?.toLowerCase()||'none'});
     if(signingTryout){completeSigning(gearDrop);return}
@@ -2197,7 +2261,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.231" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.232" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2369,7 +2433,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     $('#toast').classList.remove('show-toast');
   }
   function signingStory(){
-    return `@${state.name} signs with Cage Grind! The ${currentStyle().name.toLowerCase()} from ${currentCity().name} won a first-round ${state.debut.choice==='pressure'?'TKO':'submission'} against ${ROOKIE_SHOWCASE.name}.`;
+    return careerHeadline('signing',{style:currentStyle().name.toLowerCase(),city:currentCity().name,finish:state.debut.choice==='pressure'?'TKO':'submission',opponent:ROOKIE_SHOWCASE.name});
   }
   function showSigningNews(){
     $('#signedName').textContent='@'+state.name;
@@ -2415,7 +2479,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const name=onboarding.nickname(state);if(!name)return;
     state.nickname=name;
     notes.push({kind:'milestone',text:'NICKNAME EARNED · '+name});
-    const text=`Five bouts in, @${state.name} has a new name in the cage. Meet “${name}”.`;
+    const text=careerHeadline('nickname',{nickname:name});
     state.socialCycle++;addSocialPosts([{profile:'media',kind:'nickname',text,targetProfileId:state.socialProfileId}]);
     queueSharedPosts([{kind:'reporter',body:text}]);
   }
