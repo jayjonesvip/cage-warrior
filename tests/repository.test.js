@@ -481,7 +481,7 @@ test('Train owns the permanent upgrades while Fight and victory results link to 
   assert.match(game,/gear=stats\[key\]-base-style/);
   assert.match(game,/CAGE_FIGHT_HISTORY\.coachAdvice\(state.fightHistory,stats\)/);
   assert.doesNotMatch(game,/firstWinUpgradePending|debut\??\.upgrade/);
-  assert.match(html,/id="spendPointsBtn" hidden>Spend Attribute Points/);
+  assert.match(html,/id="spendPointsBtn" hidden>SPEND ATTRIBUTE POINTS/);
   assert.match(game,/spendPointsBtn'\)\.addEventListener\('click',\(\)=>closeResult\('gym'\)/);
   assert.match(game,/trainNextFight'\)\.addEventListener\('click',\(\)=>navTo\('fight'\)/);
   assert.match(game,/assignAttributePoint/);
@@ -1168,7 +1168,7 @@ test('Gear uses a fixed card shell, flat filters, rarity collections, and no qua
   assert.match(styles,/\.gear-card-scroll \.gear-loadout-shop-grid\{padding:7px\}/);
   assert.match(game,/function moveGearFilter\(key\)/);
   assert.match(game,/\$\('#gearCategoryTitle'\)\.textContent=headerCat/);
-  assert.match(game,/class="gear-loadout-shop-block"/);
+  assert.match(game,/class="page-subhead-section gear-loadout-shop-block"/);
   assert.match(game,/Array\.from\(\{length:loadoutLimit\}/);
   assert.match(game,/collectibleCardHtml\(activeItems\[index\],\{loadoutCard:true\}\)/);
   assert.match(game,/loadoutEmptyCardHtml\(cat,index,hasAvailable\)/);
@@ -1215,6 +1215,23 @@ test('Home, Fight, Train, Gear, and Feed reuse the same page shell classes',()=>
   assert.match(game,/class="page-subhead fight-ranking-group/);
   assert.match(game,/class="page-subhead gear-subhead/);
   assert.doesNotMatch(game,/class="shop-head"|headerHost\.replaceChildren|gearCategorySlug/);
+});
+
+test('scrolling sections share the sticky edge and isolate each group of rows',()=>{
+  for(const name of ['fight-ranking-section','gear-loadout-shop-block','gear-collection-block']){
+    assert.ok(game.includes('class="page-subhead-section '+name+'"'),name);
+  }
+  assert.match(html,/class="page-subhead-section home-fight-history"/);
+  assert.match(styles,/\.page-subhead-section\{[^}]*isolation:isolate/);
+  assert.match(styles,/\.page-scroll \.page-subhead\{[^}]*position:sticky;top:0/);
+  assert.match(styles,/\.page-scroll \.page-subhead::before[^{]*\{[^}]*inset:-\d+px[^}]*background:inherit;pointer-events:none/);
+  assert.doesNotMatch(styles+read('css/screens.css'),/\.fight-ranking-group[^{]*\{[^}]*position:sticky/);
+});
+
+test('fighter searches and continue buttons use shared controls',()=>{
+  assert.match(html,/<label class="fighter-post-search">[^<]*<svg[^\n]*?<\/svg><input id="rosterSearch"/);
+  assert.match(steel,/:is\(\.continue-btn,\.feed-action-grid button,[^{]*\):focus-visible/);
+  assert.match(steel,/:is\(\.continue-btn,\.feed-action-grid button,[^{]*\):disabled/);
 });
 
 test('Energy Drink collectible uses the Surge Core can artwork',()=>{

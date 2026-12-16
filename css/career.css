@@ -133,6 +133,7 @@
     grid-column:2;grid-row:1;max-height:395px;overflow:auto;border-left:1px solid #36516a
   }
   .career-switch{position:sticky;top:0;z-index:1}
+  .career-switch::before{content:""}
   #careerPanel{padding-inline:16px}
   .goal-row{min-height:54px}
   #app #careerHub .goal-row b{--game-text-size:13px}
