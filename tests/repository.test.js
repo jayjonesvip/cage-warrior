@@ -481,7 +481,8 @@ test('Train owns the permanent upgrades while Fight and victory results link to 
   assert.match(game,/gear=stats\[key\]-base-style/);
   assert.match(game,/CAGE_FIGHT_HISTORY\.coachAdvice\(state.fightHistory,stats\)/);
   assert.doesNotMatch(game,/firstWinUpgradePending|debut\??\.upgrade/);
-  assert.match(html,/id="spendPointsBtn" hidden>Spend Attribute Points/);
+  assert.match(html,/id="spendPointsBtn" hidden>SPEND ATTRIBUTE POINTS/);
+  assert.match(read('css/screens.css'),/#resultModal \.result-actions button\{[^}]*text-transform:uppercase/);
   assert.match(game,/spendPointsBtn'\)\.addEventListener\('click',\(\)=>closeResult\('gym'\)/);
   assert.match(game,/trainNextFight'\)\.addEventListener\('click',\(\)=>navTo\('fight'\)/);
   assert.match(game,/assignAttributePoint/);
@@ -499,14 +500,14 @@ test('post-fight tutorial appears only until the first result is closed',()=>{
 });
 
 test('occasional post-fight texts use the established contact portraits',()=>{
-  assert.match(html,/id="postFightMessageModal"[\s\S]*id="postFightMessageAvatar"[\s\S]*id="postFightMessageList"[\s\S]*id="postFightMessageComposer"/);
+  assert.match(html,/id="postFightMessageModal"[\s\S]*id="postFightMessageAvatar"[\s\S]*id="postFightMessageClose"[\s\S]*id="postFightMessageList"/);
   for(const asset of ['contact-wife.jpg','contact-mom.jpg','contact-grandma.jpg','contact-brother-tommy.png','contact-agent-carl.png'])assert.match(strings,new RegExp(`assets/${asset.replace('.','\\.')}`));
   assert.match(strings,/postFightTexts:[\s\S]*chance: \.32[\s\S]*relationship:'WIFE'[\s\S]*relationship:'AGENT'/);
   assert.match(game,/const notable=titleWon\|\|titleFight\|\|\(won&&winStreak>0&&winStreak%5===0\)/);
   assert.match(game,/pendingPostFightText=selectPostFightText\(\{firstCareerWin,won:win,forfeited:!!fight\.forfeited,lowerLevelWin,titleWon,titleFight:!!o\.globalChampionship/);
-  assert.match(game,/if\(forfeited\|\|\(lowerLevelWin&&!firstWin\)\|\|!contacts\.length\)return null/);
+  assert.match(game,/if\(forfeited\|\|\(lowerLevelWin&&!firstWin&&!second\)\|\|!contacts\.length\)return null/);
   assert.match(game,/function showPostFightFollowup\(\)\{if\(postFightPresentationBusy\(\)\)return false;if\(showPendingSponsor\(\)\)return true/);
-  assert.match(html,/id="postFightMessageInput"[^>]*placeholder="Replies unavailable"[^>]*disabled/);
+  assert.doesNotMatch(html,/postFightMessageInput|postFightMessageComposer|Replies unavailable/);
   assert.doesNotMatch(html,/id="postFightMessageSend"/);
   assert.doesNotMatch(game,/sendPostFightTextReply|post_fight_text_replied/);
   assert.match(styles,/\.post-fight-message-thread\{[^}]*width:min\(100%,420px\)[^}]*border-radius:18px/);
@@ -518,7 +519,7 @@ test('occasional post-fight texts use the established contact portraits',()=>{
   assert.match(styles,/@keyframes postFightTyping/);
   const copyContext={};vm.runInNewContext(strings,copyContext);const contacts=copyContext.CAGE_STRINGS.postFightTexts.contacts;
   assert.equal(contacts.length,6);
-  contacts.filter(contact=>contact.id!=='unknown-number').forEach(contact=>{assert.equal(contact.win.length,10,`${contact.name} needs ten win texts`);assert.equal(contact.loss.length,10,`${contact.name} needs ten loss texts`);assert.ok(contact.titleWin.length>=3,`${contact.name} needs varied title texts`)});
+  contacts.filter(contact=>contact.id!=='unknown-number').forEach(contact=>{assert.ok(contact.win.length>=13,`${contact.name} needs varied win texts`);assert.ok(contact.loss.length>=13,`${contact.name} needs varied loss texts`);assert.ok(contact.titleWin.length>=3,`${contact.name} needs varied title texts`)});
 });
 
 test('legacy Diego presentation assets remain available while contract eligibility is controlled by core logic',()=>{
@@ -1168,7 +1169,7 @@ test('Gear uses a fixed card shell, flat filters, rarity collections, and no qua
   assert.match(styles,/\.gear-card-scroll \.gear-loadout-shop-grid\{padding:7px\}/);
   assert.match(game,/function moveGearFilter\(key\)/);
   assert.match(game,/\$\('#gearCategoryTitle'\)\.textContent=headerCat/);
-  assert.match(game,/class="gear-loadout-shop-block"/);
+  assert.match(game,/class="page-subhead-section gear-loadout-shop-block"/);
   assert.match(game,/Array\.from\(\{length:loadoutLimit\}/);
   assert.match(game,/collectibleCardHtml\(activeItems\[index\],\{loadoutCard:true\}\)/);
   assert.match(game,/loadoutEmptyCardHtml\(cat,index,hasAvailable\)/);
@@ -1215,6 +1216,23 @@ test('Home, Fight, Train, Gear, and Feed reuse the same page shell classes',()=>
   assert.match(game,/class="page-subhead fight-ranking-group/);
   assert.match(game,/class="page-subhead gear-subhead/);
   assert.doesNotMatch(game,/class="shop-head"|headerHost\.replaceChildren|gearCategorySlug/);
+});
+
+test('scrolling sections share the sticky edge and isolate each group of rows',()=>{
+  for(const name of ['fight-ranking-section','gear-loadout-shop-block','gear-collection-block']){
+    assert.ok(game.includes('class="page-subhead-section '+name+'"'),name);
+  }
+  assert.match(html,/class="page-subhead-section home-fight-history"/);
+  assert.match(styles,/\.page-subhead-section\{[^}]*isolation:isolate/);
+  assert.match(styles,/\.page-scroll \.page-subhead\{[^}]*position:sticky;top:0/);
+  assert.match(styles,/\.page-scroll \.page-subhead::before[^{]*\{[^}]*inset:-\d+px[^}]*background:inherit;pointer-events:none/);
+  assert.doesNotMatch(styles+read('css/screens.css'),/\.fight-ranking-group[^{]*\{[^}]*position:sticky/);
+});
+
+test('fighter searches and continue buttons use shared controls',()=>{
+  assert.match(html,/<label class="fighter-post-search">[^<]*<svg[^\n]*?<\/svg><input id="rosterSearch"/);
+  assert.match(steel,/:is\(\.continue-btn,\.feed-action-grid button,[^{]*\):focus-visible/);
+  assert.match(steel,/:is\(\.continue-btn,\.feed-action-grid button,[^{]*\):disabled/);
 });
 
 test('Energy Drink collectible uses the Surge Core can artwork',()=>{

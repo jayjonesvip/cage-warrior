@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.232';
+  const ICON_ASSET_VERSION = '2.7.234';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -62,6 +62,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
     stats:{power:5,speed:5,chin:5,cardio:5},
     gear:[],gearCounts:{},gearSeed:Math.floor(Math.random()*0xffffffff),gearWinsSinceDrop:0,dailyCounters:{date:'',fight:0,qualifyingWinStreak:0,bonusFightAwarded:false},dailyOpponentWins:{date:'',wins:{}},
     activeEndorsement:null,endorsementHistory:[],sponsorAnnouncementPending:'',lastSave:Date.now(),lastDaily:'',installDetected:false,installRewardClaimed:false,
+    recentTexts:[],
     socialAccountCreated:false,socialFeed:[],socialCycle:0,socialPostedCycle:0,socialSerial:0,socialLastReadSerial:0,socialLastMentionSerial:0,socialProfileId:'',socialLastRemotePostId:0,socialLastRemoteMentionPostId:0,socialConsumedChallengePostIds:[],socialChallengeResults:{},socialRemoteInitialized:false,socialFollowingCount:0,socialHeadlineCounts:{},ceoEvents:[],ceoBonusDate:'',lastTitleLossSeenId:0,hasHeldWorldTitle:false,
     pendingFight:null,pendingChampionshipResult:null,fightPlanPreference:{pace:'slow',offense:'conservative',tactics:'stick'},sparringPlan:{pace:'slow',offense:'conservative',tactics:'stick'},sparringTarget:'',lastSparringReport:null,
     roster:[],rosterSerial:0,circuitLossStreak:0,fighterStyle:'',fighterCity:'',fighterAvatar:'',fighterBaseStats:null,fighterDraftAvatar:'',fighterDraftStats:null,fighterNameDraft:'',fighterNameDraftManual:false,equippedGear:[],equippedPerks:[],leagueInitialized:false
@@ -106,7 +107,6 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   let pendingDropContext = null;
   let pendingPostFightText = null;
   let postFightMessageTimer = null;
-  let lastPostFightTextContactId = '';
   let rewardAnimationRun = 0;
   let confettiFrameId = null;
   let confettiRun = 0;
@@ -353,6 +353,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
       const normalizePlan=value=>{const plan=value&&typeof value==='object'?value:{};return {pace:['slow','fast'].includes(plan.pace)?plan.pace:'slow',offense:['conservative','aggressive'].includes(plan.offense)?plan.offense:'conservative',tactics:['stick','adapt'].includes(plan.tactics)?plan.tactics:'stick'}};s.fightPlanPreference=normalizePlan(source.fightPlanPreference);s.sparringPlan=normalizePlan(source.sparringPlan);s.sparringTarget=/^[0-9a-f-]{36}$/i.test(String(source.sparringTarget||''))?source.sparringTarget:'';const savedSpar=source.lastSparringReport&&typeof source.lastSparringReport==='object'?source.lastSparringReport:null;s.lastSparringReport=savedSpar&&['A','B','C','D'].includes(savedSpar.grade)?{createdAt:Math.max(0,Math.floor(Number(savedSpar.createdAt))||0),target:String(savedSpar.target||'').slice(0,64),opponent:String(savedSpar.opponent||'').slice(0,32),opponentMeta:String(savedSpar.opponentMeta||'').slice(0,60),grade:savedSpar.grade,plan:normalizePlan(savedSpar.plan),recognition:String(savedSpar.recognition||'').slice(0,180),headline:String(savedSpar.headline||'').slice(0,120),attribute:String(savedSpar.attribute||'').slice(0,20),attributeAdvice:String(savedSpar.attributeAdvice||'').slice(0,160),planAdvice:String(savedSpar.planAdvice||'').slice(0,180)}:null;delete s.opponentFilter;delete s.fightModePreference;
       const pendingTitle=source.pendingChampionshipResult&&typeof source.pendingChampionshipResult==='object'?source.pendingChampionshipResult:null;s.pendingChampionshipResult=pendingTitle&&Number.isSafeInteger(Number(pendingTitle.challengeId))&&/^[0-9a-f-]{36}$/i.test(String(pendingTitle.challengerId||''))?{challengeId:Number(pendingTitle.challengeId),challengerId:String(pendingTitle.challengerId),challengerWon:pendingTitle.challengerWon===true,mode:['challenge','defense','rematch'].includes(pendingTitle.mode)?pendingTitle.mode:'challenge'}:null;
       delete s.focusTextDeck;delete s.lastFocusTextId;delete s.focusInterruptionDeck;delete s.lastFocusInterruptionId;
+      s.recentTexts=Array.isArray(source.recentTexts)?source.recentTexts.filter(id=>typeof id==='string'&&id.length<=64).slice(0,50):[];
       s.socialAccountCreated=typeof source.socialAccountCreated==='boolean'?source.socialAccountCreated:(Number(s.fans)||0)>0;s.socialFeed=Array.isArray(s.socialFeed)?s.socialFeed.filter(p=>p&&typeof p==='object').slice(0,30):[];s.socialCycle=Math.max(0,Math.floor(Number(s.socialCycle))||0);s.socialPostedCycle=clamp(Math.floor(Number(s.socialPostedCycle))||0,0,s.socialCycle);s.socialSerial=Math.max(s.socialFeed.length,Math.floor(Number(s.socialSerial))||0);s.socialLastReadSerial=source.socialLastReadSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastReadSerial))||0,0,s.socialSerial);s.socialLastMentionSerial=source.socialLastMentionSerial===undefined?s.socialSerial:clamp(Math.floor(Number(source.socialLastMentionSerial))||0,0,s.socialSerial);s.socialProfileId=typeof source.socialProfileId==='string'&&/^[0-9a-f-]{36}$/i.test(source.socialProfileId)?source.socialProfileId:'';s.socialLastRemotePostId=Math.max(0,Math.floor(Number(source.socialLastRemotePostId))||0);s.socialLastRemoteMentionPostId=source.socialLastRemoteMentionPostId===undefined?s.socialLastRemotePostId:Math.max(0,Math.floor(Number(source.socialLastRemoteMentionPostId))||0);s.socialConsumedChallengePostIds=Array.isArray(source.socialConsumedChallengePostIds)?[...new Set(source.socialConsumedChallengePostIds.filter(id=>typeof id==='string'&&/^shared-\d+$/.test(id)))].slice(-100):[];const savedChallengeResults=source.socialChallengeResults&&typeof source.socialChallengeResults==='object'&&!Array.isArray(source.socialChallengeResults)?source.socialChallengeResults:{};s.socialChallengeResults=Object.fromEntries(Object.entries(savedChallengeResults).filter(([id,winner])=>/^shared-\d+$/.test(id)&&typeof winner==='string'&&winner.length<=33).slice(-100));s.socialRemoteInitialized=source.socialRemoteInitialized===true;s.socialFollowingCount=Math.max(0,Math.floor(Number(source.socialFollowingCount))||0);const savedHeadlineCounts=source.socialHeadlineCounts&&typeof source.socialHeadlineCounts==='object'&&!Array.isArray(source.socialHeadlineCounts)?source.socialHeadlineCounts:{};s.socialHeadlineCounts={};for(const key of ['fightWin','fightStreak','fightLoss','lowerLevelWin','hurtWin','hurtLoss',...Object.keys(STRINGS.social.ringside)])s.socialHeadlineCounts[key]=Math.max(0,Math.floor(Number(savedHeadlineCounts[key]))||0);s.ceoEvents=Array.isArray(source.ceoEvents)?[...new Set(source.ceoEvents.filter(key=>typeof key==='string'&&key.length<=40))].slice(-40):[];s.ceoBonusDate=typeof source.ceoBonusDate==='string'?source.ceoBonusDate:'';s.lastTitleLossSeenId=Math.max(0,Math.floor(Number(source.lastTitleLossSeenId))||0);s.hasHeldWorldTitle=source.hasHeldWorldTitle===true;if(!s.socialAccountCreated)s.socialFollowingCount=0;
       s.roster.forEach(opponent=>delete opponent.reward);
       s.fighterStyle=normalizeMajorArchetype(s.fighterStyle);
@@ -1203,7 +1204,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   function loadoutEmptyCardHtml(category,index,hasAvailable){return `<button class="gear collectible-card gear-loadout-empty-card" type="button"${hasAvailable?` data-loadout-category="${LOADOUT_FILTER_BY_CATEGORY[category]}"`:' disabled'} aria-label="Empty ${escapeHtml(category)} loadout slot ${index+1}${hasAvailable?'. Choose an item.':''}"><span class="undiscovered-card-mark" aria-hidden="true">+</span><b>EMPTY LOADOUT SLOT</b><small>${hasAvailable?'CHOOSE ITEM':'NO ITEM AVAILABLE'}</small></button>`}
   function collectionBlockHtml(category,availableItems,undiscoveredItems){
     const rarities=['COMMON','RARE','EPIC','LEGENDARY'],groups=rarities.map(rarity=>{const available=availableItems.filter(item=>(item.rarity||'COMMON')===rarity),hidden=undiscoveredItems.filter(item=>(item.rarity||'COMMON')===rarity),count=available.length+hidden.length;if(!count)return '';return `<section class="gear-rarity-group rarity-undiscovered-${rarity.toLowerCase()}" aria-label="${rarity.toLowerCase()} ${escapeHtml(category)} collection"><div class="gear-rarity-head"><b>${rarity}</b><span>${available.length} AVAILABLE · ${hidden.length} UNDISCOVERED</span></div><div class="gear-grid gear-collection-grid">${available.map(item=>collectibleCardHtml(item)).join('')}${hidden.map((item,index)=>undiscoveredCardHtml(category,rarity,index)).join('')}</div></section>`}).join('');
-    return `<div class="gear-collection-block"><div class="page-subhead gear-subhead gear-collection-subhead"><span><b>AVAILABLE + UNDISCOVERED</b><small>${availableItems.length} READY · ${undiscoveredItems.length} HIDDEN</small></span></div>${groups}</div>`;
+    return `<div class="page-subhead-section gear-collection-block"><div class="page-subhead gear-subhead gear-collection-subhead"><span><b>AVAILABLE + UNDISCOVERED</b><small>${availableItems.length} READY · ${undiscoveredItems.length} HIDDEN</small></span></div>${groups}</div>`;
   }
   function combatLoadoutEffects(items){
     return ['power','speed','chin','cardio'].map(stat=>{
@@ -1216,7 +1217,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     const subtitles={'Fight Gear':'Attribute bonuses','Bling':'Aura bonuses','Lifestyle':'Health recovery','Property & Rides':'Energy recovery'};
     $$('#gearFilterTabs [data-gear-filter]').forEach(button=>{const selected=button.dataset.gearFilter===gearFilter;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1});
     const loadoutLimit=LOGIC.loadoutCategoryLimit();
-    const categoryByFilter={combat:'Fight Gear',bling:'Bling',property:'Property & Rides',lifestyle:'Lifestyle'},visibleOrder=[categoryByFilter[gearFilter]||'Fight Gear'],sections=visibleOrder.map(cat=>{const categoryItems=gearItems.filter(g=>g.category===cat),items=owned.filter(g=>g.category===cat),undiscoveredItems=categoryItems.filter(g=>gearCount(g.id)<1);const categoryTotal=categoryItems.length,collectionStatus=`${items.length} / ${categoryTotal} COLLECTIBLES`,fightGear=cat==='Fight Gear',activeItems=equippedForCategory(cat).map(id=>items.find(item=>item.id===id)).filter(Boolean),loadoutStatus=`${activeItems.length}/${loadoutLimit} EQUIPPED`,status=`<span>${collectionStatus}</span><small>${loadoutStatus}</small>`,availableItems=items.filter(item=>!activeItems.includes(item)),auraBonus=activeItems.reduce((sum,item)=>sum+(Number(item.auraBonus)||0),0),healthBonus=activeItems.reduce((sum,item)=>sum+(Number(item.healthRecoverySpeed)||0),0),energyBonus=activeItems.reduce((sum,item)=>sum+(Number(item.energyRecoverySpeed)||0),0),activeEffects=[...combatLoadoutEffects(activeItems),auraBonus?`+${auraBonus} EFFECTIVE AURA`:'',healthBonus?`HEALTH EVERY ${Math.round((HEALTH_RECOVERY_INTERVAL-healthBonus)/1000)} SEC`:'',energyBonus?`ENERGY EVERY ${((ENERGY_RECOVERY_INTERVAL-energyBonus)/1000).toFixed(1)} SEC`:''].filter(Boolean),activeEffect=activeEffects.length?`ACTIVE · ${activeEffects.join(' · ')}`:'',hasAvailable=availableItems.some(item=>state.level>=(item.minLevel||1)),loadoutCards=Array.from({length:loadoutLimit},(_,index)=>activeItems[index]?collectibleCardHtml(activeItems[index],{loadoutCard:true}):loadoutEmptyCardHtml(cat,index,hasAvailable)).join(''),loadoutBlock=`<div class="gear-loadout-shop-block"><div class="page-subhead gear-subhead"><div class="gear-loadout-heading"><b>YOUR LOADOUT</b>${activeEffect?`<small>${activeEffect}</small>`:''}</div><span>${activeItems.length}/${loadoutLimit}</span></div><div class="gear-grid gear-loadout-shop-grid">${loadoutCards}</div></div>`;return `<section class="shop-section" id="gear-panel-${gearFilter}" role="tabpanel" aria-labelledby="gear-tab-${gearFilter}">${loadoutBlock}${collectionBlockHtml(cat,availableItems,undiscoveredItems)}</section>`}).join('');
+    const categoryByFilter={combat:'Fight Gear',bling:'Bling',property:'Property & Rides',lifestyle:'Lifestyle'},visibleOrder=[categoryByFilter[gearFilter]||'Fight Gear'],sections=visibleOrder.map(cat=>{const categoryItems=gearItems.filter(g=>g.category===cat),items=owned.filter(g=>g.category===cat),undiscoveredItems=categoryItems.filter(g=>gearCount(g.id)<1);const categoryTotal=categoryItems.length,collectionStatus=`${items.length} / ${categoryTotal} COLLECTIBLES`,fightGear=cat==='Fight Gear',activeItems=equippedForCategory(cat).map(id=>items.find(item=>item.id===id)).filter(Boolean),loadoutStatus=`${activeItems.length}/${loadoutLimit} EQUIPPED`,status=`<span>${collectionStatus}</span><small>${loadoutStatus}</small>`,availableItems=items.filter(item=>!activeItems.includes(item)),auraBonus=activeItems.reduce((sum,item)=>sum+(Number(item.auraBonus)||0),0),healthBonus=activeItems.reduce((sum,item)=>sum+(Number(item.healthRecoverySpeed)||0),0),energyBonus=activeItems.reduce((sum,item)=>sum+(Number(item.energyRecoverySpeed)||0),0),activeEffects=[...combatLoadoutEffects(activeItems),auraBonus?`+${auraBonus} EFFECTIVE AURA`:'',healthBonus?`HEALTH EVERY ${Math.round((HEALTH_RECOVERY_INTERVAL-healthBonus)/1000)} SEC`:'',energyBonus?`ENERGY EVERY ${((ENERGY_RECOVERY_INTERVAL-energyBonus)/1000).toFixed(1)} SEC`:''].filter(Boolean),activeEffect=activeEffects.length?`ACTIVE · ${activeEffects.join(' · ')}`:'',hasAvailable=availableItems.some(item=>state.level>=(item.minLevel||1)),loadoutCards=Array.from({length:loadoutLimit},(_,index)=>activeItems[index]?collectibleCardHtml(activeItems[index],{loadoutCard:true}):loadoutEmptyCardHtml(cat,index,hasAvailable)).join(''),loadoutBlock=`<div class="page-subhead-section gear-loadout-shop-block"><div class="page-subhead gear-subhead"><div class="gear-loadout-heading"><b>YOUR LOADOUT</b>${activeEffect?`<small>${activeEffect}</small>`:''}</div><span>${activeItems.length}/${loadoutLimit}</span></div><div class="gear-grid gear-loadout-shop-grid">${loadoutCards}</div></div>`;return `<section class="shop-section" id="gear-panel-${gearFilter}" role="tabpanel" aria-labelledby="gear-tab-${gearFilter}">${loadoutBlock}${collectionBlockHtml(cat,availableItems,undiscoveredItems)}</section>`}).join('');
     const shop=$('#gearShop');shop.innerHTML=sections;const headerCat=visibleOrder[0];if(headerCat){$('#gearCategoryTitle').textContent=headerCat;$('#gearCategorySubtitle').textContent=subtitles[headerCat]||'';const headerOwned=owned.filter(g=>g.category===headerCat);$('#gearCategoryStatus').innerHTML=`<span>${headerOwned.length} / ${gearItems.filter(g=>g.category===headerCat).length} COLLECTIBLES</span><small>${equippedForCategory(headerCat).length}/${loadoutLimit} EQUIPPED</small>`}
   }
   function setGearFilter(filter){if(!['combat','bling','property','lifestyle'].includes(filter)||gearFilter===filter)return;gearFilter=filter;try{sessionStorage.setItem(GEAR_FILTER_KEY,filter)}catch{/* session-only fallback remains in memory */}renderGear();sfx.tap()}
@@ -1293,7 +1294,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     visibleEntries.sort(byLevel);
     for(const entry of visibleEntries)entry.html=entry.render(entry.position);
     const championRows=championEntries.length?`<div class="page-subhead fight-ranking-group champion-group" tabindex="-1"><b>WORLD CHAMPION</b></div>${championEntries.map(entry=>entry.html).join('')}`:'',hasMore=visibleFightRankingCount<levelEntries.length,loadMore=hasMore?`<div class="fight-ranking-load-more" id="fightRankingsLoadMore" role="status">SHOWING ${Math.min(visibleFightRankingCount,levelEntries.length)} OF ${levelEntries.length} · SCROLL FOR MORE</div>`:'';
-    const wrapGroup=html=>html?`<div class="fight-ranking-section">${html}</div>`:'',tierGroups=[];
+    const wrapGroup=html=>html?`<div class="page-subhead-section fight-ranking-section">${html}</div>`:'',tierGroups=[];
     for(const entry of visibleEntries){const number=LOGIC.fighterCompetitiveTier(entry.level,tierHighestLevel);let group=tierGroups.at(-1);if(!group||group.number!==number){group={...tierBands[number-1],rows:[]};tierGroups.push(group)}group.rows.push(entry.html)}
     const rankedRows=tierGroups.map(group=>wrapGroup(`<div class="page-subhead fight-ranking-group ranked-group"><b>${group.name.toUpperCase()} · TIER ${group.number}</b><span>LEVELS ${group.minLevel}–${group.maxLevel}</span></div>${group.rows.join('')}`)).join('')+loadMore;
     $('#rosterRows').innerHTML=total?`<div class="fight-ranking-list">${wrapGroup(championRows)}${showcaseRows}${wrapGroup(contractRows)}${wrapGroup(circuitRows)}${rankedRows}</div>`:filtering?'':`<div class="gear-empty"><b>BUILDING THE FIGHT CARD</b><span>New opponents will appear shortly.</span></div>`;
@@ -2181,8 +2182,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
       toast('10-WIN DAILY HEAT · +5 AURA · THE CEO NOTICED','#ffcf78');
     }
     fight.firstCareerWin=firstCareerWin;
-    pendingPostFightText=selectPostFightText({firstCareerWin,won:win,forfeited:!!fight.forfeited,lowerLevelWin,titleWon,titleFight:!!o.globalChampionship,winStreak:state.winStreak,opponent:o.name});
-    debutFollowup(fight);
+    pendingPostFightText=selectPostFightText({firstCareerWin,won:win,forfeited:!!fight.forfeited,lowerLevelWin,titleWon,titleFight:!!o.globalChampionship,winStreak:state.winStreak,opponent:o.name,bout:fight,priorMeeting,priorStreak});
     if(state.debut&&state.wins+state.losses===3)lootNotes.push({kind:'milestone',text:'HOME · GOALS — Finish daily and weekly challenges for Aura.'});
     state.rankingHistory=LOGIC.appendRankingResult(state.rankingHistory,fight.rankingSnapshot,fight.resultId,win?'win':'loss');
     if(firstContractUnlocked){state.firstContractPending=true;ensureFirstContractOpponent();trackEvent('first_contract_unlocked',{opponent_key:FIRST_CONTRACT.key,source_opponent_key:o.key})}ensureRoster();state.dailyOpponentWins.wins[o.key]=LOGIC.nextOpponentXpStage(winsToday,win);
@@ -2243,13 +2243,108 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function closeShareFallback(){const modal=$('#shareFallbackModal');modal.classList.remove('open');modal.setAttribute('aria-hidden','true')}
   function showPendingSponsor(){if(postFightPresentationBusy())return false;const sponsor=endorsementDefs.find(item=>item.id===state.sponsorAnnouncementPending);if(!sponsor)return false;$('#sponsorAnnouncementLogo').src=sponsorLogo(sponsor);$('#sponsorAnnouncementBrand').textContent=sponsor.brand;$('#sponsorAnnouncementMilestone').textContent=`${fmt(sponsor.followersRequired)} FOLLOWERS`;const modal=$('#sponsorAnnouncementModal');modal.dataset.sponsorId=sponsor.id;modal.classList.add('open');modal.setAttribute('aria-hidden','false');sfx.win();confettiBurst();requestAnimationFrame(()=>$('#sponsorAnnouncementClose').focus());return true}
   function closeSponsorAnnouncement(){const modal=$('#sponsorAnnouncementModal');if(!modal.classList.contains('open'))return;if(state.sponsorAnnouncementPending===modal.dataset.sponsorId){state.sponsorAnnouncementPending='';saveState()}delete modal.dataset.sponsorId;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');stopConfetti();updateUI();requestAnimationFrame(showPostFightFollowup)}
-  function selectPostFightText({firstCareerWin=false,won=false,forfeited=false,lowerLevelWin=false,titleWon=false,titleFight=false,winStreak=0,opponent=''}={}){
-    const config=STRINGS.postFightTexts,contacts=Array.isArray(config?.contacts)?config.contacts:[],firstWin=firstCareerWin&&won&&!forfeited;if(forfeited||(lowerLevelWin&&!firstWin)||!contacts.length)return null;if(firstWin){const contact=contacts.find(item=>item.id==='mom')||contacts.find(item=>item.id==='tommy');if(contact){lastPostFightTextContactId=contact.id;return {contact,messages:STRINGS.postFightTexts.firstWin.map(message=>copyText(message,{name:state.name}))}}}const notable=titleWon||titleFight||(won&&winStreak>0&&winStreak%5===0);if(!notable&&Math.random()>clamp(Number(config.chance)||.32,0,1))return null;let eligible=contacts.filter(contact=>contact.id!==lastPostFightTextContactId);if(!eligible.length)eligible=contacts;const contact=eligible[rint(0,eligible.length-1)],threadKey=titleWon?'titleWin':won?'win':'loss',threads=contact.messages||contact[threadKey]||contact[won?'win':'loss']||[],thread=threads[rint(0,Math.max(0,threads.length-1))]||[];if(!thread.length)return null;lastPostFightTextContactId=contact.id;return {contact,messages:thread.map(message=>copyText(message,{name:state.name,opponent,winStreak}))};
+  function selectPostFightText({firstCareerWin=false,won=false,forfeited=false,lowerLevelWin=false,titleWon=false,titleFight=false,winStreak=0,opponent='',bout={},priorMeeting,priorStreak=0}={}){
+    const config=STRINGS.postFightTexts,contacts=config.contacts,firstWin=firstCareerWin&&won;
+    const second=state.debut?.stage==='active'&&state.wins+state.losses===2;
+    if(forfeited||(lowerLevelWin&&!firstWin&&!second)||!contacts.length)return null;
+    const notable=titleWon||titleFight||(won&&winStreak>0&&winStreak%5===0);
+    if(!firstWin&&!second&&!notable&&Math.random()>config.chance)return null;
+
+    const recent=state.recentTexts||[],last=recent[0]?.split('/')[0];
+    const method=bout.method||'',move=bout.submissionMove?.name?.toLowerCase();
+    const values={name:state.name,opponent,winStreak,priorStreak,method,move};
+    const choose=pool=>pool[rint(0,pool.length-1)];
+    function deliver(contact,key,index,messages){
+      const id=contact.id+'/'+key+'/'+index;
+      state.recentTexts=[id,...recent.filter(item=>item!==id)].slice(0,50);
+      return {contact,messages:messages.map(line=>copyText(line,values))};
+    }
+    if(firstWin)return deliver(contacts.find(c=>c.id==='mom'),'firstWin',0,config.firstWin);
+
+    // Milestones get their own conversation. Leave room for ordinary family texts and wrong numbers.
+    let scene;
+    if(second)scene=won?'secondWin':'secondLoss';
+    else if(titleFight&&!titleWon)scene=won?'titleDefense':'titleLoss';
+    else if(!titleWon){
+      if(won&&bout.lastChanceLanded)scene='lastSwing';
+      else if(notable)scene='streak';
+      else if(!won&&priorStreak>=3)scene='snapped';
+      else if(won&&priorMeeting&&!priorMeeting.won&&priorMeeting.method!=='FORFEIT')scene='payback';
+      else if(won&&bout.comeback)scene='comeback';
+      else if(won&&bout.upset)scene='upset';
+      else if(method==='SPLIT DECISION')scene=won?'splitWin':'splitLoss';
+      else if(won&&Math.random()<.55){
+        if(bout.finishRound===1&&['KO','TKO','SUBMISSION'].includes(method))scene='early';
+        else if(method==='SUBMISSION'&&move)scene='submission';
+        else if(method==='KO'||method==='TKO')scene='knockout';
+        else if(method==='UNANIMOUS DECISION')scene='decision';
+      }
+    }
+    const key=scene||(titleWon?'titleWin':won?'win':'loss');
+    const candidates=[];
+    for(const contact of contacts){
+      if(!second&&contact.id===last)continue;
+      const threads=scene?config.reactions[scene].filter(row=>row[0]===contact.id).map(row=>row.slice(1))
+        :titleWon?contact.titleWin:contact.messages||contact[key];
+      if(!threads?.length)continue;
+      const category=!scene&&contact.messages?'unknown':key;
+      const choices=threads.map((messages,index)=>({messages,index,age:recent.indexOf(contact.id+'/'+category+'/'+index)}));
+      candidates.push({contact,category,choices});
+    }
+    // Pick a sender first so a larger library doesn't make one person text more often.
+    const unused=candidates.filter(c=>c.choices.some(t=>t.age<0));
+    if(unused.length){
+      const {contact,category,choices}=choose(unused);
+      const {index,messages}=choose(choices.filter(t=>t.age<0));
+      return deliver(contact,category,index,messages);
+    }
+    // Small sets can run out before the 50-entry history turns over.
+    const oldest=candidates.flatMap(c=>c.choices.map(t=>({...t,contact:c.contact,category:c.category}))).sort((a,b)=>b.age-a.age)[0];
+    return oldest?deliver(oldest.contact,oldest.category,oldest.index,oldest.messages):null;
   }
   function showPendingPostFightText(){
-    if(!pendingPostFightText)return false;const modal=$('#postFightMessageModal');if(modal.classList.contains('open'))return true;if(postFightMessageTimer){clearTimeout(postFightMessageTimer);postFightMessageTimer=null}const thread=pendingPostFightText,{contact,messages}=thread,avatar=$('#postFightMessageAvatar'),messageRow=message=>`<div class="post-fight-message-row in"><img src="${escapeHtml(contact.avatar)}" alt=""><div class="post-fight-message-bubble">${escapeHtml(message)}</div></div>`,typingRow=messages.length>1?`<div class="post-fight-message-row in post-fight-message-typing-row" role="status" aria-label="${escapeHtml(contact.name)} is typing"><img src="${escapeHtml(contact.avatar)}" alt=""><div class="post-fight-message-bubble post-fight-message-typing" aria-hidden="true"><i></i><i></i><i></i></div></div>`:'';avatar.src=contact.avatar;avatar.alt=contact.name;$('#postFightMessageName').textContent=contact.name;$('#postFightMessageStatus').textContent=`${contact.relationship} · JUST NOW`;$('#postFightMessageList').innerHTML=`<div class="post-fight-message-time">JUST NOW</div>${messageRow(messages[0])}${typingRow}`;$('#postFightMessageInput').value='';modal.classList.add('open');modal.setAttribute('aria-hidden','false');if(messages.length>1)postFightMessageTimer=setTimeout(()=>{postFightMessageTimer=null;if(!modal.classList.contains('open')||pendingPostFightText!==thread)return;const typing=$('.post-fight-message-typing-row');if(!typing)return;typing.outerHTML=messages.slice(1).map(messageRow).join('');const list=$('#postFightMessageList');list.scrollTop=list.scrollHeight;sfx.tap()},1500);trackEvent('post_fight_text_received',{contact_id:contact.id});sfx.tap();requestAnimationFrame(()=>$('#postFightMessageClose').focus());return true;
+    if(!pendingPostFightText)return false;
+    const modal=$('#postFightMessageModal');
+    if(modal.classList.contains('open'))return true;
+    const thread=pendingPostFightText,{contact,messages}=thread;
+    const list=$('#postFightMessageList'),close=$('#postFightMessageClose');
+    const messageRow=message=>`<div class="post-fight-message-row in"><div class="post-fight-message-bubble">${escapeHtml(message)}</div></div>`;
+    modal.dataset.contact=contact.id;
+    $('#postFightMessageAvatar').src=contact.avatar;
+    $('#postFightMessageName').textContent=contact.name;
+    const relation=contact.relationship.toLowerCase();
+    const showRelation=contact.id!=='unknown-number'&&!contact.name.toLowerCase().includes(relation);
+    $('#postFightMessageStatus').textContent=showRelation?relation[0].toUpperCase()+relation.slice(1)+' · Just now':'Just now';
+    list.innerHTML=messageRow(messages[0]);
+    if(messages.length>1){
+      // Reserve the final bubble's height so the dialog and Done button stay put.
+      const rest=messages.slice(1).map(messageRow).join('');
+      const pending=document.createElement('div');
+      pending.className='post-fight-message-pending';
+      pending.innerHTML=`<div class="text-reserve" aria-hidden="true">${rest}</div>
+        <div class="post-fight-message-row in post-fight-message-typing-row" role="status" aria-label="${escapeHtml(contact.name)} is typing">
+          <div class="post-fight-message-bubble post-fight-message-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>`;
+      list.appendChild(pending);
+      postFightMessageTimer=setTimeout(()=>{
+        postFightMessageTimer=null;
+        if(!modal.classList.contains('open')||pendingPostFightText!==thread)return;
+        pending.outerHTML=rest;list.scrollTop=list.scrollHeight;sfx.tap();
+      },1500);
+    }
+    modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+    list.scrollTop=0;trackEvent('post_fight_text_received',{contact_id:contact.id});sfx.tap();
+    requestAnimationFrame(()=>{if(modal.classList.contains('open'))close.focus({preventScroll:true})});
+    return true;
   }
-  function closePostFightText(){const modal=$('#postFightMessageModal');if(!modal.classList.contains('open'))return;if(postFightMessageTimer){clearTimeout(postFightMessageTimer);postFightMessageTimer=null}pendingPostFightText=null;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');sfx.tap();requestAnimationFrame(showPostFightFollowup)}
+  function closePostFightText(){
+    const modal=$('#postFightMessageModal');
+    if(!modal.classList.contains('open'))return;
+    if(postFightMessageTimer){clearTimeout(postFightMessageTimer);postFightMessageTimer=null}
+    pendingPostFightText=null;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');
+    $('#postFightMessageList').replaceChildren();
+    sfx.tap();requestAnimationFrame(showPostFightFollowup);
+  }
   function postFightPresentationBusy(){
     return !!(fight||combatLocked||pendingResultDrop||$('#resultModal').style.display==='flex'||$('#levelUpModal').classList.contains('active')||document.querySelector('.modal-overlay.open'));
   }
@@ -2261,7 +2356,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.232" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.234" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2466,14 +2561,6 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
       return `<button type="button" data-fight-key="${escapeHtml(o.key)}"><span>${label}</span><b>${escapeHtml(o.networkHandle||o.name)}</b><small>+${reward.xp} XP · +${reward.points} AP</small></button>`;
     }).join('');
   }
-  function debutFollowup(f){
-    if(state.debut?.stage!=='active'||f.forfeited)return;
-    const count=state.wins+state.losses;
-    if(count===2){
-      const contact=STRINGS.postFightTexts.contacts.find(c=>c.id==='mom');
-      pendingPostFightText={contact,messages:[`I saw your second fight, @${state.name}.`,f.winner==='player'?'Two wins already! I’m proud of you.':'One loss doesn’t define you. I’m proud of you.']};
-    }
-  }
   function recordNickname(notes){
     if(state.nickname)return;
     const name=onboarding.nickname(state);if(!name)return;
@@ -2566,7 +2653,10 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   $('#opponentProfileBack').addEventListener('click',closeFightPreview);$('#opponentProfileFight').addEventListener('click',()=>commitFight());$('#tapeFightBtn').addEventListener('click',()=>{if(combatLocked)beginFightPlan()});$('#fightPlanConfirm').addEventListener('click',()=>confirmFightPlan('live'));$('#quickSim').addEventListener('click',()=>confirmFightPlan('planned'));$('#tapeStatsToggle').addEventListener('click',openTapeStats);$('#tapeStatsClose').addEventListener('click',()=>closeTapeStats());$('#tapeStatsBackdrop').addEventListener('click',()=>closeTapeStats());$('#tapeStatsPanel').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeStats()});$('#tapeTermsToggle').addEventListener('click',openTapeBreakdown);$('#tapeBreakdownClose').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdownBackdrop').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdown').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeBreakdown()});
   $('#detailsToggle').addEventListener('click',()=>{resetRewardAnimations();$('#resultRewardsStage').hidden=true;$('#resultDetails').classList.add('open');$('#resultScorecardClose').hidden=false;$('#resultModal .result-card').classList.remove('showing-rewards');$('#resultModal .result-card').setAttribute('aria-labelledby','resultScorecardToggle');$('#resultModal .result-card').scrollTop=0;$('#resultModal').style.display='flex';$('#detailsToggle').setAttribute('aria-expanded','true');$('#resultScorecardClose').focus()});$('#resultScorecardToggle').addEventListener('click',()=>toggleResultSection('resultScorecardSection'));$('#resultTapeToggle').addEventListener('click',()=>toggleResultSection('resultTapeSection'));$('#shareWinBtn').addEventListener('click',shareFightWin);
   $('#shareFallbackClose').addEventListener('click',closeShareFallback);$('#shareFallbackModal').addEventListener('click',e=>{if(e.target===$('#shareFallbackModal'))closeShareFallback()});$('#sponsorAnnouncementClose').addEventListener('click',closeSponsorAnnouncement);$('#sponsorAnnouncementModal').addEventListener('click',e=>{if(e.target===$('#sponsorAnnouncementModal'))closeSponsorAnnouncement()});
-  $('#postFightMessageClose').addEventListener('click',closePostFightText);$('#postFightMessageModal').addEventListener('keydown',event=>{if(event.key==='Escape')closePostFightText()});
+  $('#postFightMessageClose').addEventListener('click',closePostFightText);$('#postFightMessageModal').addEventListener('keydown',event=>{
+    if(event.key==='Escape')closePostFightText();
+    if(event.key==='Tab'){event.preventDefault();$('#postFightMessageClose').focus()}
+  });
   $('#randomFighterAvatarBtn').addEventListener('click',randomFighterAvatar);$('#shuffleFighterAttributesBtn').addEventListener('click',shuffleFighterAttributes);$('#lockFighterBuildBtn').addEventListener('click',lockFighterBuild);
   $('#newFighterNameBtn').addEventListener('click',rerollFighterIdentity);$('#manualFighterNameBtn').addEventListener('click',toggleManualFighterIdentity);$('#manualFighterNameInput').addEventListener('input',updateManualFighterIdentity);$('#manualFighterNameInput').addEventListener('keydown',event=>{if(event.key==='Enter')lockFighterIdentity()});$('#lockFighterNameBtn').addEventListener('click',lockFighterIdentity);
   $('#retireCareerBtn').addEventListener('click',openRetirementDialog);$('#cancelRetireBtn').addEventListener('click',closeRetirementDialog);$('#confirmRetireBtn').addEventListener('click',retireCareer);

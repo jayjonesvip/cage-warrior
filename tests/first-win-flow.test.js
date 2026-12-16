@@ -23,7 +23,7 @@ test('recommendation UI excludes locked opponents and disappears after the next 
 });
 
 test('first win always selects a personal message even when the random roll would skip ordinary texts',()=>{
- const ctx={STRINGS:stringsContext.CAGE_STRINGS,state:career(),lastPostFightTextContactId:'mom',clamp:LOGIC.clamp,rint:()=>0,Math:{...Math,random:()=>1},copyText:(text,values)=>text.replace('{name}',values.name)};
+ const ctx={STRINGS:stringsContext.CAGE_STRINGS,state:career(),clamp:LOGIC.clamp,rint:()=>0,Math:{...Math,random:()=>1},copyText:(text,values)=>text.replace('{name}',values.name)};
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function selectPostFightText('),source.indexOf('  function showPendingPostFightText(')),ctx);
  const message=ctx.selectPostFightText({firstCareerWin:true,won:true,lowerLevelWin:true});
  assert.equal(message.contact.id,'mom');assert.match(message.messages[0],/@Rookie/);assert.equal(message.messages.length,2);

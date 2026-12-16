@@ -20,9 +20,9 @@
 #app .navbtn .ni{width:29px;height:29px}
 #app .screen .page-help{flex:none;border-top:1px solid #293747;background:#121c28}
 #app .page-help summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;color:#adbed1;cursor:pointer;--game-text-size:13px;font-weight:600;list-style:none}
-.page-help summary::-webkit-details-marker{display:none}
-.page-help summary:after{content:"+";font:400 20px system-ui;color:#83cbff}
-.page-help[open] summary:after{content:"−"}
+#app :is(.page-help,.page-subhead-section)>summary::-webkit-details-marker{display:none}
+#app :is(.page-help,.page-subhead-section)>summary:after{content:"+";font:400 20px system-ui;color:#83cbff;margin-left:auto}
+#app :is(.page-help,.page-subhead-section)[open]>summary:after{content:"−"}
 #app .screen .page-help footer{display:block;padding:0 14px 12px;height:auto;min-height:0;max-height:22dvh;overflow:auto;text-align:left;color:#c1cfde;font:400 13px/1.5 system-ui;--game-text-size:13px;letter-spacing:normal;text-transform:none;background:none;border:0}
 
 /* Matchmaking */
@@ -30,15 +30,13 @@
 #app .roster-tools{display:flex;gap:8px;align-items:center;padding:8px 12px;flex:none;background:#101a26;border-bottom:1px solid #243344}
 .roster-tools label{flex:1;min-width:0;position:relative}
 .roster-tools svg{position:absolute;left:11px;top:13px;width:18px;height:18px;stroke:#9eb5cc;stroke-width:2;fill:none;pointer-events:none}
-#app .screen .roster-tools :is(input,select){font:500 14px system-ui;--game-text-size:14px;letter-spacing:normal;min-width:0;height:44px;border:1px solid #314258;border-radius:9px;color:#edf5ff;background:#0a121c;padding:0 8px;box-shadow:none}
-#app .screen .roster-tools input{display:block;width:100%;padding-left:35px;--game-text-size:16px}
-.roster-tools input::placeholder{color:#94a9bd;font-size:14px}
-#app .roster-tools select{cursor:pointer}
+#app :is(.screen,.modal-overlay) .fighter-post-search input{--game-text-size:16px;--modal-text-size:16px}
+.roster-tools input{padding-left:35px}
+#app .screen .roster-tools select{cursor:pointer;padding-inline:8px;--game-text-size:14px}
 #app #noMatchups{text-align:center;padding:20px;color:#acbed4}
 #app #resetRoster{min-height:44px;border:none;border-radius:8px;background:#193754;color:#94d4ff;padding:0 14px}
 #app #opponentList{background:#0d1520}
-#app #opponentList .fight-ranking-list{padding:0;background:none;gap:0}
-#app #opponentList .fight-ranking-group{margin:0;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:32px;padding:7px 13px;border:0;background:#192536;box-shadow:none}
+#app #opponentList .fight-ranking-group{gap:6px;padding:7px 13px;border:0;background:#192536}
 #app #opponentList .fight-ranking-group :is(span,b){font:650 11px/1.3 system-ui;--game-text-size:11px;letter-spacing:.06em;color:#adc3dc}
 #app #opponentList .fight-ranking-group span{color:#a8b9cc;font-weight:500}
 #app #opponentList .champion-group b{color:#ffd37d}
@@ -98,8 +96,6 @@
 #app #homeProfileStats>*{background:#101c2b;box-shadow:none;border-radius:7px}
 #app #careerGameContent .home-profile-section-heading{min-height:48px;cursor:pointer;padding:8px 14px;list-style:none;background:#121e2b;border-color:#27394d;box-shadow:none;text-transform:none}
 #app #careerGameContent summary.home-profile-section-heading b{--game-text-size:14px;font:600 14px/1.3 system-ui;letter-spacing:0;text-transform:none;color:#e1ecf7}
-#app #careerGameContent summary.home-profile-section-heading:after{content:"+";font:400 20px system-ui;color:#83cbff;margin-left:auto}
-#app #careerGameContent details[open]>summary.home-profile-section-heading:after{content:"−"}
 #careerGameContent summary::-webkit-details-marker{display:none}
 #app #careerGameContent .home-coach-footer{height:auto;min-height:44px;flex:0 0 auto;background:#121d29}
 #app #tickerText{font:500 12px/1.4 system-ui;--game-text-size:12px;color:#b6cadd}
@@ -254,8 +250,7 @@
 #app #upgradeHint{color:#adc0d6;margin:12px auto 0;text-align:center;--game-text-size:13px;line-height:1.5}
 .training-footer{flex:none;padding:10px 14px;background:#121d29;border-top:1px solid #283747;text-align:center}
 #app #trainNextFight{width:min(100%,422px);min-height:46px;--game-text-size:15px;text-transform:none}
-#app #resultModal .result-actions button{min-height:46px;font:700 15px system-ui;text-transform:none}
-#app #resultModal .result-actions:has(#spendPointsBtn:not([hidden])) #continueBtn{background:#192638!important;border:1px solid #415d7c!important;color:#cdeaff!important;box-shadow:none!important}
+#app #resultModal .result-actions button{font:700 15px system-ui;text-transform:uppercase}
 @media(max-width:365px){
   #app #trainingRoom>.card-title .page-title-copy>b{--game-text-size:16px}
   #app .coach-note{gap:8px;padding-inline:10px}
