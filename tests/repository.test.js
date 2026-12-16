@@ -471,6 +471,10 @@ test('Train owns the permanent upgrades while Fight and victory results link to 
     const selector=new RegExp(`data-assign-attribute="${stat}"`,'g');
     assert.equal((train.match(selector)||[]).length,1);
     assert.equal((html.match(selector)||[]).length,1);
+    const card=train.match(new RegExp('<button [^>]*data-assign-attribute="'+stat+'"[^>]*>([\\s\\S]*?)</button>'));
+    assert.ok(card,stat+' should have one full-card button');
+    assert.match(card[1],/data-attribute-effective[\s\S]*\+1[\s\S]*data-attribute-breakdown/);
+    assert.doesNotMatch(card[1],/<button/);
   }
   assert.match(train,/data-training="improve"[\s\S]*data-training="spar"/);
   assert.match(train,/id="coachAdvice"[\s\S]*data-attribute-effective[\s\S]*data-attribute-breakdown/);
