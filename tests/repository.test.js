@@ -56,7 +56,7 @@ test('Open Gym reuses checked Fight Plan controls and the shared system palette'
   assert.match(html,/aria-describedby="sparScoutDescription"/);
   assert.match(html,/<p id="sparScoutDescription">/);
   assert.doesNotMatch(styles,/\.spar-scout-dialog\{display:flex|\.spar-scout-dialog \.fighter-post-result small/);
-  const gym=html.slice(html.indexOf('data-screen="gym"'),html.indexOf('data-screen="gym"')+6000);
+  const gym=html.slice(html.indexOf('data-screen="gym"'),html.indexOf('data-screen="gear"'));
   assert.match(html,/class="fighter-post-results" id="sparTargetChoices"/);
   assert.match(html,/id="sparScoutSearch" type="search"/);
   assert.match(game,/class="fighter-post-result" type="button" data-spar-target=/);
@@ -468,16 +468,14 @@ test('Train owns the permanent upgrades while Fight and victory results link to 
   const train=html.slice(html.indexOf('data-screen="gym"'),html.indexOf('data-screen="gear"'));
   assert.equal((html.match(/data-attribute-assignment/g)||[]).length,1);
   for(const stat of ['power','speed','chin','cardio']){
-    const selector=new RegExp(`data-assign-attribute="${stat}"`,'g');
+    const selector=new RegExp('type="radio" name="upgradeAttribute" value="'+stat+'"','g');
     assert.equal((train.match(selector)||[]).length,1);
     assert.equal((html.match(selector)||[]).length,1);
-    const card=train.match(new RegExp('<button [^>]*data-assign-attribute="'+stat+'"[^>]*>([\\s\\S]*?)</button>'));
-    assert.ok(card,stat+' should have one full-card button');
-    assert.match(card[1],/data-attribute-effective[\s\S]*\+1[\s\S]*data-attribute-breakdown/);
-    assert.doesNotMatch(card[1],/<button/);
   }
   assert.match(train,/data-training="improve"[\s\S]*data-training="spar"/);
-  assert.match(train,/id="coachAdvice"[\s\S]*data-attribute-effective[\s\S]*data-attribute-breakdown/);
+  assert.match(train,/id="coachAdvice"[\s\S]*role="radiogroup"[\s\S]*data-attribute-breakdown[\s\S]*data-attribute-effective/);
+  assert.match(train,/class="continue-btn" id="confirmUpgrade"[\s\S]*id="upgradeLabel"[\s\S]*id="upgradeChange"/);
+  assert.doesNotMatch(html+game,/data-assign-attribute|upgrade-plus|Tap a stat to spend/);
   assert.match(game,/gear=stats\[key\]-base-style/);
   assert.match(game,/CAGE_FIGHT_HISTORY\.coachAdvice\(state.fightHistory,stats\)/);
   assert.doesNotMatch(game,/firstWinUpgradePending|debut\??\.upgrade/);
@@ -915,10 +913,10 @@ test('sticky status dashboard remains native CSS sticky and overlay-safe',()=>{
   assert.match(html,/resource-hud-sentinel/);
 });
 
-test('mobile navigation and attribute grids avoid horizontal scrolling',()=>{
+test('mobile navigation and full-width attribute rows avoid horizontal scrolling',()=>{
   assert.match(styles,/\.bottomnav\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
-  assert.match(styles,/\.attribute-assignment-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(styles,/@media \(max-width:699px\)\{\.attribute-assignment-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles,/\.attribute-assignment-grid\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(read('css/screens.css'),/\.attribute-assignment-stat:has\(:checked\) b::after\{[^}]*attr\(data-next\)/);
   assert.match(html,/data-nav="gym".*id="trainBadge".*Train<\/button>/);
   assert.doesNotMatch(html,/fight-attribute-assignment|data-attribute-point-dot/);
   assert.match(game,/badge\.hidden=!available/);

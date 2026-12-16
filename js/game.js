@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.234';
+  const ICON_ASSET_VERSION = '2.7.235';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -773,6 +773,9 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
     $('#trainingTitle').textContent=available?'Improve your fighter':'Your next game plan';
     $('[data-attribute-assignment]').hidden=!available;
     $('#fightPrep').hidden=available;
+    $('#trainNextFight').hidden=available;
+    $('#confirmUpgrade').hidden=!available;
+    $('#upgradeHint').hidden=!available;
     const stats=trainingStats();
     if(!available){
       const {line,plan}=globalThis.CAGE_FIGHT_HISTORY.coachPrep(state.fightHistory,stats);
@@ -783,22 +786,37 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
       return;
     }
     const advice=globalThis.CAGE_FIGHT_HISTORY.coachAdvice(state.fightHistory,stats);
-    const label=key=>key[0].toUpperCase()+key.slice(1);
-    $('#coachAdvice').textContent=advice.line;
-    $('#trainingSummary').textContent=advice.balanced?'All four attributes are even':
-      `Highest · ${label(advice.strongest)} ${stats[advice.strongest]}  /  Lowest · ${label(advice.weakest)} ${stats[advice.weakest]}`;
-    $('#upgradeHint').textContent='Tap a stat to spend 1 point permanently.';
-    $$('[data-assign-attribute]').forEach(card=>{
-      const key=card.dataset.assignAttribute;
+    const coach=$('#coachAdvice');
+    const start=advice.line.lastIndexOf(advice.key);
+    if(start<0)coach.textContent=advice.line;
+    else{
+      const emphasis=document.createElement('strong');
+      emphasis.textContent=advice.key;
+      coach.replaceChildren(advice.line.slice(0,start),emphasis,advice.line.slice(start+advice.key.length));
+    }
+
+    // Keep the player's preview through background UI refreshes while Train is open.
+    const selected=(currentScreen==='gym'&&$('[name="upgradeAttribute"]:checked')?.value)||advice.key;
+    $$('[name="upgradeAttribute"]').forEach(input=>{
+      const key=input.value,row=input.closest('label'),value=stats[key];
       const base=state.stats[key],style=currentStyle()?.stats[key]||0,gear=stats[key]-base-style;
       const parts=[base+' base'];
-      if(style)parts.push('+'+style+' style');
+      if(style)parts.push((style>0?'+':'')+style+' style');
       if(gear)parts.push((gear>0?'+':'')+gear+' gear');
-      card.querySelector('[data-attribute-effective]').textContent=stats[key];
-      card.querySelector('[data-attribute-breakdown]').textContent=parts.join(' · ');
-      card.classList.toggle('coach-pick',key===advice.key);
-      card.setAttribute('aria-label',label(key)+' '+stats[key]+', '+parts.join(', ')+'. Add one permanent point.'+(key===advice.key?' Coach Vega’s pick.':''));
+      const total=row.querySelector('[data-attribute-effective]');
+      total.textContent=value;
+      total.dataset.next=value+1;
+      row.querySelector('[data-attribute-breakdown]').textContent=parts.join(' · ');
+      row.classList.toggle('coach-pick',key===advice.key);
+      input.checked=key===selected;
+      input.setAttribute('aria-label',key+', '+value+' to '+(value+1)+', '+parts.join(', ')+(key===advice.key?', Vega’s pick':''));
     });
+    renderUpgradePreview(selected);
+  }
+  function renderUpgradePreview(key){
+    const value=effectiveStat(key);
+    $('#upgradeLabel').textContent='UPGRADE '+key.toUpperCase();
+    $('#upgradeChange').textContent=value+' → '+(value+1);
   }
   function renderPostFightTutorial(win){
     const tutorial=$('#postFightTutorial');tutorial.hidden=state.postFightTutorialSeen&&!fight?.firstCareerWin;
@@ -814,8 +832,8 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
     if(!state.attributePoints){
       selectTraining('improve');
       $('[data-training="improve"]').focus({preventScroll:true});
-      toast(saved,'#83e8b2');
-    }else $('#upgradeHint').textContent=`${saved}. ${state.attributePoints} ${state.attributePoints===1?'point':'points'} remaining.`;
+    }
+    toast(saved,'#83e8b2');
   }
   function prepareCareerBuilder(){
     if(state.nameLocked)return;
@@ -2356,7 +2374,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.234" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.235" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2586,7 +2604,6 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const loadoutCategory=e.target.closest('[data-loadout-category]');if(loadoutCategory){setGearFilter(loadoutCategory.dataset.loadoutCategory);return}
     const gearFilterButton=e.target.closest('[data-gear-filter]');if(gearFilterButton){setGearFilter(gearFilterButton.dataset.gearFilter);return}
     const nav=e.target.closest('[data-nav]');if(nav){navTo(nav.dataset.nav);return}
-    const attribute=e.target.closest('[data-assign-attribute]');if(attribute){assignAttribute(attribute.dataset.assignAttribute);return}
     const training=e.target.closest('[data-training]');if(training){selectTraining(training.dataset.training);sfx.tap();return}
     const feedFilterButton=e.target.closest('[data-feed-filter]');if(feedFilterButton){feedFilter=feedFilterButton.dataset.feedFilter==='mentions'?'mentions':'all';renderSocial();$('#socialTimeline').scrollTop=0;sfx.tap();return}
     const feedIntent=e.target.closest('[data-feed-intent]');if(feedIntent){openFighterPostComposer(feedIntent.dataset.feedIntent);return}
@@ -2646,6 +2663,8 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   $('#dailyBtn').addEventListener('click',claimDaily);$('#dropRevealBtn').addEventListener('click',revealDropClaim);$('#dropCloseBtn').addEventListener('click',closeDropClaim);$('#resultContinueBtn').addEventListener('click',()=>{sfx.tap();showResultStage('rewards')});$('#continueBtn').addEventListener('click',()=>closeResult());
   $('#spendPointsBtn').addEventListener('click',()=>closeResult('gym'));
   $('#practicePlan').addEventListener('click',practiceCoachPlan);
+  $('.attribute-assignment-grid').addEventListener('change',event=>renderUpgradePreview(event.target.value));
+  $('#confirmUpgrade').addEventListener('click',()=>assignAttribute($('[name="upgradeAttribute"]:checked')?.value));
   $('#trainNextFight').addEventListener('click',()=>navTo('fight'));
   $('#levelUpContinue').addEventListener('click',closeLevelUp);
   $('#opponentProfileModal').addEventListener('click',event=>{if(event.target===$('#opponentProfileModal'))closeFightPreview()});
