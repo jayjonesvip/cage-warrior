@@ -1973,7 +1973,21 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   }
 
   function showRoundInterstitial(round,resume){
-    const intro=$('#roundInterstitial');if(!intro){resume();return}const score=$('#roundInterstitialScore');$('#roundInterstitialIcon').innerHTML=gameIcon(`round-intro-${round}`,'🔔');$('#roundInterstitialNumber').textContent=`ROUND ${round}`;if(round===1){score.textContent=fight.o.globalChampionship?'WORLD CHAMPIONSHIP':'THE FIGHT STARTS NOW'}else{const totals=LOGIC.fightScore(fight.rounds.filter(item=>item.round<round)),read=totals.player>totals.opponent?'YOU LEAD':totals.player<totals.opponent?'YOU TRAIL':'EVEN';score.textContent=`CORNER SCORE · ${read} ${totals.player}–${totals.opponent}`}intro.classList.remove('leaving');intro.classList.add('active');intro.setAttribute('aria-hidden','false');scheduleFight(()=>{intro.classList.add('leaving');intro.classList.remove('active');scheduleFight(()=>{intro.classList.remove('leaving');intro.setAttribute('aria-hidden','true');resume()},300)},2000);
+    const intro=$('#roundInterstitial');
+    if(!intro){resume();return}
+    $('#roundInterstitialNumber').textContent=round;
+    const score=$('#roundInterstitialScore');
+    if(round===1)score.textContent=fight.o.globalChampionship?'WORLD CHAMPIONSHIP':'THE FIGHT STARTS NOW';
+    else{
+      const totals=LOGIC.fightScore(fight.rounds.filter(item=>item.round<round));
+      const read=totals.player>totals.opponent?'YOU LEAD':totals.player<totals.opponent?'YOU TRAIL':'EVEN';
+      score.textContent=`CORNER SCORE · ${read} ${totals.player}–${totals.opponent}`;
+    }
+    intro.classList.remove('leaving');intro.classList.add('active');intro.setAttribute('aria-hidden','false');
+    scheduleFight(()=>{
+      intro.classList.add('leaving');intro.classList.remove('active');
+      scheduleFight(()=>{intro.classList.remove('leaving');intro.setAttribute('aria-hidden','true');resume()},300);
+    },2000);
   }
 
   function setupBroadcast(){

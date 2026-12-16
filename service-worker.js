@@ -131,9 +131,7 @@ const CORE_ASSETS=[
   './assets/icons/northline-auto.png?v=2.7.236',
   './assets/icons/titan-global.png?v=2.7.236',
   './assets/icons/title-world.png?v=2.7.236',
-  './assets/icons/round-intro-1.png?v=2.7.236',
-  './assets/icons/round-intro-2.png?v=2.7.236',
-  './assets/icons/round-intro-3.png?v=2.7.236'
+  './assets/icons/round-presenter.png?v=2.7.236'
 ].map(path=>new URL(path,self.location.href).href);
 
 self.addEventListener('install',event=>{
