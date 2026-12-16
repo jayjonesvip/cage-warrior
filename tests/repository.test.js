@@ -499,14 +499,14 @@ test('post-fight tutorial appears only until the first result is closed',()=>{
 });
 
 test('occasional post-fight texts use the established contact portraits',()=>{
-  assert.match(html,/id="postFightMessageModal"[\s\S]*id="postFightMessageAvatar"[\s\S]*id="postFightMessageList"[\s\S]*id="postFightMessageComposer"/);
+  assert.match(html,/id="postFightMessageModal"[\s\S]*id="postFightMessageAvatar"[\s\S]*id="postFightMessageClose"[\s\S]*id="postFightMessageList"/);
   for(const asset of ['contact-wife.jpg','contact-mom.jpg','contact-grandma.jpg','contact-brother-tommy.png','contact-agent-carl.png'])assert.match(strings,new RegExp(`assets/${asset.replace('.','\\.')}`));
   assert.match(strings,/postFightTexts:[\s\S]*chance: \.32[\s\S]*relationship:'WIFE'[\s\S]*relationship:'AGENT'/);
   assert.match(game,/const notable=titleWon\|\|titleFight\|\|\(won&&winStreak>0&&winStreak%5===0\)/);
   assert.match(game,/pendingPostFightText=selectPostFightText\(\{firstCareerWin,won:win,forfeited:!!fight\.forfeited,lowerLevelWin,titleWon,titleFight:!!o\.globalChampionship/);
-  assert.match(game,/if\(forfeited\|\|\(lowerLevelWin&&!firstWin\)\|\|!contacts\.length\)return null/);
+  assert.match(game,/if\(forfeited\|\|\(lowerLevelWin&&!firstWin&&!second\)\|\|!contacts\.length\)return null/);
   assert.match(game,/function showPostFightFollowup\(\)\{if\(postFightPresentationBusy\(\)\)return false;if\(showPendingSponsor\(\)\)return true/);
-  assert.match(html,/id="postFightMessageInput"[^>]*placeholder="Replies unavailable"[^>]*disabled/);
+  assert.doesNotMatch(html,/postFightMessageInput|postFightMessageComposer|Replies unavailable/);
   assert.doesNotMatch(html,/id="postFightMessageSend"/);
   assert.doesNotMatch(game,/sendPostFightTextReply|post_fight_text_replied/);
   assert.match(styles,/\.post-fight-message-thread\{[^}]*width:min\(100%,420px\)[^}]*border-radius:18px/);
@@ -518,7 +518,7 @@ test('occasional post-fight texts use the established contact portraits',()=>{
   assert.match(styles,/@keyframes postFightTyping/);
   const copyContext={};vm.runInNewContext(strings,copyContext);const contacts=copyContext.CAGE_STRINGS.postFightTexts.contacts;
   assert.equal(contacts.length,6);
-  contacts.filter(contact=>contact.id!=='unknown-number').forEach(contact=>{assert.equal(contact.win.length,10,`${contact.name} needs ten win texts`);assert.equal(contact.loss.length,10,`${contact.name} needs ten loss texts`);assert.ok(contact.titleWin.length>=3,`${contact.name} needs varied title texts`)});
+  contacts.filter(contact=>contact.id!=='unknown-number').forEach(contact=>{assert.ok(contact.win.length>=13,`${contact.name} needs varied win texts`);assert.ok(contact.loss.length>=13,`${contact.name} needs varied loss texts`);assert.ok(contact.titleWin.length>=3,`${contact.name} needs varied title texts`)});
 });
 
 test('legacy Diego presentation assets remain available while contract eligibility is controlled by core logic',()=>{
