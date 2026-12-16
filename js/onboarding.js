@@ -36,7 +36,8 @@
     if(f.winner!=='player')return false;
     return !!f.lastChanceLanded||f.rounds.slice(0,-1).some(r=>r.scoreP<r.scoreO);
   }
-  const names=['The Hammer','The Anaconda','The Phenom','The Survivor','The Giant Killer','The Technician','Iron Will'];
+  const names=['The Giant Killer','The Survivor','Payback','The Finisher','The Closer','The Blitz',
+    'The Hammer','The Anaconda','The Technician','The Phenom','The Chameleon','Iron Will'];
   function nickname(state){
     if(state.wins+state.losses<5)return '';
     if(names.includes(state.nickname))return state.nickname;
@@ -45,10 +46,26 @@
     const wins=bouts.filter(b=>b.won);
     if(wins.filter(b=>b.upset).length>=2)return 'The Giant Killer';
     if(wins.filter(b=>b.comeback).length>=2)return 'The Survivor';
-    const byMethod=[[/KO/i,'The Hammer'],[/SUBMISSION/i,'The Anaconda'],[/DECISION/i,'The Technician']];
-    const counts=byMethod.map(([test,name])=>({name,count:wins.filter(b=>test.test(b.method)).length})).sort((a,b)=>b.count-a.count);
+    const losses=new Set();
+    for(const bout of bouts){
+      if(!bout.opponentId)continue;
+      if(!bout.won)losses.add(bout.opponentId);
+      else if(losses.has(bout.opponentId))return 'Payback';
+    }
+    const knockouts=wins.filter(b=>/KO/i.test(b.method));
+    const submissions=wins.filter(b=>/SUBMISSION/i.test(b.method));
+    const stops=knockouts.concat(submissions);
+    if(stops.length===5&&knockouts.length&&submissions.length)return 'The Finisher';
+    if(stops.filter(b=>b.round===3).length>=2)return 'The Closer';
+    if(stops.filter(b=>b.round===1).length>=3)return 'The Blitz';
+    const counts=[
+      {name:'The Hammer',count:knockouts.length},
+      {name:'The Anaconda',count:submissions.length},
+      {name:'The Technician',count:wins.filter(b=>/DECISION/i.test(b.method)).length}
+    ].sort((a,b)=>b.count-a.count);
     if(counts[0].count>=3)return counts[0].name;
     if(wins.length===5)return 'The Phenom';
+    if(counts.every(c=>c.count>0))return 'The Chameleon';
     if(counts[0].count>=2&&counts[0].count>counts[1].count)return counts[0].name;
     return 'Iron Will';
   }

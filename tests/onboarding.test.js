@@ -66,6 +66,40 @@ test('nickname is based on five results, respects the performance priority and s
   assert.equal(score(['L','L','KO','DECISION','L']),'Iron Will');
   assert.equal(score([...sweep,'KO'],{},'The Anaconda'),'The Anaconda');
 });
+test('new nicknames use five saved results and survive later fights and reloads',()=>{
+  const ko={method:'TKO',won:true,round:1},sub={method:'SUBMISSION',won:true,round:2};
+  const late={...ko,round:3},decision={method:'SPLIT DECISION',won:true,round:3};
+  const loss={...ko,won:false,opponentId:'rival'},rematch={...sub,opponentId:'rival'};
+  const cases=[
+    ['Payback',[ko,loss,ko,ko,rematch]],
+    ['The Finisher',[ko,late,sub,late,ko]],
+    ['The Closer',[ko,late,loss,{...sub,round:3},decision]],
+    ['The Blitz',[ko,ko,{...sub,round:1},decision,loss]],
+    ['The Chameleon',[ko,sub,decision,loss,ko]]
+  ];
+  for(const [expected,bouts] of cases){
+    const fightHistory=history.normalize(bouts.map((b,i)=>({...b,date:i+1})));
+    const wins=bouts.filter(b=>b.won).length;
+    const state={fightHistory,wins,losses:5-wins};
+    assert.equal(flow.nickname(state),expected);
+    const saved=JSON.parse(JSON.stringify({...state,nickname:expected,wins:wins+1,fightHistory:[...fightHistory,ko]}));
+    assert.equal(flow.nickname(saved),expected);
+    assert.equal(flow.nickname({...saved,nickname:''}),expected);
+  }
+});
+test('nickname rules ignore lost finishes, decisions at the bell and unverified rematches',()=>{
+  const ko={method:'KO',won:true,round:1},decision={method:'DECISION',won:true,round:3};
+  const loss={...ko,won:false},rival={...loss,opponentId:'a'};
+  const name=(...fightHistory)=>flow.nickname({fightHistory,wins:3,losses:2});
+  assert.equal(name(ko,loss,ko,loss,decision),'The Hammer');
+  assert.equal(name({...ko,opponentId:'a'},rival,decision,decision,loss),'The Technician');
+  assert.equal(name(ko,rival,{...ko,opponentId:'b'},decision,loss),'The Hammer');
+  assert.equal(name(ko,rival,{...ko,opponentId:'a',upset:true},{...decision,upset:true},loss),'The Giant Killer');
+  assert.equal(name(ko,rival,{...ko,opponentId:'a',comeback:true},{...decision,comeback:true},loss),'The Survivor');
+  const oldSave={fightHistory:[ko,ko,ko,loss,loss],nickname:'The Hammer',wins:3,losses:2};
+  assert.equal(flow.nickname(oldSave),'The Hammer');
+  assert.equal(flow.nickname({...oldSave,nickname:''}),'The Blitz');
+});
 test('comeback and upset flags survive a save and require an actual comeback victory',()=>{
   const bout={winner:'player',rounds:[{scoreP:9,scoreO:10},{scoreP:10,scoreO:9}]};
   assert.equal(flow.comeback(bout),true);
