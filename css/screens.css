@@ -250,7 +250,7 @@
 #app #upgradeHint{color:#adc0d6;margin:12px auto 0;text-align:center;--game-text-size:13px;line-height:1.5}
 .training-footer{flex:none;padding:10px 14px;background:#121d29;border-top:1px solid #283747;text-align:center}
 #app #trainNextFight{width:min(100%,422px);min-height:46px;--game-text-size:15px;text-transform:none}
-#app #resultModal .result-actions button{font:700 15px system-ui}
+#app #resultModal .result-actions button{font:700 15px system-ui;text-transform:uppercase}
 @media(max-width:365px){
   #app #trainingRoom>.card-title .page-title-copy>b{--game-text-size:16px}
   #app .coach-note{gap:8px;padding-inline:10px}

@@ -482,6 +482,7 @@ test('Train owns the permanent upgrades while Fight and victory results link to 
   assert.match(game,/CAGE_FIGHT_HISTORY\.coachAdvice\(state.fightHistory,stats\)/);
   assert.doesNotMatch(game,/firstWinUpgradePending|debut\??\.upgrade/);
   assert.match(html,/id="spendPointsBtn" hidden>SPEND ATTRIBUTE POINTS/);
+  assert.match(read('css/screens.css'),/#resultModal \.result-actions button\{[^}]*text-transform:uppercase/);
   assert.match(game,/spendPointsBtn'\)\.addEventListener\('click',\(\)=>closeResult\('gym'\)/);
   assert.match(game,/trainNextFight'\)\.addEventListener\('click',\(\)=>navTo\('fight'\)/);
   assert.match(game,/assignAttributePoint/);
