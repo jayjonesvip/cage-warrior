@@ -134,7 +134,7 @@
     async function syncCageFightSkin(aura){return rpc('sync_cage_fight_skin',{p_aura:aura})}
     async function syncCageRanking(values){return rpc('sync_cage_ranking',values)}
     async function claimCageIdentity(values){return rpc('claim_cage_identity',values)}
-    async function retireCageProfile(){return rpc('retire_cage_profile',{})}
+    async function retireCageProfile(expectedUserId=''){return authenticatedRequest('/rest/v1/rpc/retire_cage_profile',{method:'POST',body:{}},expectedUserId)}
     async function getCageChampionship(){return rpc('get_cage_championship',{})}
     async function beginCageChampionshipChallenge(opponentId=null){return rpc('begin_cage_championship_challenge',{p_opponent_id:opponentId||null})}
     async function settleCageChampionshipChallenge(values){return authenticatedRequest('/functions/v1/settle-cage-championship',{method:'POST',body:values})}

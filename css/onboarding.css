@@ -1,0 +1,91 @@
+/* Tryout and signing use the same card dimensions on mobile. */
+#app.career-setup .identity-setup:is(#fighterSetup,#tryoutCard,#fighterNameSetup),#signingNews{
+  --type-heading:19px;--type-subheading:14px;--type-normal:13px;--type-small:11px;--game-text-size:13px;
+  width:min(100%,500px);max-width:100%;margin:12px auto;padding:16px;
+  background:linear-gradient(155deg,#152536,#0d141f 58%);border:1px solid #334961;border-radius:16px;color:#f3f7fd;
+  font-family:system-ui,sans-serif;text-align:left;overflow:visible;flex:none
+}
+#app #tryoutCard[hidden],#app #debutOffer[hidden],#app #debutPlan[hidden],#app #debutOpponents[hidden],#app #firstWinNextButton[hidden]{display:none}
+#app .debut-heading h2,#signingNews h2{--game-text-size:clamp(23px,6vw,32px);font:900 27px/1.15 system-ui,sans-serif;text-transform:uppercase;margin:5px 0 8px;letter-spacing:-.7px}
+.debut-heading small,.debut-message small{color:#78d5ff;font-weight:800;letter-spacing:1.5px}
+.debut-heading p,.debut-message p,.debut-fine,#advancedBuild p,#signingNews p{line-height:1.5;color:#b6c8dc;margin:4px 0 10px}
+#app #fighterSetup .fighter-build-preview{display:grid;grid-template-columns:1fr;gap:10px;padding:0;background:none;border:0;margin:0}
+#app #fighterSetup .fighter-build-appearance{display:grid;grid-template-columns:1fr auto;align-items:center;padding:0;gap:5px}
+#app .portrait-rail,.debut-versus{grid-column:1/-1;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;
+  background:radial-gradient(ellipse at bottom,#285675,transparent 72%),repeating-linear-gradient(120deg,transparent 0 18px,#91d3ff06 18px 20px),#07111d;border-radius:12px;border:1px solid #274258;overflow:hidden}
+#app #fighterSetup .fighter-build-preview-portrait{width:100%;height:clamp(145px,24dvh,265px);min-height:0;display:grid;place-items:end center}
+#app #fighterBuildPortrait{width:100%;height:100%;object-fit:contain;object-position:center bottom;touch-action:pan-y}
+#app .portrait-rail button,#statEditor button{width:42px;min-height:44px;border-radius:9px;border:1px solid #395574;background:#12253b;color:white;--game-text-size:26px;font-weight:700}
+#app #fighterSetup .fighter-build-shuffle{background:transparent;min-height:38px;color:#8cd8ff;padding:6px;border:0;box-shadow:none;--game-text-size:11px}
+#portraitIndex{font-weight:700;color:#a9c5dc}
+.debut-styles,.debut-pair{display:flex;justify-content:space-between;gap:6px}
+#app .debut-styles button,#app .debut-plan,#app #debutOpponents button{background:#0d1a29;border:1px solid #384f69;color:#f4f9ff;
+  border-radius:10px;padding:10px 4px;min-height:56px;flex:1;min-width:0}
+#app .debut-styles button[aria-pressed=true],#app .debut-plan.recommended{border-color:#6bc7ff;background:#133455;box-shadow:inset 0 0 0 1px #6bc7ff}
+#app :is(.debut-styles,.debut-plan) b{display:block;--game-text-size:14px}
+#app :is(.debut-styles,.debut-plan) span{display:block;--game-text-size:11px;margin-top:4px;color:#bed2e3}
+#app #fighterSetup .fighter-build-chart{display:block;padding:0}
+#fighterSetup #fighterBuildDonut,#fighterSetup .fighter-build-preview-archetype small{display:none}
+#app #fighterSetup .fighter-build-preview-archetype{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:0}
+#app #fighterSetup .fighter-build-preview-archetype :is(p,strong){margin:0;--game-text-size:11px;color:#bfdaec}
+#app #fighterSetup .fighter-build-preview-archetype strong{color:#73d6ff}
+#app #fighterSetup #fighterBuildAttributes{grid-column:1/-1;margin:0}
+#app #fighterBuildAttributes b{--game-text-size:16px}
+#app #advancedBuild summary{cursor:pointer;padding:10px 0;color:#95d7ff;font-weight:700}
+#statEditor>div{display:grid;grid-template-columns:1fr 44px 44px 44px;align-items:center;margin-block:3px;text-align:center}
+#statEditor span{text-transform:capitalize;text-align:left}
+#app #fighterSetup button:disabled{opacity:.4}
+#app #fighterSetup .fighter-build-actions{padding:0;margin:8px 0;display:block}
+#app #lockFighterBuildBtn,#app .debut-primary,#app #lockFighterNameBtn,#signingNews .debut-primary{width:100%;min-height:50px;--game-text-size:14px;font-weight:850;letter-spacing:.25px;border:1px solid #6ccaff;border-radius:10px;color:white;background:linear-gradient(#258dfa,#105ac8);cursor:pointer}
+#app .debut-fine{text-align:center;--game-text-size:11px;margin-bottom:0}
+.debut-versus{grid-template-columns:1fr auto 1fr;margin-top:16px}
+.debut-versus img{display:block;width:100%;height:clamp(135px,26dvh,245px);object-fit:contain;object-position:bottom}
+#app .debut-versus b{color:#ffcf75;--game-text-size:23px;font-style:italic}
+.debut-pair b{width:50%;text-align:center;padding-top:8px}
+.debut-message{border-left:3px solid #5dbbff;background:#14293d;border-radius:0 10px 10px 0;padding:12px 15px;margin-block:16px}
+#app .debut-message p{color:white;margin:6px 0 0;--game-text-size:15px}
+#app .debut-plan{display:block;width:100%;text-align:left;padding:14px;margin-block:8px}
+.debut-plan.recommended:before{content:'COACH PICK';font-size:10px;float:right;color:#7de3ba;font-weight:750}
+.debut-record{display:flex;align-items:center;gap:16px;margin-top:10px;background:linear-gradient(100deg,#234f58,#12202a);border-radius:12px}
+.debut-record img{width:30%;height:115px;object-fit:contain;object-position:bottom}
+#app .debut-record strong{display:block;--game-text-size:20px;color:#86f0b8}
+#app .debut-record span{--game-text-size:12px;color:#d6edf5}
+#app #fighterNameSetup :is(.fighter-name-label,.fighter-name-permanence,.fighter-name-shuffle-hint,.fighter-build-hometown){margin:10px 0;padding:0;border:0}
+#app #fighterNameSetup .fighter-name-draft-row,#app #fighterNameSetup .fighter-name-actions{padding:0;margin:6px 0}
+#app #fighterNameSetup .fighter-name-permanence,#app #fighterNameSetup .fighter-name-shuffle-hint{--game-text-size:12px;color:#a7bbcf}
+#app #fighterNameSetup .fighter-build-hometown label,#app #fighterNameLabel{font-weight:700;--game-text-size:13px;color:#e1f0ff}
+#app #fighterBuildCity{width:100%;padding:10px;border:1px solid #314d69;border-radius:8px;color:white;background:#08111b;min-height:44px;--game-text-size:16px}
+#app #manualFighterNameInput{--game-text-size:16px}
+#app #fighterNameSuggestion{overflow-wrap:anywhere;white-space:normal}
+#signingNews{margin:auto;max-width:calc(100vw - 30px);max-height:90dvh;overflow:auto;text-align:center;width:395px}
+#signingNews::backdrop{background:#020711dc}
+#signingNews img{max-width:80%;height:clamp(115px,30dvh,250px);object-fit:contain}
+#signingNews>strong{display:block;font-size:24px;overflow-wrap:anywhere}
+#signingNews>b{display:block;color:#86f0b8;margin:8px}
+#signingNews p{font-size:14px;overflow-wrap:anywhere}
+#app #homeNickname{display:block;color:#ffce72;font-weight:750;--game-text-size:12px}
+#app #homeNickname[hidden]{display:none}
+#app #debutOpponents{display:grid;gap:6px}
+#app #debutOpponents button{display:flex;justify-content:space-between;gap:6px;align-items:center;width:100%;padding:9px;min-height:44px;text-align:left}
+#app #debutOpponents button span{color:#76ceff;min-width:64px;margin:0}
+#app #debutOpponents button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#app #debutOpponents button small{white-space:nowrap;color:#a3ebc1}
+@media(max-width:370px){
+  #app.career-setup .identity-setup:is(#fighterSetup,#tryoutCard,#fighterNameSetup){padding:11px}
+  #app .debut-styles button b{--game-text-size:12px}
+  #app .debut-styles button span{--game-text-size:10px}
+}
+
+#app #fighterSetup .portrait-rail button{--game-text-size:26px}
+#app #fighterSetup .fighter-build-preview{width:100%;max-width:none;box-shadow:none}
+#app #fighterNameSetup #lockFighterNameBtn{background:linear-gradient(#2189fa,#165dc2)!important;border-color:#52afff!important;box-shadow:0 3px 0 #0b397c!important}
+#app .identity-setup .debut-heading h2{--game-text-size:clamp(20px,5.7vw,27px)}
+#app #debutOpponents button b{--game-text-size:12px}
+#app #debutOpponents button :is(span,small){--game-text-size:10px}
+#app #firstWinNextFight:has(#debutOpponents:not([hidden])){padding:10px 12px;flex:none}
+#firstWinNextFight:has(#debutOpponents:not([hidden])) h2{margin:4px 0}
+#app .screen[data-screen="fight"]:has(#debutOpponents:not([hidden])) .fight-ladder{min-height:220px}
+#app .screen[data-screen="fight"]:has(#debutOpponents:not([hidden])){overflow-y:auto}
+#app #fighterNameSetup .fighter-build-hometown{display:grid;grid-template-columns:1fr}
+#app.career-setup .identity-setup :focus-visible{outline:2px solid #ffcc64;outline-offset:2px}
+#app .fighter-profile-header:has(#homeNickname:not([hidden])){min-height:72px;height:auto;flex-basis:auto}

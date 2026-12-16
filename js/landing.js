@@ -37,11 +37,11 @@
     }
     function render(){
       const state=getState();mode=logic.careerLandingMode(state);const returning=mode==='returning',building=mode==='building',champion=returning&&sharedUi.isCurrentChampion(getChampionship(),state),page=$('#landingPage');page.dataset.mode=mode;
-      $('#landingEyebrow').textContent=champion?'THE CHAMP IS BACK':returning?'YOUR CAREER CONTINUES':building?'FIGHTER BUILD IN PROGRESS':'YOUR NAME. YOUR FIGHT. YOUR LEGACY.';
-      $('#landingTitleLead').textContent=returning?'WELCOME BACK,':building?'FINISH YOUR':'BUILD. FIGHT.';
-      const titleAccent=$('#landingTitleAccent');titleAccent.textContent=returning?state.name:building?'FIGHTER BUILD.':'BECOME.';titleAccent.style.fontSize=returning?`${Math.max(.32,Math.min(.88,10.5/String(state.name||'').length))}em`:'';
-      $('#landingDescription').textContent=returning?'Your next opponent is waiting. Step back into the cage.':building?'Your choices are saved. Pick up your fighter build where you left off.':'Create your fighter. Claim your name on the shared roster. Step into your first fight.';
-      $('#landingEnterBtn').textContent=returning?'CONTINUE CAREER →':building?'CONTINUE YOUR BUILD →':'START YOUR CAREER →';
+      $('#landingEyebrow').textContent=champion?'THE CHAMP IS BACK':returning?'YOUR CAREER CONTINUES':building?'FIGHTER BUILD IN PROGRESS':'EVERY LEGEND STARTS SOMEWHERE.';
+      $('#landingTitleLead').textContent=returning?'WELCOME BACK,':building?'FINISH YOUR':'FIGHT FIRST.';
+      const titleAccent=$('#landingTitleAccent');titleAccent.textContent=returning?state.name:building?'FIGHTER BUILD.':'EARN YOUR NAME.';titleAccent.style.fontSize=returning?`${Math.max(.32,Math.min(.88,10.5/String(state.name||'').length))}em`:'';
+      $('#landingDescription').textContent=returning?'Your next opponent is waiting. Step back into the cage.':building?'Your choices are saved. Pick up your fighter build where you left off.':'One opening on tonight’s card. Win your tryout and sign your first pro contract.';
+      $('#landingEnterBtn').textContent=returning?'CONTINUE CAREER →':building?'CONTINUE YOUR BUILD →':'ENTER THE CAGE →';
       $('#landingDetailOne').textContent=returning?`LEVEL ${state.level}`:building?'PROGRESS SAVED':'FREE TO PLAY';
       $('#landingDetailTwo').textContent=returning?`${state.wins}-${state.losses} PRO`:building?'FINISH YOUR FIGHTER':'NO DOWNLOAD';
       $('#landingDetailThree').textContent=returning?(champion?'WORLD CHAMPION':getRank?.()||'CAREER ACTIVE'):building?'SAVES AUTOMATICALLY':'PLAY INSTANTLY';

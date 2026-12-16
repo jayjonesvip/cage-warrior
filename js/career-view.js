@@ -12,7 +12,7 @@
           return `<article class="hall-card">
             ${avatar?'<img src="'+esc(avatar.asset)+'" alt="">':''}
             <div><small>${career.honor(c.score).toUpperCase()} · ${esc(new Date(c.date).toLocaleDateString())}</small>
-            <strong>${esc(c.name)}</strong>
+            <strong>${esc(c.name)}</strong>${c.nickname?'<small>“'+esc(c.nickname)+'”</small>':''}
             <span>${esc(c.wins)}–${esc(c.losses)} · Level ${esc(c.level)} · Best streak ${esc(c.bestStreak)}</span></div>
             <b>${esc(c.score.toLocaleString())}<small>LEGACY</small></b>
             ${badges?'<p>'+badges+'</p>':''}</article>`;
