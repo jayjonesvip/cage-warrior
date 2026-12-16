@@ -47,8 +47,8 @@
       return base;
     }
 
-    async function retireProfile(){
-      const data=await database.retireCageProfile();
+    async function retireProfile(expectedProfileId=''){
+      const data=await database.retireCageProfile(expectedProfileId);
       return Array.isArray(data)?data[0]||null:data;
     }
 

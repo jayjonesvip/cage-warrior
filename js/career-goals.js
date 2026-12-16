@@ -148,7 +148,7 @@
   function archive(storage,state,collected,total){
     const previous=storage.getItem(hallKey),hall=readHall(storage);
     const {name,fighterAvatar,wins,losses,bestStreak,level}=state;
-    const card={name,fighterAvatar,wins,losses,bestStreak,level,date:Date.now(),...legacy(state,collected,total,true)};
+    const card={name,nickname:state.nickname||'',fighterAvatar,wins,losses,bestStreak,level,date:Date.now(),...legacy(state,collected,total,true)};
     // Write before posting retirement so a full device cannot erase the career.
     storage.setItem(hallKey,JSON.stringify([card,...hall.filter(c=>nameKey(c.name)!==nameKey(name))]));
     return ()=>previous===null?storage.removeItem(hallKey):storage.setItem(hallKey,previous);
