@@ -104,7 +104,8 @@
 #app .screen .fight-ladder-footer{line-height:1.4;text-align:left;--game-text-size:10px}
 #app #rivalPreview{--modal-text-size:12px}
 @media(max-width:699px){
-  #careerGameContent .fighter-profile-with-chart .hero-art{height:clamp(138px,36vw,180px)}
+  #careerGameContent .fighter-profile-with-chart .hero-art{height:clamp(100px,min(36vw,17dvh),180px)}
+  #careerGameContent .fighter-profile-with-chart .fighter-attribute-donut{width:clamp(80px,min(30vw,14dvh),155px)}
   #homeProfileStats{margin-block:6px 10px}
   #app #careerHub .goal-row b{--game-text-size:12px}
   #app .home-career-card .home-coach-footer{max-height:48px}

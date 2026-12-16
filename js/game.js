@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.236';
+  const ICON_ASSET_VERSION = '2.7.237';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -1219,7 +1219,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     return `<div class="gear collectible-card owned rarity-card-${rarityClass} ${state.unseenGear.includes(item.id)?'new-gear-spotlight':''} ${levelLocked?'level-locked':''} ${dropStatus?'drop-claim-card':''} ${loadoutCard&&equipped?'equipped-full':''}" data-collectible-flip data-collectible-id="${item.id}" tabindex="0" aria-label="${cardLabel}" aria-pressed="false"><div class="collectible-flip"><div class="collectible-side collectible-front" aria-hidden="false">${lockIcon}<div class="gear-top"><span class="rarity-tag">${rarity}</span>${equippedMark}</div>${state.unseenGear.includes(item.id)?'<span class="new-gear-label">NEW</span>':''}<div class="gear-hero"><span class="gear-flair"></span><span class="equip-burst"></span><div class="gear-icon">${gameIcon(item.iconName||item.id,item.icon,item.assetExt)}</div></div><div class="gear-copy"><h3>${escapeHtml(item.name)}</h3></div><div class="gear-footer"><span class="level-tag">MIN LVL ${item.minLevel||1}</span>${action}</div></div>${collectibleBackHtml(item,rarity)}</div></div>`;
   }
   function undiscoveredCardHtml(category,rarity,index){return `<div class="gear collectible-card gear-undiscovered-card rarity-undiscovered-${rarity.toLowerCase()}" role="img" aria-label="Undiscovered ${rarity.toLowerCase()} ${escapeHtml(category)} collectible ${index+1}"><span class="undiscovered-card-mark" aria-hidden="true">?</span><b>UNDISCOVERED</b><small>FIND IN A DROP</small></div>`}
-  function loadoutEmptyCardHtml(category,index,hasAvailable){return `<button class="gear collectible-card gear-loadout-empty-card" type="button"${hasAvailable?` data-loadout-category="${LOADOUT_FILTER_BY_CATEGORY[category]}"`:' disabled'} aria-label="Empty ${escapeHtml(category)} loadout slot ${index+1}${hasAvailable?'. Choose an item.':''}"><span class="undiscovered-card-mark" aria-hidden="true">+</span><b>EMPTY LOADOUT SLOT</b><small>${hasAvailable?'CHOOSE ITEM':'NO ITEM AVAILABLE'}</small></button>`}
+  function loadoutEmptyCardHtml(category,index,hasAvailable){return `<button class="gear collectible-card gear-loadout-empty-card" type="button"${hasAvailable?` data-loadout-category="${LOADOUT_FILTER_BY_CATEGORY[category]}"`:' disabled'} aria-label="Empty ${escapeHtml(category)} loadout slot ${index+1}${hasAvailable?'. Choose an item.':''}"><span class="undiscovered-card-mark" aria-hidden="true">${hasAvailable?'+':'—'}</span><b>${hasAvailable?'CHOOSE ITEM':'EMPTY SLOT '+(index+1)}</b></button>`}
   function collectionBlockHtml(category,availableItems,undiscoveredItems){
     const rarities=['COMMON','RARE','EPIC','LEGENDARY'],groups=rarities.map(rarity=>{const available=availableItems.filter(item=>(item.rarity||'COMMON')===rarity),hidden=undiscoveredItems.filter(item=>(item.rarity||'COMMON')===rarity),count=available.length+hidden.length;if(!count)return '';return `<section class="gear-rarity-group rarity-undiscovered-${rarity.toLowerCase()}" aria-label="${rarity.toLowerCase()} ${escapeHtml(category)} collection"><div class="gear-rarity-head"><b>${rarity}</b><span>${available.length} AVAILABLE · ${hidden.length} UNDISCOVERED</span></div><div class="gear-grid gear-collection-grid">${available.map(item=>collectibleCardHtml(item)).join('')}${hidden.map((item,index)=>undiscoveredCardHtml(category,rarity,index)).join('')}</div></section>`}).join('');
     return `<div class="page-subhead-section gear-collection-block"><div class="page-subhead gear-subhead gear-collection-subhead"><span><b>AVAILABLE + UNDISCOVERED</b><small>${availableItems.length} READY · ${undiscoveredItems.length} HIDDEN</small></span></div>${groups}</div>`;
@@ -1667,12 +1667,13 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   function fightPlanLabel(plan=fight?.gamePlan){return fightPlanFeature.label(plan)}
   function beginFightPlan(){
     ensureDailyCounters();
-    const hint=$('#planStage .fight-plan-card>p');
+    const hint=$('#fightPlanHint');
     const goal=state.careerGoals.daily.goals[1];
     const eligible=fight&&fight.o.min>=fight.playerLevelAtBooking&&goal.count<goal.target;
     hint.classList.toggle('active-plan-goal',Boolean(eligible));
     hint.textContent=eligible?'Daily goal · '+goal.label+' · +1 Aura':'Choose your opening strategy.';
     fightPlanFeature.begin();
+    $('#planStage .page-scroll').scrollTop=0;
   }
   function selectFightPlanSetting(setting,value){if(!walkoutPending)fightPlanFeature.select(setting,value)}
   function renderLockerMusic(){
@@ -2388,7 +2389,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.236" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.237" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2488,7 +2489,10 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
       $('#advancedBuild').open=true;
       $('#fighterBuildArchetype').textContent='CUSTOM';
       $('#fighterBuildArchetypeReason').textContent='Spend all 20 points to fight.';
-    }else if(preset==='balanced')$('#fighterBuildArchetypeReason').textContent='Even stats with Striker bonuses.';
+    }else if(preset==='balanced'){
+      $('#fighterBuildArchetype').textContent='BALANCED';
+      $('#fighterBuildArchetypeReason').textContent='Even stats with Striker bonuses.';
+    }
     $('#statEditor').innerHTML=Object.entries(draft.stats).map(([key,n])=>
       `<div><span>${escapeHtml(key)}</span><button type="button" data-edit-stat="${key}" data-delta="-1" aria-label="Reduce ${key}" ${n<=2?'disabled':''}>−</button><b>${n}</b><button type="button" data-edit-stat="${key}" data-delta="1" aria-label="Raise ${key}" ${n>=8||!remaining?'disabled':''}>+</button></div>`).join('');
   }
