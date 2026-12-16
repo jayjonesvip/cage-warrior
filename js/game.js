@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.227';
+  const ICON_ASSET_VERSION = '2.7.228';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -98,7 +98,6 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   const FIGHT_RANKING_BATCH_SIZE=50;
   let visibleFightRankingCount=FIGHT_RANKING_BATCH_SIZE;
   let resetFightListPending=false;
-  let attributeAssignmentExpanded = false;
   let gearFilter = (()=>{try{const saved=sessionStorage.getItem(GEAR_FILTER_KEY);return ['combat','bling','property','lifestyle'].includes(saved)?saved:'combat'}catch{return 'combat'}})();
   let fight = null;
   let fightTimers = [];
@@ -615,11 +614,6 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
     if(kind==='health')vibrate([28,18,28]);
   }
 
-  function flashAttributeStats(skills,gain=1){
-    const punch=`+${formatGain(gain)}`;
-    skills.forEach(skill=>{const card=$(`#${skill}Stat`)?.closest('.hud-attribute');if(!card)return;card.dataset.statPunch=punch;card.classList.remove('stat-rewarded');void card.offsetWidth;card.classList.add('stat-rewarded');clearTimeout(card._rewardTimer);card._rewardTimer=setTimeout(()=>{card.classList.remove('stat-rewarded');delete card.dataset.statPunch},1900)});
-  }
-
   function formatHudRecoveryCountdown(milliseconds){
     const totalSeconds=Math.max(0,Math.ceil((Number(milliseconds)||0)/1000));return `${Math.floor(totalSeconds/60)}:${String(totalSeconds%60).padStart(2,'0')}`;
   }
@@ -753,35 +747,53 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
     const ready=!!(state.fighterStyle&&state.fighterCity&&state.fighterAvatar&&validFighterAllocation(state.fighterBaseStats)),installed=state.installDetected||!!globalThis.CAGE_PWA?.isInstalled?.(),cta=$('#homeInstallCta'),button=$('#installGameBtn');
     cta.hidden=!ready||installed;button.hidden=!ready||installed;
   }
-  function renderAttributeAssignment(){
-    const available=state.attributePoints>0;
-    if(!available)attributeAssignmentExpanded=false;
-    $$('[data-attribute-point-dot]').forEach(dot=>{dot.hidden=!available});
-    const fightNav=$('.navbtn[data-nav="fight"]');
-    fightNav.classList.toggle('attribute-ready',available);
-    fightNav.setAttribute('aria-label',available?`Fight, ${state.attributePoints} attribute point${state.attributePoints===1?'':'s'} available`:'Fight');
-    $$('[data-attribute-assignment]').forEach(area=>{
-      area.hidden=!available||(area.hasAttribute('data-first-win-assignment')&&!fight?.firstCareerWin);area.classList.toggle('expanded',attributeAssignmentExpanded);
-      const toggle=area.querySelector('[data-attribute-toggle]'),body=area.querySelector('[data-attribute-body]'),count=area.querySelector('[data-attribute-points]'),subtitle=area.querySelector('[data-attribute-subtitle]');
-      if(toggle)toggle.setAttribute('aria-expanded',String(attributeAssignmentExpanded));
-      if(body)body.hidden=!attributeAssignmentExpanded;
-      if(count)count.textContent=state.attributePoints;
-      if(subtitle)subtitle.textContent=attributeAssignmentExpanded?'Choose one permanent upgrade':`${state.attributePoints} attribute point${state.attributePoints===1?'':'s'} available`;
-      area.querySelectorAll('[data-assign-attribute]').forEach(button=>{const key=button.dataset.assignAttribute,stat=button.closest('.attribute-assignment-stat'),base=Math.round(Number(state.stats[key])||0),effective=effectiveStat(key),bonus=Math.max(0,effective-base);button.disabled=!available;const value=stat?.querySelector('[data-attribute-effective]'),breakdown=stat?.querySelector('[data-attribute-breakdown]');if(value)value.textContent=effective;if(breakdown)breakdown.textContent=bonus?`${base} BASE · +${bonus} GEAR`:`${base} BASE`})
-    });
-    renderFirstWinUpgradeGate();
+  function selectTraining(mode){
+    const spar=mode==='spar';
+    $('#trainingRoom').hidden=spar;
+    $('#sparringRoom').hidden=!spar;
+    $$('[data-training]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.training===mode)));
+    if(!spar)$('#trainingScroll').scrollTop=0;
+    else $('.open-gym-scroll').scrollTop=0;
   }
-  function toggleAttributeAssignment(){if(state.attributePoints<1)return;attributeAssignmentExpanded=!attributeAssignmentExpanded;renderAttributeAssignment();sfx.tap()}
-
+  function renderAttributeAssignment(){
+    const points=state.attributePoints,available=points>0;
+    const balance=points+' '+(points===1?'point':'points');
+    const badge=$('#trainBadge');
+    badge.hidden=!available;
+    badge.textContent=String(points);
+    $('.navbtn[data-nav="gym"]').setAttribute('aria-label',available?'Train, '+balance+' available':'Train');
+    $('#pointBalance').textContent=balance;
+    const stats=Object.fromEntries(['power','speed','chin','cardio'].map(key=>[key,effectiveStat(key)]));
+    const advice=globalThis.CAGE_FIGHT_HISTORY.coachAdvice(state.fightHistory,stats);
+    const label=key=>key[0].toUpperCase()+key.slice(1);
+    $('#coachAdvice').textContent=advice.line;
+    $('#trainingSummary').textContent=advice.balanced?'All four attributes are even':
+      `Highest · ${label(advice.strongest)} ${stats[advice.strongest]}  /  Lowest · ${label(advice.weakest)} ${stats[advice.weakest]}`;
+    $('#upgradeHint').textContent=available?'Each +1 spends one point permanently. You can save points for later.':'Win a qualifying fight to earn more points.';
+    $$('[data-assign-attribute]').forEach(button=>{
+      const key=button.dataset.assignAttribute,card=button.closest('.attribute-assignment-stat');
+      const base=state.stats[key],style=currentStyle()?.stats[key]||0,gear=stats[key]-base-style;
+      const parts=[base+' base'];
+      if(style)parts.push('+'+style+' style');
+      if(gear)parts.push((gear>0?'+':'')+gear+' gear');
+      card.querySelector('[data-attribute-effective]').textContent=stats[key];
+      card.querySelector('[data-attribute-breakdown]').textContent=parts.join(' · ');
+      card.classList.toggle('coach-pick',key===advice.key);
+      button.setAttribute('aria-label','Add one permanent '+label(key)+' point'+(key===advice.key?' (Coach Vega’s pick)':''));
+      button.disabled=!available;
+    });
+  }
   function renderPostFightTutorial(win){
-    const tutorial=$('#postFightTutorial');tutorial.hidden=state.postFightTutorialSeen&&!fight?.firstCareerWin;$('#postFightTutorialReward').textContent=win?(firstWinUpgradePending()?'Choose your first permanent upgrade to continue.':'Your Attribute Points are available on the Fight screen.'):'Attribute Points are awarded only when you win.';
+    const tutorial=$('#postFightTutorial');tutorial.hidden=state.postFightTutorialSeen&&!fight?.firstCareerWin;
+    $('#postFightTutorialReward').textContent=win?'Spend Attribute Points in Train or save them for later.':'Attribute Points are awarded only when you win.';
   }
   function assignAttribute(attribute){
-    const resultUpgrade=firstWinUpgradePending();
     if(!LOGIC.assignAttributePoint(state,attribute))return;
-    if(state.debut)state.debut.upgrade=false;
-    if(resultUpgrade){fight.firstWinUpgradeRequired=false;fight.firstWinUpgradeAttribute=attribute}
-    saveState();flashAttributeStats([attribute],1);trackEvent('attribute_point_assigned',{attribute,points_remaining:state.attributePoints,new_value:state.stats[attribute]});sfx.level();toast(`+1 ${attribute.toUpperCase()} · ${state.attributePoints} POINT${state.attributePoints===1?'':'S'} SAVED`,'#6ed7ff');updateUI();if(resultUpgrade){$('#postFightTutorialReward').textContent=`+1 ${attribute.toUpperCase()} added. Your fighter is stronger for the next fight.`;$('#continueBtn').focus()}
+    saveState();
+    trackEvent('attribute_point_assigned',{attribute,points_remaining:state.attributePoints,new_value:state.stats[attribute]});
+    sfx.level();
+    updateUI();
+    $('#upgradeHint').textContent=`+1 ${attribute.toUpperCase()} saved. ${state.attributePoints} ${state.attributePoints===1?'point':'points'} remaining.`;
   }
   function prepareCareerBuilder(){
     if(state.nameLocked)return;
@@ -1067,7 +1079,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     const historyMode=arguments[1]||'push';
     if(!state.nameLocked||!(state.fighterStyle&&state.fighterCity&&state.fighterAvatar&&validFighterAllocation(state.fighterBaseStats)))screen='home';
     if(screen==='feed'&&!ensureSocialFeed())createSocialAccount();
-    if(screen==='gym'&&currentScreen!=='gym'&&!sparringSession){sparringSnapshot=null;sparPlanReady=false}
+    if(screen==='gym'&&currentScreen!=='gym'&&!sparringSession){sparringSnapshot=null;sparPlanReady=false;selectTraining('improve')}
     if(screen==='fight'&&currentScreen!=='fight'){clearRosterFilters();resetFightListPending=true}
     const changed=currentScreen!==screen;if(changed&&screen==='fight')visibleFightRankingCount=FIGHT_RANKING_BATCH_SIZE;currentScreen=screen;$$('.screen').forEach(s=>s.classList.toggle('active',s.dataset.screen===screen));$$('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.nav===screen));if(changed)trackEvent('game_screen_view',{screen_name:screen});
     if(changed&&historyMode!=='none')writeHistory('screen',historyMode);
@@ -1586,10 +1598,6 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   async function commitFight(o=fight?.o){
     if(!o)return;
     if(combatStatsPending(o)){toast('FIGHTER STATS AWAITING SYNC · TRY AGAIN AFTER THEY RETURN','#ffcf78');return}
-    if(state.debut?.upgrade&&state.attributePoints>0){
-      closeFightPreview(true);navTo('fight','replace');attributeAssignmentExpanded=true;renderAttributeAssignment();
-      toast('SPEND YOUR FIRST ATTRIBUTE POINT TO FIGHT','#ffcf78');return;
-    }
     if(combatLocked||fightBooking||state.pendingFight)return;
     const rematchRemaining=opponentRematchRemaining(o);if(rematchRemaining>0){toast(`NO REMATCH · AVAILABLE IN ${rematchTimeLabel(rematchRemaining)}`,'#ffcf78');fillTape(fight);return}
     if(!opponentAvailable(o)){toast(o.globalChampionship?(o.titleCooldown?(sharedChampionship?.is_champion?'Your title defense is complete for today.':championshipResetCopy(sharedChampionship)):'That title matchup is not currently available.'):`${o.name} is not currently available.`,'#ffb157');return}
@@ -1854,7 +1862,16 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
 
   function formatRewardMetric(value,plus=false){const amount=Math.trunc(Number(value)||0),sign=amount<0?'-':plus?'+':'';return `${sign}${fmt(Math.abs(amount))}`}
   function prepareRewardMetric(selector,value,plus=false){const metric=$(selector),amount=Math.trunc(Number(value)||0);if(!metric)return;metric.dataset.rewardValue=String(amount);metric.dataset.rewardPlus=plus?'true':'false';metric.textContent=formatRewardMetric(amount,plus)}
-  function setRewardClaimReady(ready){const button=$('#continueBtn');if(!button)return;$$('#resultModal button').forEach(action=>{action.disabled=!ready});button.setAttribute('aria-busy',String(!ready));button.classList.toggle('rewards-counting',!ready);renderFirstWinUpgradeGate();if(ready&&$('#resultRewardsStage')?.hidden===false)requestAnimationFrame(()=>{const target=firstWinUpgradePending()? $('[data-first-win-assignment] [data-assign-attribute]'):button;target?.focus()})}
+  function setRewardClaimReady(ready){
+    const button=$('#continueBtn');
+    $$('#resultModal button').forEach(action=>{action.disabled=!ready});
+    button.setAttribute('aria-busy',String(!ready));
+    button.classList.toggle('rewards-counting',!ready);
+    if(ready&&!$('#resultRewardsStage').hidden)requestAnimationFrame(()=>{
+      if($('#resultRewardsStage').hidden)return;
+      ($('#spendPointsBtn').hidden?button:$('#spendPointsBtn')).focus();
+    });
+  }
   function resetRewardAnimations(){rewardAnimationRun++;setRewardClaimReady(true);$$('.rewardbox').forEach(box=>{box.classList.remove('reward-animating','reward-complete');box.querySelector('.reward-particles')?.remove();const metric=box.querySelector('b[data-reward-value]');if(metric)metric.textContent=formatRewardMetric(metric.dataset.rewardValue,metric.dataset.rewardPlus==='true')})}
   function rewardParticles(box,positive,index){box.querySelector('.reward-particles')?.remove();const layer=document.createElement('span');layer.className=`reward-particles ${positive?'gain':'loss'}`;layer.setAttribute('aria-hidden','true');for(let i=0;i<9;i++){const particle=document.createElement('i');particle.style.setProperty('--particle-x',`${12+((i*31+index*17)%77)}%`);particle.style.setProperty('--particle-drift',`${((i*19)%31)-15}px`);particle.style.setProperty('--particle-delay',`${(i%4)*45}ms`);layer.appendChild(particle)}box.appendChild(layer)}
   function animateRewardMetrics(){const run=++rewardAnimationRun,reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true,metrics=['#rewardPrimary','#rewardFans','#rewardXp'].map(selector=>$(selector)).filter(Boolean);let remaining=metrics.length;setRewardClaimReady(false);initAudio();const finishMetric=(box,metric,target,plus)=>{if(run!==rewardAnimationRun)return;metric.textContent=formatRewardMetric(target,plus);box.classList.remove('reward-animating');box.classList.add('reward-complete');remaining--;if(remaining===0)setRewardClaimReady(true)};if(!metrics.length){setRewardClaimReady(true);return}metrics.forEach((metric,index)=>{const box=metric.closest('.rewardbox'),target=Math.trunc(Number(metric.dataset.rewardValue)||0),plus=metric.dataset.rewardPlus==='true',positive=target>0;box.classList.remove('reward-animating','reward-complete');box.querySelector('.reward-particles')?.remove();metric.textContent=formatRewardMetric(0,plus);setTimeout(()=>{if(run!==rewardAnimationRun)return;box.classList.add('reward-animating');sfx[positive?'rewardGood':'rewardBad'](positive?index:target<0);if(!reduced)rewardParticles(box,positive,index);if(reduced){finishMetric(box,metric,target,plus);return}const started=performance.now(),duration=650+Math.min(350,Math.log10(Math.abs(target)+1)*130);const tick=now=>{if(run!==rewardAnimationRun)return;const progress=Math.min(1,(now-started)/duration),eased=1-Math.pow(1-progress,3),current=Math.round(target*eased);metric.textContent=formatRewardMetric(current,plus);if(progress<1)requestAnimationFrame(tick);else finishMetric(box,metric,target,plus)};requestAnimationFrame(tick)},index*230)})}
@@ -1931,7 +1948,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
       lootNotes.push({kind:'milestone',text:'10-WIN DAILY HEAT · +5 AURA (MAX 100) · CEO SHOUTOUT'});
       toast('10-WIN DAILY HEAT · +5 AURA · THE CEO NOTICED','#ffcf78');
     }
-    fight.firstCareerWin=firstCareerWin;fight.firstWinUpgradeRequired=firstCareerWin&&attributePoint>0;
+    fight.firstCareerWin=firstCareerWin;
     pendingPostFightText=selectPostFightText({firstCareerWin,won:win,forfeited:!!fight.forfeited,lowerLevelWin,titleWon,titleFight:!!o.globalChampionship,winStreak:state.winStreak,opponent:o.name});
     debutFollowup(fight);
     if(state.debut&&state.wins+state.losses===3)lootNotes.push({kind:'milestone',text:'HOME · GOALS — Finish daily and weekly challenges for Aura.'});
@@ -1946,23 +1963,16 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     if(!signingTryout)openSocialCycle('fight',{win,opponent:o.name,method:fightMethodLabel(fight),startingHealthTier:fight.startingHealthTier,winStreak:state.winStreak,title:'',lowerLevelWin:backlashWin&&!calloutFight,followersLost:Math.abs(fans),fighterLevel:state.level,opponentLevel:o.min});
     renderResultBonuses(lootNotes,{auraInRewards:!win});renderDailyHeatResult({won:win,lowerLevelWin,rankRepeatExhausted:false,forfeited:!!fight.forfeited,dailyStreakBefore,dailyBonusAwarded});
     const xpResultLabel=fight.forfeited?'FORFEIT · NO XP':xpTier.resultLabel,planAssessment=fight.planAssessment||assessFightPlan(fight),auraChange=state.aura-auraBefore;trackEvent('fight_completed',{result:win?'win':'loss',fight_mode:'planned',plan_pace:fight.gamePlan.pace,plan_offense:fight.gamePlan.offense,plan_tactics:fight.gamePlan.tactics,plan_grade:planAssessment.grade.toLowerCase(),plan_modifier:Number(planAssessment.modifier.toFixed(3)),health_lost:healthLoss,method:String(fight.method).toLowerCase().replace(/\s+/g,'_'),finish_round:fight.finishRound,rounds_fought:fight.rounds.length,player_archetype:state.fighterStyle,opponent_key:o.key,opponent_archetype:o.tendency,is_rematch:isRematch,is_title:!!o.globalChampionship,is_callout:calloutFight,rookie_showcase:!!o.rookieShowcase,first_contract:!!o.firstContract,title_won:titleWon,upset,rivalry,attribute_points_earned:attributePoint,followers_change:fans,aura_change:auraChange,xp_earned:xp,xp_category:xpResult.category,xp_repeat_tier:xpTier.tier,gear_rarity:gearDrop?.rarity?.toLowerCase()||'none'});
-    if(signingTryout){completeSigning(gearDrop,attributePoint);return}
-    if(o.globalChampionship&&fight.championshipBout)state.pendingChampionshipResult={challengeId:fight.championshipBout.challenge_id,challengerId:fight.championshipBout.challenger_id,challengerWon:fight.championshipBout.player_is_champion===true?!win:win,mode:fight.championshipBout.player_is_champion===true?'defense':o.titleMode==='rematch'?'rematch':'challenge'};state.pendingFight=null;pendingResultDrop=gearDrop;resultDropRevealed=false;buildResultDetails(fight);renderChampionshipSettlement(o.globalChampionship?'pending':'',o.globalChampionship?'CONFIRMING TITLE RESULT':'');prepareRewardMetric('#rewardPrimary',win?attributePoint:auraChange,win||auraChange>0);$('#rewardPrimaryLabel').textContent=win?(attributePoint===1?'ATTRIBUTE POINT':'ATTRIBUTE POINTS'):'AURA';prepareRewardMetric('#rewardFans',fans,fans>=0);$('#rewardFansLabel').textContent=fans<0?'FOLLOWERS LOST':'FOLLOWERS';prepareRewardMetric('#rewardXp',xp,true);styleResultMetric('#rewardPrimary',win?attributePoint:auraChange);styleResultMetric('#rewardFans',fans);styleResultMetric('#rewardXp',xp);const rewardXpLabel=$('#rewardXpLabel');rewardXpLabel.textContent='XP';rewardXpLabel.title=xpResultLabel;rewardXpLabel.setAttribute('aria-label',`XP · ${xpResultLabel}`);lastFightShareData=win?{opponent:o.networkHandle||o.name,method:fight.method,round:fight.finishRound,record:`${state.wins}-${state.losses}`,winStreak:state.winStreak,titleWon}:null;$('#shareWinBtn').hidden=!win;renderPostFightTutorial(win);renderAttributeAssignment();armResultAction(fight.forfeited?'CONTINUE':'CLAIM REWARDS');showResultStage('outcome');const lootBox=$('#lootBox');lootBox.style.display='none';lootBox.className='loot';lootBox.innerHTML='';$('#resultDetails').classList.remove('open');const detailsToggle=$('#detailsToggle');detailsToggle.style.display='';detailsToggle.textContent='VIEW SCORECARD';const card=$('#resultModal .result-card');card.classList.remove('revealing','drop-celebration','fight-win','fight-loss');card.classList.add(win?'fight-win':'fight-loss');void card.offsetWidth;card.classList.add('revealing');card.scrollTop=0;writeHistory('result','replace');saveState();if(o.globalChampionship)settleChampionshipResult();scheduleFight(()=>{requestAnimationFrame(()=>$('#resultContinueBtn').focus())},180);
+    if(signingTryout){completeSigning(gearDrop);return}
+    if(o.globalChampionship&&fight.championshipBout)state.pendingChampionshipResult={challengeId:fight.championshipBout.challenge_id,challengerId:fight.championshipBout.challenger_id,challengerWon:fight.championshipBout.player_is_champion===true?!win:win,mode:fight.championshipBout.player_is_champion===true?'defense':o.titleMode==='rematch'?'rematch':'challenge'};state.pendingFight=null;pendingResultDrop=gearDrop;resultDropRevealed=false;buildResultDetails(fight);renderChampionshipSettlement(o.globalChampionship?'pending':'',o.globalChampionship?'CONFIRMING TITLE RESULT':'');prepareRewardMetric('#rewardPrimary',win?attributePoint:auraChange,win||auraChange>0);$('#rewardPrimaryLabel').textContent=win?(attributePoint===1?'ATTRIBUTE POINT':'ATTRIBUTE POINTS'):'AURA';prepareRewardMetric('#rewardFans',fans,fans>=0);$('#rewardFansLabel').textContent=fans<0?'FOLLOWERS LOST':'FOLLOWERS';prepareRewardMetric('#rewardXp',xp,true);styleResultMetric('#rewardPrimary',win?attributePoint:auraChange);styleResultMetric('#rewardFans',fans);styleResultMetric('#rewardXp',xp);const rewardXpLabel=$('#rewardXpLabel');rewardXpLabel.textContent='XP';rewardXpLabel.title=xpResultLabel;rewardXpLabel.setAttribute('aria-label',`XP · ${xpResultLabel}`);lastFightShareData=win?{opponent:o.networkHandle||o.name,method:fight.method,round:fight.finishRound,record:`${state.wins}-${state.losses}`,winStreak:state.winStreak,titleWon}:null;$('#shareWinBtn').hidden=!win;renderPostFightTutorial(win);renderAttributeAssignment();armResultAction(win);showResultStage('outcome');const lootBox=$('#lootBox');lootBox.style.display='none';lootBox.className='loot';lootBox.innerHTML='';$('#resultDetails').classList.remove('open');const detailsToggle=$('#detailsToggle');detailsToggle.style.display='';detailsToggle.textContent='VIEW SCORECARD';const card=$('#resultModal .result-card');card.classList.remove('revealing','drop-celebration','fight-win','fight-loss');card.classList.add(win?'fight-win':'fight-loss');void card.offsetWidth;card.classList.add('revealing');card.scrollTop=0;writeHistory('result','replace');saveState();if(o.globalChampionship)settleChampionshipResult();scheduleFight(()=>{requestAnimationFrame(()=>$('#resultContinueBtn').focus())},180);
     queueMicrotask(()=>connectSharedSocial(true));
     if(lastFightShareData)lastFightShareData.method=fightMethodLabel(fight);
     if(win){const victoryLoot=$('#lootBox');victoryLoot.style.display='block';victoryLoot.className='loot victory-pack-progress';victoryLoot.innerHTML=victoryPackResultHtml({earned:!!gearDrop,eligible:victoryPackEligible,steps:victoryPackProgressSteps,lowerLevel:lowerLevelWin,repeatEligible:dropEligible,titleWon,firstCareerWin})}
   }
 
-  function firstWinUpgradePending(){return fight?.firstCareerWin===true&&fight.firstWinUpgradeRequired===true&&state.attributePoints>0}
-  function renderFirstWinUpgradeGate(){
-    const pending=firstWinUpgradePending(),button=$('#continueBtn'),hint=$('#firstWinUpgradeHint');
-    $('#resultRewardsStage').classList.toggle('first-win-upgrade-pending',pending);
-    button.disabled=button.getAttribute('aria-busy')==='true'||pending;
-    hint.hidden=!pending&&!fight?.firstWinUpgradeAttribute;
-    hint.textContent=pending?'Choose an attribute to continue':fight?.firstWinUpgradeAttribute?`+1 ${fight.firstWinUpgradeAttribute.toUpperCase()} added`:'';
-  }
-  function armResultAction(label){
-    const button=$('#continueBtn');button.textContent=label;renderFirstWinUpgradeGate();
+  function armResultAction(win){
+    $('#spendPointsBtn').hidden=!win||state.attributePoints<1;
+    $('#continueBtn').textContent=win?'Find next fight':'Continue';
   }
 
   async function shareContent({button,data,text=data.text,labels,fallback,onShared}){
@@ -2019,7 +2029,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.227" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.228" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2035,19 +2045,16 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     return true;
   }
 
-  function handleResultAction(){
-    closeResult()
-  }
-
-
-  function closeResult(){
-    if(firstWinUpgradePending()){renderFirstWinUpgradeGate();$('[data-first-win-assignment] [data-assign-attribute]')?.focus();return}
-    const victoryDrop=pendingResultDrop;if(!state.postFightTutorialSeen){state.postFightTutorialSeen=true;saveState()}stopConfetti();clearFightTimers();$('#resultModal').style.display='none';$('#fightOverlay').classList.remove('active');fight=null;pendingResultDrop=victoryDrop;resultDropRevealed=false;combatLocked=false;updateUI();navTo('fight','replace');if(victoryDrop)openDropClaim(victoryDrop,{kind:'victory',eyebrow:'VICTORY PACK EARNED',title:'VICTORY PACK',message:'A surprise collectible pack landed after your win.'});else requestAnimationFrame(showPostFightFollowup);
+  function closeResult(destination='fight'){
+    if(!fight||$('#continueBtn').disabled)return;
+    const victoryDrop=pendingResultDrop;if(!state.postFightTutorialSeen){state.postFightTutorialSeen=true;saveState()}stopConfetti();clearFightTimers();$('#resultModal').style.display='none';$('#fightOverlay').classList.remove('active');fight=null;pendingResultDrop=victoryDrop;resultDropRevealed=false;combatLocked=false;
+    navTo(destination,'replace');
+    if(victoryDrop)openDropClaim(victoryDrop,{kind:'victory',eyebrow:'VICTORY PACK EARNED',title:'VICTORY PACK',message:'A surprise collectible pack landed after your win.'});else requestAnimationFrame(showPostFightFollowup);
   }
   function closeDropClaim(){
     const context=pendingDropContext||{};$('#dropClaimModal').classList.remove('open');$('#dropClaimModal').setAttribute('aria-hidden','true');pendingResultDrop=null;pendingDropContext=null;resultDropRevealed=false;stopConfetti();
     if(context.kind==='debut'){
-      state.debut.stage='active';attributeAssignmentExpanded=true;saveState();navTo('fight','replace');return;
+      state.debut.stage='active';saveState();navTo('gym','replace');return;
     }
     if(context.kind==='daily')queueMicrotask(maybeGrantInstallReward);if(context.kind==='victory'||context.kind==='referral')requestAnimationFrame(showPostFightFollowup);if(context.kind==='referral')queueMicrotask(syncReferralRewards);
   }
@@ -2186,8 +2193,8 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     saveState();updateUI();showSigningNews();connectSharedSocial(true);
     trackEvent('career_started',{archetype:state.fighterStyle,city:state.fighterCity,avatar:state.fighterAvatar});
   }
-  function completeSigning(drop,upgrade){
-    state.debut={stage:'signed',choice:state.debut.choice,drop:drop?.item.id||'',upgrade:upgrade>0};
+  function completeSigning(drop){
+    state.debut={stage:'signed',choice:state.debut.choice,drop:drop?.item.id||''};
     state.pendingFight=null;state.postFightTutorialSeen=true;
     combatLocked=false;fight=null;pendingPostFightText=null;
     identitySuggestion='';identityManualMode=false;identityManualValue='';
@@ -2205,17 +2212,17 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function welcomePack(){
     $('#signingNews').close();
     const item=gearItems.find(g=>g.id===state.debut.drop);
-    if(!item||!state.gear.includes(item.id)){state.debut.stage='active';saveState();return}
+    if(!item||!state.gear.includes(item.id)){state.debut.stage='active';saveState();navTo('gym','replace');return}
     state.debut.stage='pack';saveState();
     const autoEquipped=state.equippedGear.includes(item.id)||state.equippedPerks.includes(item.id);
     openDropClaim({item,rarity:item.rarity,count:1,isNew:true,autoEquipped,guaranteed:true,reason:'FIRST WIN DROP'},
-      {kind:'debut',eyebrow:'YOUR FIRST WIN',title:'VICTORY PACK',message:'Open your pack, then spend your Attribute Point on the Fight screen.',rewards:['1–0 PRO',state.fans+' FOLLOWERS','+1 ATTRIBUTE POINT']});
+      {kind:'debut',eyebrow:'YOUR FIRST WIN',title:'VICTORY PACK',message:'Open your pack and meet Coach Vega in Train.',rewards:['1–0 PRO',state.fans+' FOLLOWERS','+1 ATTRIBUTE POINT']});
   }
   function debutMatchups(){
     const panel=$('#debutOpponents');
     panel.hidden=!(state.debut&&state.wins===1&&state.losses===0);
-    $('#firstWinNextFight').hidden=panel.hidden||state.debut.upgrade;
-    if(panel.hidden||state.debut.upgrade)return;
+    $('#firstWinNextFight').hidden=panel.hidden;
+    if(panel.hidden)return;
     const rating=['power','speed','chin','cardio'].reduce((sum,key)=>sum+effectiveStat(key),0);
     const choices=onboarding.nextOpponents(opponents.filter(o=>o.tier>=state.level&&opponentAvailable(o)),rating);
     $('#firstWinNextFight').hidden=!choices.length;
@@ -2262,7 +2269,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const gearFilterButton=e.target.closest('[data-gear-filter]');if(gearFilterButton){setGearFilter(gearFilterButton.dataset.gearFilter);return}
     const nav=e.target.closest('[data-nav]');if(nav){navTo(nav.dataset.nav);return}
     const attribute=e.target.closest('[data-assign-attribute]');if(attribute){assignAttribute(attribute.dataset.assignAttribute);return}
-    const attributeToggle=e.target.closest('[data-attribute-toggle]');if(attributeToggle){toggleAttributeAssignment();return}
+    const training=e.target.closest('[data-training]');if(training){selectTraining(training.dataset.training);sfx.tap();return}
     const feedFilterButton=e.target.closest('[data-feed-filter]');if(feedFilterButton){feedFilter=feedFilterButton.dataset.feedFilter==='mentions'?'mentions':'all';renderSocial();$('#socialTimeline').scrollTop=0;sfx.tap();return}
     const feedIntent=e.target.closest('[data-feed-intent]');if(feedIntent){openFighterPostComposer(feedIntent.dataset.feedIntent);return}
     const feedChallenge=e.target.closest('[data-feed-challenge]');if(feedChallenge){openFeedChallenge(feedChallenge.dataset.feedChallenge,feedChallenge.dataset.feedChallengePost);return}
@@ -2318,7 +2325,10 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   $('#viewSignedCareer').addEventListener('click',welcomePack);
   $('#signingNews').addEventListener('cancel',event=>{event.preventDefault();welcomePack()});
   window.addEventListener('online',()=>{if(identityRetryable&&!identityPending&&!state.nameLocked)lockFighterIdentity()});
-  $('#dailyBtn').addEventListener('click',claimDaily);$('#dropRevealBtn').addEventListener('click',revealDropClaim);$('#dropCloseBtn').addEventListener('click',closeDropClaim);$('#resultContinueBtn').addEventListener('click',()=>{sfx.tap();showResultStage('rewards')});$('#continueBtn').addEventListener('click',handleResultAction);$('#levelUpContinue').addEventListener('click',closeLevelUp);
+  $('#dailyBtn').addEventListener('click',claimDaily);$('#dropRevealBtn').addEventListener('click',revealDropClaim);$('#dropCloseBtn').addEventListener('click',closeDropClaim);$('#resultContinueBtn').addEventListener('click',()=>{sfx.tap();showResultStage('rewards')});$('#continueBtn').addEventListener('click',()=>closeResult());
+  $('#spendPointsBtn').addEventListener('click',()=>closeResult('gym'));
+  $('#trainNextFight').addEventListener('click',()=>navTo('fight'));
+  $('#levelUpContinue').addEventListener('click',closeLevelUp);
   $('#opponentProfileModal').addEventListener('click',event=>{if(event.target===$('#opponentProfileModal'))closeFightPreview()});
   $('#opponentProfileModal').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeFightPreview()}if(event.key==='Tab'){const buttons=[$('#opponentProfileBack'),$('#opponentProfileFight')].filter(button=>!button.disabled);if(!buttons.length){event.preventDefault();return}const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
   $('#opponentProfileBack').addEventListener('click',closeFightPreview);$('#opponentProfileFight').addEventListener('click',()=>commitFight());$('#tapeFightBtn').addEventListener('click',()=>{if(combatLocked)beginFightPlan()});$('#fightPlanConfirm').addEventListener('click',confirmFightPlan);$('#tapeStatsToggle').addEventListener('click',openTapeStats);$('#tapeStatsClose').addEventListener('click',()=>closeTapeStats());$('#tapeStatsBackdrop').addEventListener('click',()=>closeTapeStats());$('#tapeStatsPanel').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeStats()});$('#tapeTermsToggle').addEventListener('click',openTapeBreakdown);$('#tapeBreakdownClose').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdownBackdrop').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdown').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeBreakdown()});

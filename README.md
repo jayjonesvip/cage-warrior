@@ -22,11 +22,11 @@ Open Gym's Scout a Fighter picker lists the shared roster, ordered by descending
 
 ## Navigation
 
-The five-item navigation is Home, Fight, Gym, Gear, and Feed. The five primary pages are:
+The five-item navigation is Home, Fight, Train, Gear, and Feed. The five primary pages are:
 
 - **Home** — the top bar shows your identity, nickname and record. The portrait and goals come first. Expand the kit, fighter details, fight history or career progress for more. Home also includes a dismissible CEO modal summarizing the past 24 hours in broad terms with a pro tip. It waits until other popups are closed. Dismissal hides the note for 24 hours across reloads; its next appearance fetches a fresh roundup.
-- **Fight** — spend Attribute Points, search names across the roster, or filter to My tier, Available or Circuit. Search runs before pagination and keeps level positions intact. Open a row to inspect an opponent and expand Win rewards & rematches for scoring rules.
-- **Gym** — choose a fighter to reveal the plan, then spar for one round and get a scouting report from Coach Vega. Sessions cost no Energy and never affect the official record.
+- **Fight** — search names across the roster or filter to My tier, Available or Circuit. Search runs before pagination and keeps level positions intact. Open a row to inspect an opponent and expand Win rewards & rematches for scoring rules.
+- **Train** — Improve shows permanent stats, style and gear bonuses, and Coach Vega’s recommendation. Sparring lets you choose a fighter, plan one round and get a scouting report. Sessions cost no Energy and never affect the official record.
 - **Gear** — Daily and installation Drops, Victory Packs, and collectible cards that equip Fight Gear or career perks directly.
 - **Feed** — follower/following totals, CageReporter coverage, mentions, rivals, sponsors, and player interactions. Following includes known social accounts and ranked fighters.
 
@@ -42,7 +42,7 @@ Fighter creation offers 70 portraits, including avatars 66–70. Each uses the s
 
 Level and XP still come from fights. The balanced XP curve keeps Levels 1–5 approachable, then adds a quadratic late-career requirement so higher levels take progressively more victories. Level 15 requires 1,280 XP instead of 680. Attributes always display as whole numbers.
 
-Roster victories award whole Attribute Points based on opponent tier: zero below the fighter's tier, one in the same tier, and two above it. Circuit victories retain level-based points. The tier boundaries and both fighter levels are captured when the fight is booked and used for its displayed and awarded points. Losses and forfeitures never award points. Unspent points are persisted immediately and assigned from the glowing **Improve Your Fighter** panel at the top of the Fight page. On mobile, its four attributes use a readable two-by-two layout; desktop retains one row. Assignment is permanent, saved immediately, and guarded against repeated clicks.
+Roster victories award whole Attribute Points based on opponent tier: zero below the fighter's tier, one in the same tier, and two above it. Circuit victories retain level-based points. The tier boundaries and both fighter levels are captured when the fight is booked and used for its displayed and awarded points. Losses and forfeitures never award points. Train displays a green count of unspent points. A win with points available offers Spend Attribute Points or Find next fight. Upgrades are permanent and saved immediately. Players can also bank points, including the first one. Coach Vega uses the last three saved knockouts, submissions or decisions to spot repeated losses, then looks at the latest result. Without those results, he recommends an upgrade based on current stats. He never spends a point automatically.
 
 New careers receive the tryout reward after signing. A saved career on the original first-win path keeps its upgrade guide and reward screen.
 
@@ -200,7 +200,7 @@ Tale of the Tape shows KO/TKO and submission percentages among wins with a known
 
 ### First-win progression
 
-After the tryout, signing credits the win through the normal fight rewards code. CageReporter announces the debut. View My Career opens the first Victory Pack on Home. The player spends the first Attribute Point on Fight before booking again. The second fight is unprotected. Recommendations use available non-title opponents at or above the player’s level and classify them by total attributes. Only available categories appear. All normal roster and rematch rules remain active.
+After the tryout, signing credits the win through the normal fight rewards code. CageReporter announces the debut. View My Career opens the first Victory Pack on Home. Closing the pack opens Train, where the player can spend the first Attribute Point or proceed to Fight. The second fight is unprotected. Recommendations use available non-title opponents at or above the player’s level and classify them by total attributes. Only available categories appear. All normal roster and rematch rules remain active.
 
 Mom follows up after bout two. The third result introduces Goals, the first rematch introduces Rivals, and reaching level three introduces Legacy. These features are already available from Home. Existing fighters who already accepted a build or reserved a name keep their original path.
 

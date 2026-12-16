@@ -57,6 +57,39 @@
     }
     return latest?Math.max(0,latest+24*60*60*1000-now):0;
   }
+  // The log records outcomes, not strike totals or stamina at the bell.
+  function coachAdvice(entries,stats){
+    const keys=['power','speed','chin','cardio'];
+    const ordered=keys.slice().sort((a,b)=>stats[b]-stats[a]);
+    const strongest=ordered[0],weakest=ordered.at(-1);
+    const recent=entries.filter(b=>['ko','sub','dec'].includes(finishCategory(b.method))).slice(-3);
+    const losses=recent.filter(b=>!b.won);
+    const lossCount=method=>losses.filter(b=>finishCategory(b.method)===method).length;
+    const submissionPick=stats.speed<stats.cardio?'speed':'cardio';
+    const advice=(key,line)=>({key,line,strongest,weakest,balanced:stats[strongest]===stats[weakest]});
+    const stretch=n=>n===recent.length?(n===3?'all three of your last fights':'both of your last fights'):'two of your last three fights';
+    if(lossCount('ko')>=2)return advice('chin',`You’ve lost ${stretch(lossCount('ko'))} by knockout. Let’s work on that chin.`);
+    if(lossCount('sub')>=2)return advice(submissionPick,`You’ve lost ${stretch(lossCount('sub'))} by submission. I’d work on ${submissionPick} to help you escape.`);
+    if(lossCount('dec')>=2)return advice('speed',`You’ve lost ${stretch(lossCount('dec'))} on the cards. Let’s add speed to help you land more often.`);
+    const late=losses.filter(b=>b.round===3).length;
+    if(late>=2)return advice('cardio',`You’ve lost ${stretch(late)} in the final round or on the cards. Let’s build the cardio to finish strong.`);
+    const last=recent.at(-1);
+    if(last){
+      const method=finishCategory(last.method);
+      const opponent=last.opponent&&last.opponent!=='Unknown opponent'?last.opponent:'your last opponent';
+      if(!last.won){
+        if(method==='ko')return advice('chin',`That knockout loss to ${opponent} stings. I’d build up your chin before the next fight.`);
+        if(method==='sub')return advice(submissionPick,`You tapped against ${opponent}. Let’s put a point into ${submissionPick}.`);
+        return advice('speed','We lost the last one on the cards. I’d work on speed to get more shots through.');
+      }
+      if(last.comeback)return advice('cardio','You fought back for that win. More cardio will help you keep that pace late.');
+      if(method==='ko')return advice('power',`You stopped ${opponent} with strikes. I’d add power to make the next clean hit count.`);
+      if(method==='sub')return advice(submissionPick,`You submitted ${opponent}. Let’s build your ${submissionPick} to help you lock in the next one.`);
+      return advice('power','You won on the cards. Let’s add power and give yourself a better shot at a finish.');
+    }
+    if(stats[strongest]===stats[weakest])return advice('speed','You’re evenly matched across all four stats. I’d start with speed to help you land.');
+    return advice(weakest,`Your ${strongest} stands out. Let’s bring your ${weakest} up to match it.`);
+  }
   function recentResults(entries){return normalize(entries).slice(-5).reverse().map(entry=>entry.won?'W':'L')}
   function charts(entries){
     const saved=normalize(entries),total=saved.length,wins=saved.filter(entry=>entry.won).length,finishes=breakdown(saved);
@@ -68,5 +101,5 @@
     }
     return donut('WIN / LOSS',total?Math.round(wins/total*100)+'%':'—','WIN RATE',[['W',wins,'#70bf99'],['L',total-wins,'#bb6878']])+donut('WIN METHODS',wins,'WINS',[['KO',finishes.ko,'#62cbea'],['SUB',finishes.sub,'#ad93d2'],['DEC',finishes.dec,'#c5a25c'],...(finishes.other?[['OTHER',finishes.other,'#a5b2bf']]:[])]);
   }
-  const api={rematchRemaining,finishCategory,finishStats,normalize,append,breakdown,recentResults,charts,LIMIT};root.CAGE_FIGHT_HISTORY=api;if(typeof module==='object')module.exports=api;
+  const api={coachAdvice,rematchRemaining,finishCategory,finishStats,normalize,append,breakdown,recentResults,charts,LIMIT};root.CAGE_FIGHT_HISTORY=api;if(typeof module==='object')module.exports=api;
 })(globalThis);

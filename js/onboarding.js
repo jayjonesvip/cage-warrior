@@ -25,7 +25,7 @@
     }
     if(s.nameLocked&&s.wins>=1){
       const stage=s.wins+s.losses===1&&['signed','pack'].includes(raw.stage)?raw.stage:'active';
-      return {stage,choice,drop:typeof raw.drop==='string'?raw.drop:'',upgrade:!!raw.upgrade&&s.attributePoints>0&&s.wins+s.losses===1};
+      return {stage,choice,drop:typeof raw.drop==='string'?raw.drop:''};
     }
     return null;
   }

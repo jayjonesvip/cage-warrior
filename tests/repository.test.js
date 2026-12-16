@@ -454,30 +454,22 @@ test('Energy uses eight discrete pips while Health remains a smooth vitality bar
   assert.match(styles,/\.health-hud \.hud-meter i[\s\S]*?#3fae5c,#5cc978/);
 });
 
-test('Fight and first-win rewards share the permanent Attribute Point controls',()=>{
-  assert.equal((html.match(/data-attribute-assignment/g)||[]).length,2);
-  for(const stat of ['power','speed','chin','cardio'])assert.equal((html.match(new RegExp(`data-assign-attribute="${stat}"`,'g'))||[]).length,2,stat);
-  assert.match(html,/data-screen="fight"[\s\S]*?fight-attribute-assignment[\s\S]*?opponent-roster fight-ladder/);
-  assert.match(html,/data-attribute-effective/);
-  assert.match(html,/data-attribute-breakdown/);
-  assert.match(html,/data-attribute-toggle[^>]*aria-expanded="false"/);
-  assert.match(html,/data-attribute-body hidden/);
-  assert.match(html,/class="attribute-point-badge" data-attribute-points/);
-  assert.match(html,/data-attribute-subtitle/);
-  assert.match(styles,/\.attribute-assignment-stat button\{appearance:none/);
-  assert.match(styles,/\.attribute-point-badge\{[^}]*background:#22c55e;[^}]*color:#052e13/);
-  assert.match(styles,/\.attribute-assignment-stat button\{[^}]*border-radius:50%;background:#22c55e;color:#052e13/);
-  assert.match(styles,/\.attribute-assignment-stat:nth-child\(1\) b\{color:var\(--attribute-power\)\}/);
-  assert.match(styles,/\.attribute-assignment-stat:nth-child\(2\) b\{color:var\(--attribute-speed\)\}/);
-  assert.match(styles,/\.attribute-assignment-stat:nth-child\(3\) b\{color:var\(--attribute-chin\)\}/);
-  assert.match(styles,/\.attribute-assignment-stat:nth-child\(4\) b\{color:var\(--attribute-cardio\)\}/);
-  assert.match(game,/attributeAssignmentExpanded = false/);
-  assert.match(game,/toggleAttributeAssignment/);
-  assert.match(game,/subtitle\.textContent=attributeAssignmentExpanded\?'Choose one permanent upgrade'/);
-  assert.match(game,/effective=effectiveStat\(key\)/);
-  assert.match(game,/bonus\?`\$\{base\} BASE · \+\$\{bonus\} GEAR`/);
-  assert.match(html,/result-attribute-assignment[^>]*data-first-win-assignment/);
-  assert.doesNotMatch(game,/save it for Home/);
+test('Train owns the permanent upgrades while Fight and victory results link to the next action',()=>{
+  const train=html.slice(html.indexOf('data-screen="gym"'),html.indexOf('data-screen="gear"'));
+  assert.equal((html.match(/data-attribute-assignment/g)||[]).length,1);
+  for(const stat of ['power','speed','chin','cardio']){
+    const selector=new RegExp(`data-assign-attribute="${stat}"`,'g');
+    assert.equal((train.match(selector)||[]).length,1);
+    assert.equal((html.match(selector)||[]).length,1);
+  }
+  assert.match(train,/data-training="improve"[\s\S]*data-training="spar"/);
+  assert.match(train,/id="coachAdvice"[\s\S]*data-attribute-effective[\s\S]*data-attribute-breakdown/);
+  assert.match(game,/gear=stats\[key\]-base-style/);
+  assert.match(game,/CAGE_FIGHT_HISTORY\.coachAdvice\(state.fightHistory,stats\)/);
+  assert.doesNotMatch(game,/firstWinUpgradePending|debut\??\.upgrade/);
+  assert.match(html,/id="spendPointsBtn" hidden>Spend Attribute Points/);
+  assert.match(game,/spendPointsBtn'\)\.addEventListener\('click',\(\)=>closeResult\('gym'\)/);
+  assert.match(game,/trainNextFight'\)\.addEventListener\('click',\(\)=>navTo\('fight'\)/);
   assert.match(game,/assignAttributePoint/);
   assert.match(game,/awardVictoryAttributePoint/);
   assert.match(game,/saveState\(\)/);
@@ -912,12 +904,10 @@ test('mobile navigation and attribute grids avoid horizontal scrolling',()=>{
   assert.match(styles,/\.bottomnav\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(styles,/\.attribute-assignment-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(styles,/@media \(max-width:699px\)\{\.attribute-assignment-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(styles,/\.fight-attribute-assignment\{padding:0;border-color:#22c55e;background:#111c2e/);
-  assert.equal((html.match(/data-attribute-point-dot/g)||[]).length,1);
-  assert.doesNotMatch(html,/data-nav="gear"[^>]*>[\s\S]*?data-attribute-point-dot[\s\S]*?<\/button>/);
-  assert.match(styles,/\.navbtn\.attribute-ready\[data-nav="fight"\]/);
-  assert.match(game,/fightNav\.classList\.toggle\('attribute-ready',available\)/);
-  assert.match(game,/\$\$\('\[data-attribute-point-dot\]'\)\.forEach\(dot=>\{dot\.hidden=!available\}\)/);
+  assert.match(html,/data-nav="gym".*id="trainBadge".*Train<\/button>/);
+  assert.doesNotMatch(html,/fight-attribute-assignment|data-attribute-point-dot/);
+  assert.match(game,/badge\.hidden=!available/);
+  assert.match(game,/badge\.textContent=String\(points\)/);
   assert.match(styles,/@media \(max-width:340px\)/);
 });
 
@@ -1192,7 +1182,7 @@ test('full-height page cards share navigation spacing and keep scrolling interna
   assert.match(styles,/#app:has\(\.resource-hud\.is-stuck\) \.bottomnav\{top:0\}/);
   assert.match(styles,/\.page-card\{display:flex;flex:1 1 0;[^}]*margin-bottom:0/);
   assert.match(styles,/#app:not\(\.career-setup\) \.screen\.active\{display:flex;height:calc\(100dvh - 230px - var\(--safe-top\) - var\(--safe-bottom\)\);min-height:0;flex-direction:column;overflow:hidden;padding-bottom:10px\}/);
-  assert.match(styles,/\.screen\[data-screen="gear"\] :is\(#gearDropOffer,#dailyDropResetClock\),\.screen\[data-screen="fight"\] :is\(#fightResetClock,\.fight-attribute-assignment\)\{flex:0 0 auto\}/);
+  assert.match(styles,/\.screen\[data-screen="gear"\] :is\(#gearDropOffer,#dailyDropResetClock\),\.screen\[data-screen="fight"\] #fightResetClock\{flex:0 0 auto\}/);
   assert.match(styles,/@media \(min-width:1100px\)\{#app:not\(\.career-setup\) \.screen\.active\{height:calc\(100dvh - 150px - var\(--safe-top\)\);padding-bottom:40px\}/);
   assert.match(styles,/\.page-scroll\{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none\}/);
   assert.match(html,/class="page-footer gear-card-footer"/);
@@ -1202,7 +1192,7 @@ test('full-height page cards share navigation spacing and keep scrolling interna
   assert.match(styles,/\.page-footer,\.home-coach-footer,\.gear-card-footer,\.fight-ladder-footer,\.feed-action-dock\{height:64px;flex:0 0 64px;/);
 });
 
-test('Home, Fight, Gym, Gear, and Feed reuse the same page shell classes',()=>{
+test('Home, Fight, Train, Gear, and Feed reuse the same page shell classes',()=>{
   for(const token of ['home-career-card page-card','page-card feed-page-card','fight-ladder page-card','page-card open-gym-card','page-card gear-page-card'])assert.match(html,new RegExp(token));
   for(const token of ['page-scroll home-career-scroll','page-scroll feed-list','page-scroll" id="opponentList"','page-scroll open-gym-scroll','page-scroll gear-card-scroll'])assert.match(html,new RegExp(token));
   assert.match(html,/id="gearCardHeader"><span class="page-title-copy"><b id="gearCategoryTitle">/);
@@ -1539,7 +1529,7 @@ test('service worker caches Open Gym navigation art but not removed activity cod
 
 test('README documents the complete simplified architecture',()=>{
   const readme=read('README.md');
-  for(const token of ['zero below the fighter\'s tier, one in the same tier, and two above it','5 seconds','60 seconds','Attribute Points','Follower-based sponsors','Share Win','Home, Fight, Gym, Gear, and Feed','state version 31','balanced XP curve','1 + floor(Aura / 10)','0.75 payout multiplier','48 hours'])assert.ok(readme.includes(token),token);
+  for(const token of ['zero below the fighter\'s tier, one in the same tier, and two above it','5 seconds','60 seconds','Attribute Points','Follower-based sponsors','Share Win','Home, Fight, Train, Gear, and Feed','state version 31','balanced XP curve','1 + floor(Aura / 10)','0.75 payout multiplier','48 hours'])assert.ok(readme.includes(token),token);
   for(const threshold of ['500','2,500','10,000','30,000','80,000','200,000'])assert.ok(readme.includes(threshold),threshold);
   assert.match(readme,/five percent of current followers/);
   assert.match(readme,/drops to the highest sponsor tier their current follower total still qualifies for/);
