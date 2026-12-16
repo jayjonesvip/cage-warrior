@@ -8,7 +8,7 @@
     }).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))[0]||null;
   }
   function createLandingFeature(options){
-    const {$,logic,getState,getRank,getChampionship,setChampionship,sharedFeed,sharedUi,trackEvent,tap,onEntered,onChampionshipChange}=options;
+    const {$,logic,getState,getRank,getPortrait,getChampionship,setChampionship,sharedFeed,sharedUi,trackEvent,tap,onEntered,onChampionshipChange}=options;
     let mode='new',entered=false,championshipLoaded=false,championshipUnavailable=false,championshipPending=false,activityPending=false,activityLoaded=false,activityUnavailable=false,activityPosts=[],refreshTimer=null;
     let firstPackViewed=false,firstPackObserver=null;
     function recordFirstPackView(){
@@ -37,14 +37,18 @@
     }
     function render(){
       const state=getState();mode=logic.careerLandingMode(state);const returning=mode==='returning',building=mode==='building',champion=returning&&sharedUi.isCurrentChampion(getChampionship(),state),page=$('#landingPage');page.dataset.mode=mode;
-      $('#landingEyebrow').textContent=champion?'THE CHAMP IS BACK':returning?'YOUR CAREER CONTINUES':building?'FIGHTER BUILD IN PROGRESS':'EVERY LEGEND STARTS SOMEWHERE.';
+      $('#landingEyebrow').textContent=champion?'THE CHAMP IS BACK':returning?'CAREER':building?'SAVED DRAFT':'MMA CAREER';
       $('#landingTitleLead').textContent=returning?'WELCOME BACK,':building?'FINISH YOUR':'FIGHT FIRST.';
-      const titleAccent=$('#landingTitleAccent');titleAccent.textContent=returning?state.name:building?'FIGHTER BUILD.':'EARN YOUR NAME.';titleAccent.style.fontSize=returning?`${Math.max(.32,Math.min(.88,10.5/String(state.name||'').length))}em`:'';
-      $('#landingDescription').textContent=returning?'Your next opponent is waiting. Step back into the cage.':building?'Your choices are saved. Pick up your fighter build where you left off.':'One opening on tonight’s card. Win your tryout and sign your first pro contract.';
-      $('#landingEnterBtn').textContent=returning?'CONTINUE CAREER →':building?'CONTINUE YOUR BUILD →':'ENTER THE CAGE →';
-      $('#landingDetailOne').textContent=returning?`LEVEL ${state.level}`:building?'PROGRESS SAVED':'FREE TO PLAY';
-      $('#landingDetailTwo').textContent=returning?`${state.wins}-${state.losses} PRO`:building?'FINISH YOUR FIGHTER':'NO DOWNLOAD';
-      $('#landingDetailThree').textContent=returning?(champion?'WORLD CHAMPION':getRank?.()||'CAREER ACTIVE'):building?'SAVES AUTOMATICALLY':'PLAY INSTANTLY';
+      const titleAccent=$('#landingTitleAccent');titleAccent.textContent=returning?state.name:building?'FIGHTER BUILD.':'EARN YOUR NAME.';
+      const portrait=getPortrait?.();
+      if(portrait)$('#landingPortrait').src=portrait;
+      $('#landingDescription').textContent=returning?'':building?'Your choices are saved.':'Win your tryout. Sign your first contract.';
+      $('#landingAction').textContent=returning?'CONTINUE CAREER →':building?'CONTINUE YOUR BUILD →':'ENTER THE CAGE →';
+      if(returning){
+        $('#landingDetailOne').textContent=`LEVEL ${state.level}`;
+        $('#landingDetailTwo').textContent=`${state.wins}-${state.losses} PRO`;
+        $('#landingDetailThree').textContent=champion?'WORLD CHAMPION':getRank?.()||'CAREER ACTIVE';
+      }
       renderFirstPack();renderChampionship();renderActivity();
     }
     async function withDeadline(load){
@@ -73,7 +77,7 @@
     function enter({automatic=false,entryPoint='landing'}={}){
       if(entered)return;
       if(!automatic&&mode==='new'&&entryPoint==='first_pack'){recordFirstPackView();trackEvent('landing_first_pack_clicked',{career_state:mode,reward_requirement:'first_win'})}
-      entered=true;firstPackObserver?.disconnect();$('#landingFirstPackBtn').disabled=true;if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
+      entered=true;firstPackObserver?.disconnect();if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
       const page=$('#landingPage'),button=$('#landingEnterBtn'),entryMode=mode;button.disabled=true;trackEvent('landing_enter',{career_state:entryMode,automatic});if(!automatic)tap();page.classList.add('leaving');
       const finish=()=>{page.hidden=true;page.classList.remove('leaving');document.body.classList.remove('landing-active');$('#app').removeAttribute('aria-hidden');$('.screen[data-screen="home"]').scrollTop=0;trackEvent('game_screen_view',{screen_name:'home',entry_point:automatic?'build_resume':'landing'});onEntered(entryMode)};
       if(automatic)finish();else setTimeout(finish,230);

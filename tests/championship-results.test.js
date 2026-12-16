@@ -64,11 +64,11 @@ test('title loss notice waits for other presentations and its button reveals the
   const classes=new Set(),calls=[],frames=[];
   const node={style:{},classList:{add:c=>classes.add(c),remove:c=>classes.delete(c)},setAttribute(){},scrollIntoView(){calls.push('scroll')},focus(){calls.push('focus')}};
   const context={$:()=>node,pendingTitleLossPresentation:{id:7,opponent:'NewChamp'},state:{lastTitleLossSeenId:0},resetFightListPending:false,postFightPresentationBusy:()=>true,
-    saveState(){},sfx:{tap(){},lose(){}},navTo(screen){calls.push(screen);assert.equal(context.resetFightListPending,true)},requestAnimationFrame:fn=>frames.push(fn),showPostFightFollowup(){calls.push('followup')}};
+    clearRosterFilters(){calls.push('clear')},saveState(){},sfx:{tap(){},lose(){}},navTo(screen){calls.push(screen);assert.equal(context.resetFightListPending,true)},requestAnimationFrame:fn=>frames.push(fn),showPostFightFollowup(){calls.push('followup')}};
   vm.createContext(context);
   vm.runInContext(game.slice(game.indexOf('  function showPendingTitleLoss()'),game.indexOf('  function showPendingCeoOffice()')),context);
   assert.equal(context.showPendingTitleLoss(),false);assert.equal(classes.has('open'),false);
   context.closeTitleLoss(true);frames.shift()();
-  assert.deepEqual(calls,['fight','scroll','focus','followup']);
+  assert.deepEqual(calls,['clear','fight','scroll','focus','followup']);
   assert.equal(context.state.lastTitleLossSeenId,7);assert.equal(context.pendingTitleLossPresentation,null);
 });

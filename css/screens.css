@@ -1,0 +1,210 @@
+/* Let the active page use the remaining viewport as controls appear and disappear. */
+#app:not(.career-setup) .app-scroll{display:flex;flex-direction:column}
+#app:not(.career-setup) :is(.topbar,.resource-hud){flex:none}
+#app:not(.career-setup) .main{flex:1;min-height:0}
+#app:not(.career-setup) .screen.active{height:100%;padding-bottom:10px;overflow-y:auto}
+#app .resource-hud{height:auto;padding-block:8px;gap:8px}
+#app:has(.screen.active:not([data-screen=fight])) .hud-attributes-row{display:none}
+#app .topbar .identity .name{--game-text-size:15px;font-weight:700}
+#app .topbar :is(.sub,.top-progress,.rank-progress-line){--game-text-size:11px;letter-spacing:.025em}
+#app .navbtn.attribute-ready[data-nav=fight]:not(.active):after{content:"";position:absolute;top:8px;right:16%;width:7px;height:7px;border-radius:100%;background:#64d695}
+#app .screen .page-card{background:#0e1620;border-color:#273444;box-shadow:none}
+#app .screen .page-card>.card-title{background:#141e2b;border-color:#293747;box-shadow:none;padding:10px 14px;min-height:56px;height:auto;flex:none}
+#app .screen .page-card>.card-title .page-title-copy>b{font:600 18px/1.15 Oswald,system-ui;--game-text-size:18px;letter-spacing:.01em;text-transform:none}
+#app .screen .page-card>.card-title :is(small,.open-gym-impact,.shop-status,.shop-status>span){--game-text-size:11px;line-height:1.35;font-weight:600;letter-spacing:.015em}
+#app .screen .page-title-copy small{color:#aabacd}
+#app .screen :is(.page-scroll,.feed-list){scrollbar-width:thin;scrollbar-color:#35495e transparent}
+#app .screen :focus-visible{outline:2px solid #7fdcff;outline-offset:-3px}
+#app .navbtn{position:relative;--game-text-size:12px;letter-spacing:.015em;text-transform:none;background:none;box-shadow:none;color:#9fb1c5}
+#app .navbtn:not(.active) .ni{opacity:.76;filter:grayscale(.65)}
+#app .navbtn.active{box-shadow:inset 0 3px #69c5ff;color:#91d9ff;background:#14283b}
+#app .navbtn .ni{width:29px;height:29px}
+#app .screen .page-help{flex:none;border-top:1px solid #293747;background:#121c28}
+#app .page-help summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;color:#adbed1;cursor:pointer;--game-text-size:13px;font-weight:600;list-style:none}
+.page-help summary::-webkit-details-marker{display:none}
+.page-help summary:after{content:"+";font:400 20px system-ui;color:#83cbff}
+.page-help[open] summary:after{content:"−"}
+#app .screen .page-help footer{display:block;padding:0 14px 12px;height:auto;min-height:0;max-height:22dvh;overflow:auto;text-align:left;color:#c1cfde;font:400 13px/1.5 system-ui;--game-text-size:13px;letter-spacing:normal;text-transform:none;background:none;border:0}
+
+/* Matchmaking */
+#app .screen[data-screen=fight] .fight-ladder{min-height:295px}
+#app .screen[data-screen=fight] .attribute-assignment-toggle{min-height:48px;padding:7px 12px}
+#app .screen .attribute-point-badge{width:28px;height:28px;background:#223e59;color:#9fdbff;box-shadow:none}
+#app .attribute-assignment-toggle .attribute-assignment-pill{font-size:0!important;min-width:auto;padding:8px;background:none;color:#93caff}
+#app .attribute-assignment-toggle .attribute-assignment-copy strong{--game-text-size:14px}
+#app .attribute-assignment-toggle .attribute-assignment-copy small{--game-text-size:12px;color:#aac1d7}
+#app .roster-tools{display:flex;gap:8px;align-items:center;padding:8px 12px;flex:none;background:#101a26;border-bottom:1px solid #243344}
+.roster-tools label{flex:1;min-width:0;position:relative}
+.roster-tools svg{position:absolute;left:11px;top:13px;width:18px;height:18px;stroke:#9eb5cc;stroke-width:2;fill:none;pointer-events:none}
+#app .screen .roster-tools :is(input,select){font:500 14px system-ui;--game-text-size:14px;letter-spacing:normal;min-width:0;height:44px;border:1px solid #314258;border-radius:9px;color:#edf5ff;background:#0a121c;padding:0 8px;box-shadow:none}
+#app .screen .roster-tools input{display:block;width:100%;padding-left:35px;--game-text-size:16px}
+.roster-tools input::placeholder{color:#94a9bd;font-size:14px}
+#app .roster-tools select{cursor:pointer}
+#app #noMatchups{text-align:center;padding:20px;color:#acbed4}
+#app #resetRoster{min-height:44px;border:none;border-radius:8px;background:#193754;color:#94d4ff;padding:0 14px}
+#app #opponentList{background:#0d1520}
+#app #opponentList .fight-ranking-list{padding:0;background:none;gap:0}
+#app #opponentList .fight-ranking-group{margin:0;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:32px;padding:7px 13px;border:0;background:#192536;box-shadow:none}
+#app #opponentList .fight-ranking-group :is(span,b){font:650 11px/1.3 system-ui;--game-text-size:11px;letter-spacing:.06em;color:#adc3dc}
+#app #opponentList .fight-ranking-group span{color:#a8b9cc;font-weight:500}
+#app #opponentList .champion-group b{color:#ffd37d}
+#app #opponentList .fight-ranking-row{
+  border:0;border-bottom:1px solid #233040;border-radius:0;box-shadow:none;
+  padding:10px 13px;gap:10px;background:#0d1520;filter:none;opacity:1;cursor:pointer;
+  font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;
+}
+#app #opponentList .fight-ranking-row.champion{background:linear-gradient(100deg,#2a2418,#101821 75%)}
+#app #opponentList .fight-ranking-row:is(:focus-visible,:active){background:#1b3047}
+#app #opponentList .fight-rank-avatar{border:1px solid #304359;background:linear-gradient(150deg,#224663,#142230);border-radius:10px}
+#app #opponentList .fight-rank-position{color:#9db3c9;font:600 12px system-ui;--game-text-size:12px}
+#app #opponentList .fight-rank-identity>b{font:700 15px/1.3 system-ui;--game-text-size:15px;color:#f0f5fa}
+#app #opponentList .fight-rank-identity em{font:500 11px/1.4 system-ui;--game-text-size:11px;color:#afc0d4;white-space:normal;letter-spacing:.01em}
+#app #opponentList .fight-rank-identity small{margin:0;flex-wrap:wrap;letter-spacing:.01em}
+#app #opponentList .fight-rank-identity small span{--game-text-size:10px;font-weight:650}
+.fight-rank-identity .match-label,.circuit .same-level-badge,.player .fight-rank-identity small{display:none}
+#app #opponentList .same-level-badge{background:none;border:none;padding:0;color:#7fd6ae}
+#app #opponentList .fight-rank-rewards{min-width:0}
+#app #opponentList .fight-rank-rewards :is(b,em,small){font:600 12px/1.35 system-ui;--game-text-size:12px;letter-spacing:0}
+#app #opponentList .fight-rank-rewards b:not(.zero){color:#92d8ff}
+#app #opponentList .fight-rank-rewards em{--game-text-size:10px}
+#app #opponentList .fight-rank-rewards small{max-width:108px;white-space:normal;--game-text-size:10px}
+#app #opponentList .fight-rank-rewards .penalty{color:#ffa194}
+#app #opponentList .player .fight-rank-rewards b{display:none}
+#app #opponentList .player .fight-rank-identity>b{color:#8ed8ff}
+#app #firstWinNextFight{margin:10px;background:#101f30;border-color:#335270;box-shadow:none}
+@container fight-ladder (max-width:659px){
+  #app #opponentList .fight-ranking-row{grid-template-columns:44px minmax(0,1fr) minmax(72px,24%)}
+  #app #opponentList .fight-rank-position{display:none}
+}
+@container fight-ladder (max-width:340px){
+  #app #opponentList .fight-ranking-row{padding-inline:8px;gap:7px;grid-template-columns:36px minmax(0,1fr) 70px}
+  #app #opponentList .fight-rank-avatar{width:36px;height:42px}
+  #app .roster-tools{padding-inline:7px;gap:5px}
+  #app .screen .roster-tools select{padding-inline:4px;--game-text-size:13px}
+}
+@container fight-ladder (min-width:660px){
+  #app #opponentList .fight-ranking-row.circuit .fight-rank-position{visibility:hidden}
+  #app #opponentList .fight-rank-rewards small{margin-left:auto;max-width:none}
+  #app #opponentList :is(.fight-rank-level,.fight-rank-record,.fight-rank-win) small{display:none}
+}
+@media(hover:hover){
+  #app #opponentList .fight-ranking-row:hover{background:#172a3e}
+}
+@media(min-width:1100px){
+  #app .navbtn.active{box-shadow:inset 3px 0 #69c5ff}
+  #app:not(.career-setup) .screen.active{padding-bottom:18px}
+}
+
+/* Home shares a single identity line with the rest of the game. */
+#app .topbar:has(#homeNickname:not([hidden])){min-height:72px}
+#app .topbar #homeNickname{line-height:1.4;margin-top:2px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#app #careerGameContent .hero-sponsor-wallpaper{opacity:.1}
+#app #careerGameContent .hero{background-color:#0c1826;border-color:#27394d;box-shadow:none}
+#app #homeProfileStats{gap:6px}
+#app #homeProfileStats>*{background:#101c2b;box-shadow:none;border-radius:7px}
+#app #careerGameContent .home-profile-section-heading{min-height:48px;cursor:pointer;padding:8px 14px;list-style:none;background:#121e2b;border-color:#27394d;box-shadow:none;text-transform:none}
+#app #careerGameContent summary.home-profile-section-heading b{--game-text-size:14px;font:600 14px/1.3 system-ui;letter-spacing:0;text-transform:none;color:#e1ecf7}
+#app #careerGameContent summary.home-profile-section-heading:after{content:"+";font:400 20px system-ui;color:#83cbff;margin-left:auto}
+#app #careerGameContent details[open]>summary.home-profile-section-heading:after{content:"−"}
+#careerGameContent summary::-webkit-details-marker{display:none}
+#app #careerGameContent .home-coach-footer{height:auto;min-height:44px;flex:0 0 auto;background:#121d29}
+#app #tickerText{font:500 12px/1.4 system-ui;--game-text-size:12px;color:#b6cadd}
+#app #careerGameContent :is(.home-invite-heading,.home-danger-heading){display:none}
+#app #careerGameContent :is(.retirement-card,.home-invite-cta){border-top:1px solid #2a384b;background:#111b28;box-shadow:none}
+#app #careerGameContent :is(.retirement-card,.home-invite-cta) p{color:#aabed1;--game-text-size:12px}
+#app #careerGameContent .retire-career-btn{background:transparent!important;box-shadow:none!important;color:#ffaeac!important;border-color:#89555a!important}
+
+/* Gym asks for a scout before displaying plans and only shows actual reports. */
+#app .open-gym-card :is(#gymReport,#gymPlan)[hidden],
+#app .open-gym-card:has(#gymPlan[hidden]) .spar-action-dock:has(#sparRematchBtn[hidden]),
+#app .open-gym-card:has(#gymPlan[hidden]) #startSparBtn,
+#app .open-gym-card .open-gym-scroll>.page-subhead-section:first-child>.page-subhead,
+#app .gym-coach{display:none}
+#app .screen[data-screen=gym] .open-gym-card{min-height:360px}
+#app .open-gym-card .open-gym-footer{padding:10px 14px;height:auto;flex:none;background:#121c28;font:400 12px/1.45 system-ui;--game-text-size:12px;color:#acbed2}
+#app #sparSelectedSummary{--game-text-size:15px}
+#app #sparSelectedMeta{--game-text-size:13px;line-height:1.5;color:#acbfd5}
+#app #sparFighterPicker{min-height:46px;--game-text-size:13px}
+#app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]){display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 36%,#193651,#0d1621 63%)}
+.open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden])>.page-subhead-section:first-child{margin:auto;width:min(100%,450px)}
+#app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) .spar-scout-selection{padding:20px;text-align:center;border:none}
+#app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) .gym-coach{display:block;width:min(100%,23dvh);max-width:210px;aspect-ratio:1;object-fit:contain;margin:0 auto 8px;mask-image:linear-gradient(black 72%,transparent)}
+#app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) #sparSelectedSummary{--game-text-size:24px;font:600 24px Oswald}
+#app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) #sparSelectedMeta{--game-text-size:15px;margin:6px auto 14px;max-width:30ch}
+
+
+/* Gear */
+#app .screen[data-screen=gear] .gear-page-card{min-height:275px}
+#app #gearDropOffer:not([hidden]){display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;gap:10px;min-height:0;height:auto;padding:9px 13px;border:1px solid #5e5034;border-radius:12px;background:linear-gradient(105deg,#272217,#141b24);box-shadow:none}
+#app #gearDropOffer:before,#app #gearDropOffer:after,#app #gearDropEyebrow{display:none}
+#app #gearDropOffer .daily-drop-pack{position:static;grid-area:auto;max-width:100%;width:44px;height:58px;object-fit:contain;transform:none;filter:none;animation:none}
+#app #gearDropOffer .daily-drop-copy{grid-area:auto;min-width:0}
+#app #gearDropTitle{--game-text-size:17px;font:600 17px Oswald;color:#ffda86}
+#app #gearDropDescription{display:block;padding:0;border:0;background:none;margin:2px 0;color:#d5c8ae;font:400 12px/1.3 system-ui;--game-text-size:12px;white-space:normal;text-transform:none}
+#app #gearDropOffer #dailyBtn{grid-area:auto;min-height:44px;width:auto;padding:8px 12px;box-shadow:none;background:#ffd572;color:#17140e;border:none;animation:none}
+#app #gearDropOffer #dailyBtnLabel{--game-text-size:14px;color:#211506;text-transform:none;text-shadow:none;font-weight:750}
+#app #gearShop .gear:is(.gear-loadout-empty-card,.gear-undiscovered-card){aspect-ratio:auto;min-height:108px;padding:10px;gap:5px;border:1px dashed #35465b;box-shadow:none;background:#131e2b;color:#9fb4ce}
+#app #gearShop .gear-loadout-empty-card:disabled{opacity:1;cursor:default;color:#a5b6c9!important;background:#101a26!important}
+#app #gearShop :is(.gear-undiscovered-card,.gear-loadout-empty-card) .undiscovered-card-mark{background:transparent;border:0;height:24px;line-height:24px;color:#95adca;box-shadow:none}
+#app #gearShop :is(.gear-undiscovered-card,.gear-loadout-empty-card) small{color:#a3b5ca;--game-text-size:10px;letter-spacing:.025em}
+#app #gearShop .gear-undiscovered-card small,#app #gearShop .gear-collection-subhead,#app #gearShop .gear-loadout-shop-block .gear-subhead>span{display:none}
+#app .gear-filter-tabs button{min-height:44px;letter-spacing:0;--game-text-size:11px}
+#app .gear-card-scroll .gear-rarity-head{margin-top:0}
+
+/* Feed */
+#app .screen .feed-card-header{row-gap:7px}
+#app .feed-card-header .feed-header-filters{display:flex;gap:3px}
+#app .feed-header-filters>span,#app .feed-action-divider{display:none}
+#app .feed-header-filters button{min-height:40px;padding:5px 9px;--game-text-size:11px;border-radius:8px;font-weight:650;letter-spacing:.015em}
+#app .feed-header-filters button.active{background:#213d59;color:#a1daff}
+#app .feed-network-summary{justify-content:flex-start;gap:20px}
+#app .feed-network-summary b{--game-text-size:12px}
+#app .feed-action-dock{height:auto;flex:none;padding:9px 12px;background:#121c28;display:grid;gap:6px}
+#app .feed-action-grid button{min-height:44px}
+#app #socialTimeline .feed-avatar{overflow:hidden}
+#app #socialTimeline .feed-avatar:not(.sponsor-photo) img{display:block;width:100%;height:100%;object-fit:cover}
+#app #socialTimeline .feed-post{box-shadow:none;border-radius:0;border-width:0 0 1px;padding:15px 12px}
+#app #socialTimeline .feed-post-copy p{--game-text-size:14px;line-height:1.45}
+#app #socialTimeline .feed-post-head b{--game-text-size:13px}
+#app #socialTimeline .feed-preview-empty{padding:32px 15px;--game-text-size:14px;color:#a2b6cb}
+
+/* Keep the record and agent's assessment visible before the booking decision. */
+#app .opponent-profile-card .opponent-profile-section-heading{cursor:pointer;min-height:44px;padding:12px 16px;--modal-text-size:13px}
+#app #opponentProfileSkin .home-fight-skin-display{grid-template-columns:25% 1fr 25%;padding:8px}
+#app #opponentProfileSkin .home-fight-skin-display b{overflow-wrap:anywhere}
+#app #opponentProfileRewards:not([hidden]),#app #opponentProfileClearance{display:block;--modal-text-size:13px;line-height:1.5}
+#app #opponentProfileClearance{margin-top:3px;color:#f6cc87}
+#app .opponent-profile-card .opponent-profile-actions{position:sticky;bottom:0;z-index:3;margin:0;padding:10px 16px;background:#0c121c;border-top:1px solid #263646}
+#app #opponentProfileModal .opponent-profile-card{padding-bottom:0;scroll-padding-bottom:74px}
+#app #careerIdentityCard .home-fight-history{margin:0;border:0;border-radius:0}
+#app .open-gym-card #sparFighterPicker{--game-text-size:15px;text-transform:none}
+#app .screen .open-gym-card .open-gym-footer{--game-text-size:12px}
+#app .screen .fight-ranking-list .fight-ranking-row :is(.fight-rank-level,.fight-rank-win,.fight-rank-record) b{--game-text-size:13px}
+@media(max-height:655px){
+  #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) .gym-coach{max-width:90px}
+  #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) .spar-scout-selection{padding:10px 16px}
+  #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) #sparSelectedMeta{--game-text-size:13px}
+  #app #opponentProfileModal .opponent-profile-identity{height:106px}
+  #app #opponentProfileModal .opponent-profile-portrait img{max-height:106px}
+  #app #opponentProfileModal .fighter-attribute-donut{width:86px}
+  #app:not(.career-setup) .screen.active{padding:4px}
+  #app .screen .page-card>.card-title{min-height:46px;padding-block:6px}
+  #app #rosterSummary{display:none}
+  #app .screen[data-screen=fight] .fight-ladder{min-height:310px}
+  #app .resource-hud{padding-block:5px;gap:4px}
+  #app .hud-attribute .mini{display:none}
+  #app .hud-attributes-row{height:16px}
+}
+@media(max-width:365px){
+  #app .hud-resource{grid-template-columns:minmax(0,1fr) auto;padding:0}
+  #app .hud-condition-row{height:auto;gap:8px}
+  #app .hud-resource{grid-template-rows:auto 6px;gap:4px}
+  #app .hud-resource>span{line-height:1.1}
+}
+@media(max-width:360px){
+  #app #gearDropOffer:not([hidden]){padding:7px;gap:6px;grid-template-columns:32px 1fr auto}
+  #app #gearDropOffer #dailyBtn{padding:6px}
+  #app .screen .page-card>.card-title{padding-inline:10px}
+  #app .feed-header-filters button{padding-inline:5px}
+  #app .gear-filter-tabs button{--game-text-size:10px}
+}

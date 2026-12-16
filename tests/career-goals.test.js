@@ -127,7 +127,9 @@ test('retirement keeps only a local scorecard, separates careers and rolls back 
   undo();
   assert.deepEqual(career.readHall(storage),first);
   career.archive(storage,one,32,32);
-  assert.equal(career.readHall(storage).length,1);
+  const beforeQuotaError=career.readHall(storage);
+  assert.equal(beforeQuotaError.length,1);
+  assert.deepEqual(beforeQuotaError[0],{...first[0],date:beforeQuotaError[0].date});
   assert.throws(()=>career.archive({...storage,setItem(){throw Error('quota')}},one,32,32),/quota/);
-  assert.deepEqual(career.readHall(storage),first);
+  assert.deepEqual(career.readHall(storage),beforeQuotaError);
 });
