@@ -111,7 +111,7 @@ const gearItems = [
   {id:'energy-drink',category:'Lifestyle',name:'Energy Drink',icon:'⚡',assetExt:'png',rarity:'COMMON',minLevel:1,desc:'Quick recovery fuel between sessions.'},
   {id:'tinned-sardines',category:'Lifestyle',name:'Tinned Sardines',icon:'🐟',rarity:'COMMON',minLevel:1,desc:'Old-school protein for a hard camp.'},
   {id:'dill-pickle',category:'Lifestyle',name:'Dill Pickle',icon:'🥒',rarity:'COMMON',minLevel:1,desc:'Electrolytes for the long recovery window.'},
-  {id:'fight-fuel-protein',category:'Lifestyle',name:'ALLMAX ISOFLEX',icon:'🥤',rarity:'COMMON',minLevel:2,desc:'Clean protein for the next session.',sponsored:true,brand:'ALLMAX ISOFLEX',sponsorDescription:'Chocolate whey isolate with 27g protein, 0g sugar and 75 servings. Gluten free, soy free and low lactose.',sponsorDisclosure:'AFFILIATE QR · Cage Grind may earn from qualifying purchases.',qrAsset:'assets/icons/fight-fuel-protein-qr.png?v=2.7.230'},
+  {id:'fight-fuel-protein',category:'Lifestyle',name:'ALLMAX ISOFLEX',icon:'🥤',rarity:'COMMON',minLevel:2,desc:'Clean protein for the next session.',sponsored:true,brand:'ALLMAX ISOFLEX',sponsorDescription:'Chocolate whey isolate with 27g protein, 0g sugar and 75 servings. Gluten free, soy free and low lactose.',sponsorDisclosure:'AFFILIATE QR · Cage Grind may earn from qualifying purchases.',qrAsset:'assets/icons/fight-fuel-protein-qr.png?v=2.7.231'},
   {id:'meal-plan',category:'Lifestyle',name:'Fight Camp Meal Plan',icon:'🥩',rarity:'RARE',minLevel:4,desc:'Every recovery meal handled.'},
   {id:'hot-tub',category:'Lifestyle',name:'Backyard Hot Tub',icon:'🛁',rarity:'RARE',minLevel:6,desc:'Heat, rest, and another round tomorrow.'},
   {id:'home-gym',category:'Lifestyle',name:'Private Home Gym',icon:'🏋️',rarity:'EPIC',minLevel:8,desc:'Recovery resources without leaving home.'},
@@ -158,33 +158,37 @@ const endorsementDefs = [
 
 const fightMomentDefs = {
   opponentHurt:{title:'YOU HAVE THEM HURT',prompt:'Your opponent is retreating with their guard broken.',choices:[
-    {id:'swarm',label:'SWARM FOR THE FINISH',risk:'HIGH RISK',stat:'power',base:.54,styles:['striker'],success:{damage:14},fail:{selfDamage:8}},
-    {id:'pick',label:'PICK YOUR SHOTS',risk:'SAFE',stat:'speed',base:.78,styles:['striker'],success:{damage:8},fail:{selfDamage:2}},
-    {id:'level',label:'CHANGE LEVELS',risk:'CONTROL',stat:'cardio',base:.65,styles:['grappler'],success:{damage:4,control:38,takedown:1},fail:{selfDamage:3}}
+    {id:'swarm',label:'SWARM FOR THE FINISH',risk:'HIGH RISK',stat:'power',base:.46,styles:['striker'],success:{damage:13},fail:{selfDamage:12}},
+    {id:'pick',label:'PICK YOUR SHOTS',risk:'SAFE',stat:'speed',base:.71,styles:['striker'],success:{damage:3},fail:{selfDamage:7}},
+    {id:'level',label:'CHANGE LEVELS',risk:'CONTROL',stat:'cardio',base:.52,styles:['grappler'],success:{control:20,takedown:1},fail:{selfDamage:5,oppControl:24}}
   ]},
   playerHurt:{title:'YOU ARE BADLY HURT',prompt:'Your opponent closes in, looking for the finish.',choices:[
-    {id:'shell',label:'SHELL UP & RECOVER',risk:'SAFE',stat:'chin',base:.80,styles:['striker','grappler'],success:{control:12},fail:{selfDamage:4}},
-    {id:'clinch',label:'FORCE THE CLINCH',risk:'CONTROL',stat:'cardio',base:.66,styles:['grappler'],success:{control:32,takedown:1},fail:{selfDamage:6}},
-    {id:'fire',label:'FIRE BACK',risk:'HIGH RISK',stat:'power',base:.48,styles:['striker'],success:{damage:13},fail:{selfDamage:11}}
+    {id:'shell',label:'SHELL UP & RECOVER',risk:'SAFE',stat:'chin',base:.78,styles:['striker','grappler'],success:{control:14},fail:{selfDamage:5}},
+    {id:'clinch',label:'FORCE THE CLINCH',risk:'CONTROL',stat:'cardio',base:.54,styles:['grappler'],success:{control:24,takedown:1},fail:{selfDamage:7}},
+    {id:'fire',label:'FIRE BACK',risk:'HIGH RISK',stat:'power',base:.42,styles:['striker'],success:{damage:13},fail:{selfDamage:11}}
   ]},
-  opponentShot:{title:'THEY SHOOT ON YOUR HIPS',prompt:'The takedown is coming. Make the read now.',choices:[
-    {id:'sprawl',label:'SPRAWL & RESET',risk:'SAFE',stat:'cardio',base:.76,styles:['grappler'],success:{control:18},fail:{oppControl:18}},
-    {id:'guillotine',label:'ATTACK THE GUILLOTINE',risk:'FINISH HUNT',stat:'speed',base:.50,styles:['grappler'],success:{damage:10,control:34},fail:{oppControl:34}},
-    {id:'knee',label:'MEET THEM WITH A KNEE',risk:'HIGH RISK',stat:'power',base:.46,styles:['striker'],success:{damage:15},fail:{selfDamage:7,oppControl:24}}
+  opponentShot:{title:'THEY TAKE YOU DOWN',prompt:'You’re on the mat. How do you respond?',choices:[
+    {id:'sprawl',label:'ESCAPE & RESET',risk:'SAFE',stat:'cardio',base:.73,styles:['grappler'],success:{control:10},fail:{oppControl:32}},
+    {id:'guillotine',label:'ATTACK THE GUILLOTINE',risk:'FINISH HUNT',stat:'speed',base:.46,styles:['grappler'],success:{damage:7,control:22},fail:{selfDamage:7,oppControl:28}},
+    {id:'knee',label:'SCRAMBLE & ATTACK',risk:'HIGH RISK',stat:'power',base:.42,styles:['striker'],success:{damage:13},fail:{selfDamage:9,oppControl:24}}
   ]},
   topControl:{title:'YOU SECURE TOP POSITION',prompt:'Your opponent is pinned beneath you. Choose the priority.',choices:[
-    {id:'ground',label:'GROUND-AND-POUND',risk:'DAMAGE',stat:'power',base:.63,styles:['striker','grappler'],success:{damage:11,control:18},fail:{control:8}},
-    {id:'advance',label:'ADVANCE POSITION',risk:'CONTROL',stat:'speed',base:.70,styles:['grappler'],success:{damage:5,control:42},fail:{control:14}},
-    {id:'stand',label:'LET THEM UP',risk:'SAFE RESET',stat:'cardio',base:.88,styles:['striker'],success:{damage:5},fail:{}}
+    {id:'ground',label:'GROUND-AND-POUND',risk:'DAMAGE',stat:'power',base:.54,styles:['striker','grappler'],success:{damage:8,control:12},fail:{selfDamage:9,oppControl:18}},
+    {id:'advance',label:'ADVANCE POSITION',risk:'CONTROL',stat:'speed',base:.65,styles:['grappler'],success:{control:42},fail:{oppControl:50}},
+    {id:'stand',label:'LET THEM UP',risk:'SAFE RESET',stat:'cardio',base:.84,styles:['striker'],success:{control:8},fail:{oppControl:35}}
   ]},
   underPressure:{title:'YOUR BACK HITS THE FENCE',prompt:'Your opponent is taking away the space to escape.',choices:[
-    {id:'circle',label:'CIRCLE INTO OPEN SPACE',risk:'SAFE',stat:'speed',base:.76,styles:['striker'],success:{damage:4},fail:{selfDamage:3}},
-    {id:'reverse',label:'FIGHT FOR THE REVERSAL',risk:'CONTROL',stat:'cardio',base:.61,styles:['grappler'],success:{control:30},fail:{oppControl:22}},
-    {id:'trade',label:'BITE DOWN & TRADE',risk:'HIGH RISK',stat:'chin',base:.50,styles:['striker'],success:{damage:12},fail:{selfDamage:10}}
+    {id:'circle',label:'CIRCLE INTO OPEN SPACE',risk:'SAFE',stat:'speed',base:.73,styles:['striker'],success:{control:10},fail:{oppControl:42}},
+    {id:'reverse',label:'FIGHT FOR THE REVERSAL',risk:'CONTROL',stat:'cardio',base:.58,styles:['grappler'],success:{control:30},fail:{oppControl:45}},
+    {id:'trade',label:'BITE DOWN & TRADE',risk:'HIGH RISK',stat:'chin',base:.43,styles:['striker'],success:{damage:12},fail:{selfDamage:11}}
+  ]},
+  protectLead:{title:'YOU LEAD ON THE CARDS',prompt:'The final round is still open. How do you want to close it out?',choices:[
+    {id:'manage',label:'PROTECT THE LEAD',risk:'CONTROL',stat:'cardio',base:.73,styles:['grappler'],success:{control:12},fail:{oppControl:36}},
+    {id:'push',label:'GO FOR THE FINISH',risk:'HIGH RISK',stat:'power',base:.43,styles:['striker'],success:{damage:14},fail:{selfDamage:12}}
   ]},
   tactical:{title:'THE ROUND IS IN THE BALANCE',prompt:'The pace settles near the midpoint. Choose where to take the fight.',choices:[
-    {id:'pressure',label:'RAISE THE PRESSURE',risk:'DAMAGE',stat:'power',base:.61,styles:['striker'],success:{damage:9},fail:{selfDamage:5}},
-    {id:'counter',label:'DRAW OUT A COUNTER',risk:'PRECISION',stat:'speed',base:.68,styles:['striker'],success:{damage:8},fail:{selfDamage:3}},
-    {id:'grapple',label:'CHANGE LEVELS',risk:'CONTROL',stat:'cardio',base:.63,styles:['grappler'],success:{damage:3,control:34,takedown:1},fail:{oppControl:14}}
+    {id:'pressure',label:'RAISE THE PRESSURE',risk:'DAMAGE',stat:'power',base:.48,styles:['striker'],success:{damage:9},fail:{selfDamage:10}},
+    {id:'counter',label:'DRAW OUT A COUNTER',risk:'PRECISION',stat:'speed',base:.57,styles:['striker'],success:{damage:6},fail:{selfDamage:9}},
+    {id:'grapple',label:'CHANGE LEVELS',risk:'CONTROL',stat:'cardio',base:.51,styles:['grappler'],success:{control:25,takedown:1},fail:{selfDamage:5,oppControl:25}}
   ]}
 };

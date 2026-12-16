@@ -25,7 +25,7 @@ Open Gym's Scout a Fighter picker lists the shared roster, ordered by descending
 The five-item navigation is Home, Fight, Train, Gear, and Feed. The five primary pages are:
 
 - **Home** — the top bar shows your identity, nickname and record. The portrait and goals come first. Expand the kit, fighter details, fight history or career progress for more. Home also includes a dismissible CEO modal summarizing the past 24 hours in broad terms with a pro tip. It waits until other popups are closed. Dismissal hides the note for 24 hours across reloads; its next appearance fetches a fresh roundup.
-- **Fight** — search names across the roster or filter to My tier, Available or Circuit. Search runs before pagination and keeps level positions intact. Open a row to inspect an opponent and expand Win rewards & rematches for scoring rules.
+- **Fight** — search names across the roster or filter to My tier, Available or Circuit. Search runs before pagination and keeps level positions intact. Open a row to inspect an opponent and expand Win rewards & rematches for scoring rules. In the locker room, choose Fight live or Quick Sim.
 - **Train** — With points available, Improve shows permanent stats, style and gear bonuses, and Coach Vega’s recommendation. At zero points, Fight prep offers a plan based on recent results and current stats. Try it in sparring without changing your saved fight plan. Sparring lets you choose a fighter, plan one round and get a scouting report. Sessions cost no Energy and never affect the official record.
 - **Gear** — Daily and installation Drops, Victory Packs, and collectible cards that equip Fight Gear or career perks directly.
 - **Feed** — follower/following totals, CageReporter coverage, mentions, rivals, sponsors, and player interactions. Following includes known social accounts and ranked fighters.
@@ -166,6 +166,10 @@ Completed careers save locally first and then sync an authenticated, private Sup
 ## Editable fight rules
 
 `fight-rules.json` contains descriptive, validated fight and resource constants. `js/fight-rules.js` validates the file and falls back safely when a value is missing or unsafe. `js/game-logic.js` contains deterministic progression and migration helpers used by the browser and tests.
+
+Fight live pauses at up to two Fight Moments. One can occur in the first round and one in the final round. A fighter who trails going into round three and is still behind with ten seconds left can risk a last-chance swing. Coach Vega uses the completed round and unofficial score to recommend a plan between rounds. Changes last for the current bout. The locker-room plan remains the saved defending plan and the basis for plan goals. The momentum bar shows the four most recent exchanges in the current round, with knockdowns weighted twice. It has no effect on scoring.
+
+Quick Sim runs all rounds with the opening plan and no prompts. Both modes use the same booking, scoring, health, reward and retirement rules. The tryout retains its scripted result.
 
 Strike stoppages can follow a landed cross, hook, or kick once the defender is below 70% condition, without requiring a previous rocked event. The chance increases with accumulated damage, strike damage above six, and knockdowns, capped at 35% for this additional path. Existing rocked and critically low-condition finishes remain. Submission base chance is 5%, with a 3.5-point signature bonus and 0.08-point increase per condition point lost; skill edges and submission limits still apply. These settings live in `fightFinishes` and match the offline defaults.
 

@@ -295,3 +295,103 @@
   #app #fightPrep{padding:12px 8px}
   #app #fightPrep dd{--game-text-size:12px}
 }
+
+/* Locker room and live broadcast */
+#planStage .bout-modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+#planStage .bout-modes button{display:grid;place-content:center;gap:2px;min-height:55px;margin:0;border-radius:10px;font:800 16px system-ui;--game-text-size:16px;letter-spacing:0;text-transform:none}
+#planStage #quickSim{color:#dbedff;background:#172739;border:1px solid #516880}
+#planStage .bout-modes small{font:550 11px system-ui;--game-text-size:11px}
+#liveStage .live-card{--ring:#72cfff;--broadcast:#132337}
+#liveStage .live-card.title-bout{--ring:#ffd476;--broadcast:#352812;border-color:#b78a32}
+#liveStage .live-title{background:linear-gradient(110deg,var(--broadcast),#080f19);padding:11px 13px;align-items:center;flex:none}
+#liveStage .live-title b{color:var(--ring);font:750 12px system-ui;--game-text-size:12px;text-transform:uppercase}
+#liveStage #liveClock{font:800 18px system-ui;--game-text-size:18px;font-variant-numeric:tabular-nums}
+#liveStage .closing #liveClock{color:#ff917d;background:#581e25;border-radius:6px;padding:1px 7px}
+#liveStage .live-score{flex:none;padding:8px 14px 12px;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr)}
+#liveStage .live-fighter img{display:block;height:clamp(66px,12dvh,134px);width:100%;object-position:left top;object-fit:contain}
+#liveStage .live-fighter.right img{object-position:right top}
+#liveStage .live-fighter b{--game-text-size:15px;margin-top:4px;font:800 15px/1.3 system-ui}
+#liveStage .live-fighter small,#liveStage .live-opp-style{--game-text-size:11px;font:600 11px/1.4 system-ui}
+#liveStage .live-vs{color:var(--ring);font:800 11px system-ui;text-transform:uppercase;--game-text-size:11px}
+#liveStage .bout-pulse{flex:none;grid-column:1/-1;background:#0b1421;text-align:center;padding:8px 15px 12px}
+#liveStage #momentumLabel{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#b3c9e3;font:700 12px system-ui;--game-text-size:12px}
+#liveStage #momentumLabel.highlight{color:#ffda87}
+.momentum-track{position:relative;height:6px;background:#28384d;border-radius:5px;margin-top:7px}
+.momentum-track:after{content:"";position:absolute;left:50%;top:-2px;height:10px;width:2px;background:#fff}
+#momentumBar{position:absolute;top:0;height:100%;background:#52b6ff;border-radius:5px}
+#momentumBar.opponent{background:#ff856d}
+#liveStage .live-card.decision-active :is(.live-title,.live-score){opacity:1;filter:none}
+#liveStage .live-card.decision-active .action-feed{opacity:.62;filter:none}
+#liveStage .live-card>#cornerChoice:not(:empty){max-height:100%;flex:none;background:#101c2c;border-top:1px solid var(--ring);box-shadow:0 -10px 22px #02091266}
+#liveStage #cornerChoice:focus{outline:none}
+#liveStage .bout-decision{padding:16px;text-align:left}
+#liveStage .call-kicker{display:flex;justify-content:space-between;gap:6px;color:var(--ring);font:800 12px system-ui;--game-text-size:12px;text-transform:uppercase}
+#liveStage .call-kicker span{font-weight:600;color:#b9cbe1;text-transform:none}
+#liveStage .bout-decision h3{margin:12px 0 3px;color:#f8fbff;font:850 19px/1.2 system-ui;--game-text-size:19px}
+#liveStage .bout-decision p{margin:0 0 12px;color:#c9dbef;font:500 14px/1.45 system-ui;--game-text-size:14px}
+#liveStage .corner-vega{display:flex;align-items:center;gap:10px}
+#liveStage .corner-vega img{width:24%;max-width:92px}
+#liveStage .corner-vega h3{color:var(--ring);font-size:15px;--game-text-size:15px}
+#liveStage .bout-call{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;margin-top:8px;width:100%;min-height:52px;padding:10px 12px;border:1px solid #49647f;background:#1c3046;border-radius:10px;color:white;text-align:left}
+#liveStage .bout-call b{font:750 14px/1.25 system-ui;--game-text-size:14px}
+#liveStage .bout-call small{grid-column:1/-1;color:#bbd0e7;font:550 12px/1.3 system-ui;--game-text-size:12px;text-transform:capitalize}
+#liveStage .bout-call em{color:#80ebbc;font:750 13px system-ui;--game-text-size:13px}
+#liveStage .bout-call.recommended{background:#103735;border-color:#57dba5}
+#liveStage .bout-call:is(:hover,:focus-visible){border-color:#9cdaff;background:#254b70}
+#liveStage .call-result.success h3{color:#82e6b2}
+#liveStage .call-result.failure h3{color:#ff947a}
+#liveStage .action-line.recovery{border-color:#5bc795;color:#a3ffcc}
+#liveStage .action-line.rocked{background:#4e202a;color:#ffe2db}
+#liveStage .title-bout .round-interstitial{background:radial-gradient(ellipse at center,#503914,#090d15 74%)}
+#liveStage .title-bout .round-interstitial-icon{filter:drop-shadow(0 0 18px #ffc04a55)}
+@media(prefers-reduced-motion:no-preference){
+  #momentumBar{transition:width .28s ease,left .28s ease}
+  #liveStage .bout-decision{animation:cornerIn .22s ease-out}
+  @keyframes cornerIn{from{opacity:0;transform:translateY(8px)}}
+}
+@media(min-width:1100px){
+  #liveStage .live-card{grid-template-rows:auto auto auto minmax(0,1fr)}
+  #liveStage .live-card :is(.action-feed,#cornerChoice:not(:empty)){grid-row:4}
+  #liveStage .live-score{padding-inline:8%}
+  #liveStage .live-fighter img{height:100px}
+  #liveStage .bout-pulse{padding-inline:8%}
+}
+@media(max-width:1099px){
+  #liveStage .live-card.decision-active>#cornerChoice:not(:empty){flex:0 1 auto;max-height:100%}
+  #liveStage .decision-active .action-feed{flex:1 1 0;padding-block:0}
+}
+@media(max-height:750px){
+  #liveStage .live-fighter img{height:62px}
+  #liveStage .live-title,#liveStage .live-score,#liveStage .bout-pulse{padding-block:6px}
+  #liveStage .bout-decision{padding:10px}
+  #liveStage .bout-call{margin-top:6px;padding:7px 10px}
+  #liveStage .bout-decision h3{margin-top:6px;--game-text-size:16px}
+  #liveStage .bout-decision p{margin-bottom:7px;--game-text-size:13px}
+}
+@media(max-height:610px){
+  #liveStage .decision-active .live-fighter img{height:38px}
+  #liveStage .decision-active .live-opp-style,#liveStage .decision-active .bout-pulse,#liveStage .sim-footer{display:none}
+}
+@media(max-height:430px){
+  #liveStage .live-card{overflow-y:auto}
+  #liveStage .live-fighter img{height:32px}
+  #liveStage .action-feed{min-height:75px}
+  #liveStage .decision-active .action-feed{display:none}
+  #liveStage .live-card.decision-active>#cornerChoice:not(:empty){flex:none;max-height:none;height:auto}
+}
+
+#liveStage #liveOppName{color:#ffada5}
+#liveStage #livePlayerName{color:#9cdeff}
+#liveStage #liveOppCondition{background:linear-gradient(90deg,#ff9587,#cc5260)}
+#liveStage #livePlayerCondition{background:linear-gradient(90deg,#2e8fda,#79cfff)}
+#liveStage .action-line:not(.round-divider){font-size:14px;--game-text-size:14px;line-height:1.4}
+#liveStage .action-line .stamp{--game-text-size:11px}
+#liveStage .action-line.rocked{border-left-color:#ff856f}
+#liveStage .live-title{grid-template-columns:1fr auto 1fr}
+@media(max-height:610px){
+  #liveStage .corner-vega img{width:18%}
+  #liveStage .bout-call{margin-top:4px;min-height:46px;padding:5px 8px}
+  #liveStage .bout-call small{--game-text-size:11px}
+  #liveStage .bout-decision h3{margin-top:4px}
+  #liveStage .bout-decision p{line-height:1.3}
+}
