@@ -387,18 +387,18 @@ body #lockFighterNameBtn:hover:not(:disabled){border-color:#ffd186!important;bac
   .round-interstitial-icon .icon-asset{width:100%;height:100%;object-fit:contain}
   .round-interstitial-card small,.round-interstitial-card em{display:block;color:#89cfee;font-family:system-ui,sans-serif;font-size:9px;font-style:normal;font-weight:950;letter-spacing:2px}.round-interstitial-card b{display:block;margin:5px 0;color:#fff;font-family:Impact,"Arial Narrow",sans-serif;font-size:46px;font-weight:400;line-height:1;text-shadow:0 3px #082844,0 0 24px #4fc8ff}.round-interstitial-card em{color:#e5c76e;letter-spacing:1.3px}
 
-  /* The sign occupies the top 36% of the 2:3 presenter. Keep the lettering
-     in that same grid cell so it scales with the art, independently of the score. */
+  /* Frame the 2:3 artwork at the shoulders. Anchor the lettering to the
+     sign's width so the crop never shifts the round number. */
   .round-interstitial-card:has(.asset-ready){
-    width:min(92%,calc((100cqh - 56px) * 2 / 3),550px);height:100%;container-type:inline-size;
+    width:min(94%,calc((100cqh - 56px) * 15 / 16),550px);height:100%;container-type:inline-size;
     display:grid;grid-template:1fr auto / 100%;justify-items:center;align-items:center;
   }
   .round-interstitial-card:has(.asset-ready)>small{display:none}
-  .round-interstitial-icon:has(.asset-ready){grid-area:2/1;width:100%;aspect-ratio:2/3;line-height:0}
-  .round-interstitial-icon .asset-ready{display:block;width:100%;height:100%}
+  .round-interstitial-icon:has(.asset-ready){grid-area:2/1;width:100%;aspect-ratio:15/16;overflow:hidden;line-height:0}
+  .round-interstitial-icon .asset-ready{display:block;width:100%;height:auto;aspect-ratio:2/3}
   .round-interstitial-icon .asset-ready .icon-fallback{display:none}
   .round-interstitial-card:has(.asset-ready)>b{
-    grid-area:2/1;align-self:start;position:relative;width:80%;height:36%;margin:0;
+    grid-area:2/1;align-self:start;position:relative;width:80%;height:54cqw;margin:0;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;
     color:#f9d88e;font:600 9.3cqw/1 Oswald,sans-serif;letter-spacing:.14em;text-shadow:0 .6cqw 1.6cqw #0009;
   }
