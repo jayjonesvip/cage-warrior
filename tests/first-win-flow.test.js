@@ -33,8 +33,8 @@ test('first win always selects a personal message even when the random roll woul
 });
 
 test('Train saves one permanent point and ignores another click with no balance',()=>{
- const hint={};let saves=0,updates=0;
- const ctx={$:()=>hint,LOGIC,state:career(),saveState:()=>saves++,trackEvent(){},sfx:{level(){}},updateUI:()=>updates++};
+ const hint={focus(){}};let saves=0,updates=0;
+ const ctx={$:()=>hint,LOGIC,state:career(),selectTraining:mode=>assert.equal(mode,'improve'),toast:label=>hint.textContent=label,saveState:()=>saves++,trackEvent(){},sfx:{level(){}},updateUI:()=>updates++};
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function assignAttribute('),source.indexOf('  function prepareCareerBuilder(')),ctx);
  ctx.assignAttribute('power');ctx.assignAttribute('power');
  assert.equal(ctx.state.stats.power,6);assert.equal(ctx.state.attributePoints,0);assert.equal(saves,1);assert.equal(updates,1);
@@ -84,4 +84,34 @@ test('Vega adapts to submission defense, latest wins and missing history without
  assert.equal(coachAdvice([loss('UNKNOWN')],stats).key,'cardio');
  assert.equal(coachAdvice([],career().stats).balanced,true);
  assert.deepEqual(stats,{power:14,speed:10,chin:10,cardio:9});
+});
+
+test('Fight prep offers playable plans for recent bouts and fighters without a result',()=>{
+ const {coachPrep}=require('../js/fight-history.js');
+ const stoppage=coachPrep([win('TKO'),loss('FORFEIT')],stats);
+ assert.match(stoppage.line,/Rival/);
+ assert.deepEqual(stoppage.plan,{pace:'slow',offense:'aggressive',tactics:'stick'});
+ assert.equal(coachPrep([loss('KO'),loss('TKO'),win('DECISION')],stats).plan.offense,'conservative');
+ assert.equal(coachPrep([loss('DECISION')],{...stats,cardio:16}).plan.pace,'fast');
+ assert.equal(coachPrep([loss('DECISION')],stats).plan.pace,'slow');
+ for(const fights of [[],[loss('SUBMISSION')],[win('SUBMISSION')],[win('KO')],[loss('DECISION')]]){
+  const {line,plan}=coachPrep(fights,stats);
+  assert.deepEqual(plan,LOGIC.normalizeFightPlan(plan));
+  assert.doesNotMatch(line,/point|upgrade|spend/i);
+ }
+});
+
+test('Train replaces empty upgrades with fight prep and restores them when points return',()=>{
+ const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{setAttribute(){}});return nodes.get(key)};
+ const ctx={$,state:{attributePoints:0,fightHistory:[win('TKO')]},$$:()=>[],trainingStats:()=>stats,CAGE_FIGHT_HISTORY:require('../js/fight-history.js')};
+ vm.runInNewContext(source.slice(source.indexOf('  function renderAttributeAssignment('),source.indexOf('  function renderPostFightTutorial(')),ctx);
+ for(const points of [0,1,0]){
+  ctx.state.attributePoints=points;
+  ctx.renderAttributeAssignment();
+  assert.equal($('#fightPrep').hidden,points>0);
+  for(const key of ['#trainBadge','#pointBalance','[data-attribute-assignment]'])assert.equal($(key).hidden,!points);
+  assert.equal($('[data-training="improve"]').textContent,points?'Improve':'Fight prep');
+  if(!points)assert.equal($('#prepOffense').textContent,'Pressure');
+  else assert.match($('#coachAdvice').textContent,/power/);
+ }
 });

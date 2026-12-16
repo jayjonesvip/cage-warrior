@@ -240,7 +240,7 @@ test('Open Gym lists the level-ordered roster, excludes self, and freezes select
   const profiles=Array.from({length:30},(_,i)=>({id:'fighter-'+i,handle:'Fighter'+i,level:i+1}));
   const source={network:true,sourceProfileId:'fighter-1',networkHandle:'Fighter1',name:'Fighter1',tier:2,tag:'GRAPPLER',tendency:'grappler',power:12,speed:9,chin:10,cardio:8};
   const state={socialProfileId:'fighter-0',name:'Fighter0',roster:[source]};
-  const context={combatStatsPending:()=>false,closeSparScout:()=>{},state,currentFighterList:()=>({fighters:profiles}),networkOpponentFromProfile:p=>({...source,sourceProfileId:p.id,networkHandle:p.handle,tier:p.level}),structuredClone,$:()=>({open:true}),saveState:()=>{},renderOpenGym:()=>{},sfx:{tap:()=>{}}};
+  const context={pendingPracticePlan:null,selectTraining:mode=>assert.equal(mode,'spar'),combatStatsPending:()=>false,closeSparScout:()=>{},state,currentFighterList:()=>({fighters:profiles}),networkOpponentFromProfile:p=>({...source,sourceProfileId:p.id,networkHandle:p.handle,tier:p.level}),structuredClone,$:()=>({open:true}),saveState:()=>{},renderOpenGym:()=>{},sfx:{tap:()=>{}}};
   vm.createContext(context);
   const targets=game.slice(game.indexOf('  function sparringTargets('),game.indexOf('  function sparPlanAdvice('));
   const select=game.slice(game.indexOf('  function selectSparTarget('),game.indexOf('  function selectSparSetting('));
@@ -254,6 +254,16 @@ test('Open Gym lists the level-ordered roster, excludes self, and freezes select
   vm.runInContext('selectSparTarget("fighter-1")',context);
   source.power=99;
   assert.equal(vm.runInContext('sparringSnapshot.opponent.power',context),12);
+  const saved={pace:'slow',offense:'conservative',tactics:'adapt'};
+  state.fightPlanPreference={...saved};
+  const practice={pace:'fast',offense:'aggressive',tactics:'stick'};
+  context.pendingPracticePlan=practice;
+  context.selectSparTarget('missing');
+  assert.equal(state.sparringPlan,undefined);
+  context.selectSparTarget('fighter-1');
+  assert.deepEqual(state.sparringPlan,practice);
+  assert.deepEqual(state.fightPlanPreference,saved);
+  assert.equal(context.pendingPracticePlan,null);
   vm.runInContext('sparringSession={};selectSparTarget("fighter-2")',context);
   assert.equal(state.sparringTarget,'fighter-1');
   profiles.length=0;

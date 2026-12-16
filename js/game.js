@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.228';
+  const ICON_ASSET_VERSION = '2.7.229';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -747,6 +747,7 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
     const ready=!!(state.fighterStyle&&state.fighterCity&&state.fighterAvatar&&validFighterAllocation(state.fighterBaseStats)),installed=state.installDetected||!!globalThis.CAGE_PWA?.isInstalled?.(),cta=$('#homeInstallCta'),button=$('#installGameBtn');
     cta.hidden=!ready||installed;button.hidden=!ready||installed;
   }
+  let pendingPracticePlan=null;
   function selectTraining(mode){
     const spar=mode==='spar';
     $('#trainingRoom').hidden=spar;
@@ -755,6 +756,9 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
     if(!spar)$('#trainingScroll').scrollTop=0;
     else $('.open-gym-scroll').scrollTop=0;
   }
+  function trainingStats(){
+    return Object.fromEntries(['power','speed','chin','cardio'].map(key=>[key,effectiveStat(key)]));
+  }
   function renderAttributeAssignment(){
     const points=state.attributePoints,available=points>0;
     const balance=points+' '+(points===1?'point':'points');
@@ -762,14 +766,27 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
     badge.hidden=!available;
     badge.textContent=String(points);
     $('.navbtn[data-nav="gym"]').setAttribute('aria-label',available?'Train, '+balance+' available':'Train');
+    $('#pointBalance').hidden=!available;
     $('#pointBalance').textContent=balance;
-    const stats=Object.fromEntries(['power','speed','chin','cardio'].map(key=>[key,effectiveStat(key)]));
+    $('[data-training="improve"]').textContent=available?'Improve':'Fight prep';
+    $('#trainingTitle').textContent=available?'Improve your fighter':'Your next game plan';
+    $('[data-attribute-assignment]').hidden=!available;
+    $('#fightPrep').hidden=available;
+    const stats=trainingStats();
+    if(!available){
+      const {line,plan}=globalThis.CAGE_FIGHT_HISTORY.coachPrep(state.fightHistory,stats);
+      $('#coachAdvice').textContent=line;
+      $('#prepPace').textContent=plan.pace==='slow'?'Measured':'High output';
+      $('#prepOffense').textContent=plan.offense==='conservative'?'Disciplined':'Pressure';
+      $('#prepTactics').textContent=plan.tactics==='stick'?'Stick to style':'Adapt';
+      return;
+    }
     const advice=globalThis.CAGE_FIGHT_HISTORY.coachAdvice(state.fightHistory,stats);
     const label=key=>key[0].toUpperCase()+key.slice(1);
     $('#coachAdvice').textContent=advice.line;
     $('#trainingSummary').textContent=advice.balanced?'All four attributes are even':
       `Highest · ${label(advice.strongest)} ${stats[advice.strongest]}  /  Lowest · ${label(advice.weakest)} ${stats[advice.weakest]}`;
-    $('#upgradeHint').textContent=available?'Each +1 spends one point permanently. You can save points for later.':'Win a qualifying fight to earn more points.';
+    $('#upgradeHint').textContent='Each +1 spends one point permanently. You can save points for later.';
     $$('[data-assign-attribute]').forEach(button=>{
       const key=button.dataset.assignAttribute,card=button.closest('.attribute-assignment-stat');
       const base=state.stats[key],style=currentStyle()?.stats[key]||0,gear=stats[key]-base-style;
@@ -780,7 +797,6 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
       card.querySelector('[data-attribute-breakdown]').textContent=parts.join(' · ');
       card.classList.toggle('coach-pick',key===advice.key);
       button.setAttribute('aria-label','Add one permanent '+label(key)+' point'+(key===advice.key?' (Coach Vega’s pick)':''));
-      button.disabled=!available;
     });
   }
   function renderPostFightTutorial(win){
@@ -793,7 +809,12 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
     trackEvent('attribute_point_assigned',{attribute,points_remaining:state.attributePoints,new_value:state.stats[attribute]});
     sfx.level();
     updateUI();
-    $('#upgradeHint').textContent=`+1 ${attribute.toUpperCase()} saved. ${state.attributePoints} ${state.attributePoints===1?'point':'points'} remaining.`;
+    const saved=`+1 ${attribute.toUpperCase()} saved`;
+    if(!state.attributePoints){
+      selectTraining('improve');
+      $('[data-training="improve"]').focus({preventScroll:true});
+      toast(saved,'#83e8b2');
+    }else $('#upgradeHint').textContent=`${saved}. ${state.attributePoints} ${state.attributePoints===1?'point':'points'} remaining.`;
   }
   function prepareCareerBuilder(){
     if(state.nameLocked)return;
@@ -1279,8 +1300,18 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   function plannedStyleForRound(sim,round){const signature=state.fighterStyle||'striker';return sim.gamePlan?.tactics==='adapt'&&round>1?responsePlanId(sim.o.tendency):signature}
   function adaptationModifier(sim,round){if(sim.gamePlan?.tactics!=='adapt'||round===1)return 0;const focus=Number(sim.focus)||80,execution=focus>=95?.04:focus>=85?.02:focus>=70?0:focus>=60?-.04:-.08;return execution+(round===2?-.025:0)}
   function assessFightPlan(sim=fight,adaptationScale=.5){return LOGIC.fightPlanAssessment({player:sim?.player,opponent:sim?.opp,plan:sim?.gamePlan,fighterStyle:state.fighterStyle,opponentStyle:sim?.o?.tendency,focus:sim?.focus,adaptationScale})}
+  function practiceCoachPlan(){
+    if(sparringSession||state.attributePoints>0)return;
+    const stats=trainingStats();
+    pendingPracticePlan=globalThis.CAGE_FIGHT_HISTORY.coachPrep(state.fightHistory,stats).plan;
+    openSparScout();
+  }
   function openSparScout(){if(sparringSession)return;$('#sparScoutSearch').value='';renderOpenGym();$('#sparScoutModal').classList.add('open');$('#sparScoutModal').setAttribute('aria-hidden','false');$('#sparTargetChoices').scrollTop=0;requestAnimationFrame(()=>$('#sparScoutSearch').focus())}
-  function closeSparScout(){$('#sparScoutModal').classList.remove('open');$('#sparScoutModal').setAttribute('aria-hidden','true');$('#sparFighterPicker').focus()}
+  function closeSparScout(){
+    const cancelled=!!pendingPracticePlan;
+    pendingPracticePlan=null;
+    $('#sparScoutModal').classList.remove('open');$('#sparScoutModal').setAttribute('aria-hidden','true');$(cancelled?'#practicePlan':'#sparFighterPicker').focus();
+  }
   function sparringTargets(){
     return currentFighterList().fighters.flatMap((profile,index)=>{
       if(profile.id===state.socialProfileId||String(profile.handle||'').toLowerCase()===String(state.name||'').toLowerCase())return [];
@@ -1312,11 +1343,23 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     $('#gymReport').hidden=!state.lastSparringReport;
     const report=state.lastSparringReport,date=$('#sparReportDate'),output=$('#sparReport');if(!report){date.textContent='AWAITING SESSION';output.innerHTML='<div class="spar-report-empty">CHOOSE A FIGHTER AND RUN YOUR FIRST SCOUT SPAR</div>';return}date.textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(report.createdAt)).toUpperCase();const gradeClass=report.grade==='D'?'exposed':report.grade==='C'?'even':'';output.innerHTML=`<article class="spar-report-card"><header class="spar-report-head"><img class="spar-coach-avatar" src="assets/icons/coach-vega.png?v=${ICON_ASSET_VERSION}" alt="Coach Vega"><span><small class="spar-coach-label">COACH VEGA</small><b>${escapeHtml(report.headline)}</b><small>VS ${escapeHtml(report.opponent)} · ${escapeHtml(report.opponentMeta)}</small></span><strong class="spar-grade ${gradeClass}" aria-label="Scout grade ${report.grade}">${report.grade}</strong></header><div class="spar-report-body">${report.recognition?`<p class="spar-coach-recognition">${escapeHtml(report.recognition)}</p>`:''}<p>This is a coaching read, not an official result. The tape stays here until your next session.</p><div class="spar-report-grid"><div class="spar-report-note"><small>ATTRIBUTE PRIORITY · ${escapeHtml(report.attribute)}</small><b>${escapeHtml(report.attributeAdvice)}</b></div><div class="spar-report-note"><small>PLAN ADVICE</small><b>${escapeHtml(report.planAdvice)}</b></div></div></div></article>`;
   }
-  function selectSparTarget(id){if(sparringSession)return;const target=sparringTargets().find(choice=>choice.id===id);if(!target)return;if(state.lastSparringReport?.target===id&&!sparPlanReady){sparringSnapshot=structuredClone(target);state.sparringTarget=id;prepareSparRematch();closeSparScout();saveState();return}sparringSnapshot=structuredClone(target);sparPlanReady=true;state.sparringTarget=id;closeSparScout();saveState();renderOpenGym();sfx.tap()}
+  function selectSparTarget(id){
+    if(sparringSession)return;
+    const target=sparringTargets().find(choice=>choice.id===id);
+    if(!target)return;
+    if(pendingPracticePlan){
+      state.sparringPlan=pendingPracticePlan;
+      pendingPracticePlan=null;
+      selectTraining('spar');
+    }
+    sparringSnapshot=structuredClone(target);sparPlanReady=true;state.sparringTarget=id;
+    closeSparScout();saveState();renderOpenGym();sfx.tap();
+  }
   function selectSparSetting(setting,value){const allowed={pace:['slow','fast'],offense:['conservative','aggressive'],tactics:['stick','adapt']};if(sparringSession||!sparPlanReady||!sparringSnapshot||!allowed[setting]?.includes(value))return;state.sparringPlan[setting]=value;saveState();renderOpenGym();sfx.tap()}
   function prepareSparRematch(){if(sparringSession||!sparringSnapshot||state.lastSparringReport?.target!==sparringSnapshot.id)return;sparPlanReady=true;renderOpenGym();sfx.tap()}
   function renderSparringProgress(){
     const session=sparringSession,active=!!session;
+    $('#practicePlan').disabled=active;
     $('#sparSession').hidden=!active;$('#startSparBtn').disabled=active||!sparringSnapshot||!sparPlanReady;$('#startSparBtn').textContent=active?'SPARRING IN PROGRESS…':'START ONE-ROUND SPAR';
     $$('[data-spar-target], #sparFighterPicker').forEach(button=>button.disabled=active);
     $$('[data-spar-setting]').forEach(button=>button.disabled=active||!sparringSnapshot||!sparPlanReady);
@@ -2029,7 +2072,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.228" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.229" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2327,6 +2370,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   window.addEventListener('online',()=>{if(identityRetryable&&!identityPending&&!state.nameLocked)lockFighterIdentity()});
   $('#dailyBtn').addEventListener('click',claimDaily);$('#dropRevealBtn').addEventListener('click',revealDropClaim);$('#dropCloseBtn').addEventListener('click',closeDropClaim);$('#resultContinueBtn').addEventListener('click',()=>{sfx.tap();showResultStage('rewards')});$('#continueBtn').addEventListener('click',()=>closeResult());
   $('#spendPointsBtn').addEventListener('click',()=>closeResult('gym'));
+  $('#practicePlan').addEventListener('click',practiceCoachPlan);
   $('#trainNextFight').addEventListener('click',()=>navTo('fight'));
   $('#levelUpContinue').addEventListener('click',closeLevelUp);
   $('#opponentProfileModal').addEventListener('click',event=>{if(event.target===$('#opponentProfileModal'))closeFightPreview()});

@@ -58,11 +58,45 @@
     return latest?Math.max(0,latest+24*60*60*1000-now):0;
   }
   // The log records outcomes, not strike totals or stamina at the bell.
+  function recentBouts(entries){
+    return entries.filter(b=>['ko','sub','dec'].includes(finishCategory(b.method))).slice(-3);
+  }
+  function coachPrep(entries,stats){
+    const bouts=recentBouts(entries),last=bouts.at(-1);
+    const losses=bouts.filter(b=>!b.won);
+    const lastMethod=finishCategory(last?.method);
+    const problem=method=>losses.filter(b=>finishCategory(b.method)===method).length>=2;
+    const prep=(line,pace,offense,tactics)=>({line,plan:{pace,offense,tactics}});
+    const repeat=['ko','sub','dec'].find(problem);
+    const concern=repeat||(!last?.won&&lastMethod);
+    if(concern==='ko'){
+      return prep('You’ve been stopped by strikes. Slow the pace and stay disciplined. See if you can get through a round taking fewer risks.','slow','conservative','adapt');
+    }
+    if(concern==='sub'){
+      return prep('Let’s work on that submission loss. Stay disciplined and try adapting your style when the matchup changes.','slow','conservative','adapt');
+    }
+    if(last?.comeback||(!repeat&&losses.filter(b=>b.round===3).length>=2)){
+      return prep(last?.comeback?'That comeback took work. Start at a measured pace and save some gas for the finish.':'We’ve lost ground late. Try a measured pace so you can keep up the pressure through round three.','slow','aggressive','stick');
+    }
+    const fast=stats.cardio>=stats.power&&stats.cardio>=stats.speed;
+    if(concern==='dec'){
+      return fast?prep('We came up short on the cards. You’ve got the cardio to test a higher output and keep the pressure on.','fast','aggressive','adapt')
+        :prep('We came up short on the cards. Try more pressure on offense while keeping a measured pace.','slow','aggressive','adapt');
+    }
+    if(lastMethod==='ko'){
+      return prep(`You stopped ${last.opponent||'your last opponent'} with strikes. Keep that pressure, but pick your moments so you don’t burn out.`,'slow','aggressive','stick');
+    }
+    if(lastMethod==='sub'){
+      return prep('That submission worked. Stick to your style and test a disciplined approach while you look for another opening.','slow','conservative','stick');
+    }
+    if(fast)return prep('Your cardio can support a faster pace. Try a higher output and see if you can keep your offense disciplined.','fast','conservative','stick');
+    return prep('Let’s start with a measured pace. Stay disciplined and see how well your usual style holds up for a round.','slow','conservative','stick');
+  }
   function coachAdvice(entries,stats){
     const keys=['power','speed','chin','cardio'];
     const ordered=keys.slice().sort((a,b)=>stats[b]-stats[a]);
     const strongest=ordered[0],weakest=ordered.at(-1);
-    const recent=entries.filter(b=>['ko','sub','dec'].includes(finishCategory(b.method))).slice(-3);
+    const recent=recentBouts(entries);
     const losses=recent.filter(b=>!b.won);
     const lossCount=method=>losses.filter(b=>finishCategory(b.method)===method).length;
     const submissionPick=stats.speed<stats.cardio?'speed':'cardio';
@@ -101,5 +135,5 @@
     }
     return donut('WIN / LOSS',total?Math.round(wins/total*100)+'%':'—','WIN RATE',[['W',wins,'#70bf99'],['L',total-wins,'#bb6878']])+donut('WIN METHODS',wins,'WINS',[['KO',finishes.ko,'#62cbea'],['SUB',finishes.sub,'#ad93d2'],['DEC',finishes.dec,'#c5a25c'],...(finishes.other?[['OTHER',finishes.other,'#a5b2bf']]:[])]);
   }
-  const api={coachAdvice,rematchRemaining,finishCategory,finishStats,normalize,append,breakdown,recentResults,charts,LIMIT};root.CAGE_FIGHT_HISTORY=api;if(typeof module==='object')module.exports=api;
+  const api={coachPrep,coachAdvice,rematchRemaining,finishCategory,finishStats,normalize,append,breakdown,recentResults,charts,LIMIT};root.CAGE_FIGHT_HISTORY=api;if(typeof module==='object')module.exports=api;
 })(globalThis);
