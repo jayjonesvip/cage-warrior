@@ -20,7 +20,7 @@ test('first pack tracks a visible new-player offer once and deduplicates career 
  h.feature.enter({entryPoint:'first_pack'});h.feature.enter({entryPoint:'first_pack'});
  assert.equal(h.events.filter(e=>e.name==='landing_first_pack_clicked').length,1);
  assert.equal(h.events.filter(e=>e.name==='landing_enter').length,1);
- assert.equal(h.$('#landingFirstPackBtn').disabled,true);assert.ok(disconnected>0);
+ assert.equal(h.$('#landingEnterBtn').disabled,true);assert.ok(disconnected>0);
 });
 test('returning careers and automatically resumed builds do not advertise or track the first pack',()=>{
  for(const state of [{nameLocked:true,fighterCity:'boston',fighterStyle:'striker',fighterAvatar:'fighter-01'},{fighterCity:'boston'}]){

@@ -99,7 +99,7 @@ test('Cage Feed audience sits inside its two-line card header',()=>{
 });
 
 test('Home progression heading is concise and content cannot widen its scroll area',()=>{
-  assert.match(html,/career-progression-heading"><b>CAREER PROGRESSION<\/b><\/div>/);
+  assert.match(html,/career-progression-heading"><b>Career progress<\/b><\/summary>/);
   assert.match(styles,/\.home-career-scroll\{[^}]*min-width:0;max-width:100%;overflow-x:hidden/);
   assert.match(styles,/\.home-career-scroll \.home-profile-section-heading\{[^}]*flex-wrap:wrap;white-space:normal/);
 });
@@ -223,7 +223,7 @@ test('the five primary screens include the persistent Open Gym page',()=>{
 test('Open Gym runs reward-free scouting and persists the latest report',()=>{
   assert.match(html,/id="sparScoutModal"[\s\S]*role="dialog"[\s\S]*id="sparTargetChoices"[\s\S]*id="sparScoutClose"/);
   assert.doesNotMatch(html,/<details[^>]*id="sparFighterPicker"/);
-  assert.match(html,/<button class="spar-fighter-picker" id="sparFighterPicker"[^>]*>SELECT SPARRING CLONE<\/button>/);
+  assert.match(html,/<button class="spar-fighter-picker" id="sparFighterPicker"[^>]*>Choose a fighter<\/button>/);
   assert.match(styles,/\.spar-fighter-picker\{[^}]*min-height:44px[^}]*border:1px solid/);
   assert.match(game,/sparFighterPicker'\).addEventListener\('click',openSparScout\)/);
   assert.match(game,/e.key==='Escape'.*closeSparScout\(\)/);
@@ -454,30 +454,22 @@ test('Energy uses eight discrete pips while Health remains a smooth vitality bar
   assert.match(styles,/\.health-hud \.hud-meter i[\s\S]*?#3fae5c,#5cc978/);
 });
 
-test('Fight and first-win rewards share the permanent Attribute Point controls',()=>{
-  assert.equal((html.match(/data-attribute-assignment/g)||[]).length,2);
-  for(const stat of ['power','speed','chin','cardio'])assert.equal((html.match(new RegExp(`data-assign-attribute="${stat}"`,'g'))||[]).length,2,stat);
-  assert.match(html,/data-screen="fight"[\s\S]*?fight-attribute-assignment[\s\S]*?opponent-roster fight-ladder/);
-  assert.match(html,/data-attribute-effective/);
-  assert.match(html,/data-attribute-breakdown/);
-  assert.match(html,/data-attribute-toggle[^>]*aria-expanded="false"/);
-  assert.match(html,/data-attribute-body hidden/);
-  assert.match(html,/class="attribute-point-badge" data-attribute-points/);
-  assert.match(html,/data-attribute-subtitle/);
-  assert.match(styles,/\.attribute-assignment-stat button\{appearance:none/);
-  assert.match(styles,/\.attribute-point-badge\{[^}]*background:#22c55e;[^}]*color:#052e13/);
-  assert.match(styles,/\.attribute-assignment-stat button\{[^}]*border-radius:50%;background:#22c55e;color:#052e13/);
-  assert.match(styles,/\.attribute-assignment-stat:nth-child\(1\) b\{color:var\(--attribute-power\)\}/);
-  assert.match(styles,/\.attribute-assignment-stat:nth-child\(2\) b\{color:var\(--attribute-speed\)\}/);
-  assert.match(styles,/\.attribute-assignment-stat:nth-child\(3\) b\{color:var\(--attribute-chin\)\}/);
-  assert.match(styles,/\.attribute-assignment-stat:nth-child\(4\) b\{color:var\(--attribute-cardio\)\}/);
-  assert.match(game,/attributeAssignmentExpanded = false/);
-  assert.match(game,/toggleAttributeAssignment/);
-  assert.match(game,/subtitle\.textContent=attributeAssignmentExpanded\?'Choose one permanent upgrade'/);
-  assert.match(game,/effective=effectiveStat\(key\)/);
-  assert.match(game,/bonus\?`\$\{base\} BASE · \+\$\{bonus\} GEAR`/);
-  assert.match(html,/result-attribute-assignment[^>]*data-first-win-assignment/);
-  assert.doesNotMatch(game,/save it for Home/);
+test('Train owns the permanent upgrades while Fight and victory results link to the next action',()=>{
+  const train=html.slice(html.indexOf('data-screen="gym"'),html.indexOf('data-screen="gear"'));
+  assert.equal((html.match(/data-attribute-assignment/g)||[]).length,1);
+  for(const stat of ['power','speed','chin','cardio']){
+    const selector=new RegExp(`data-assign-attribute="${stat}"`,'g');
+    assert.equal((train.match(selector)||[]).length,1);
+    assert.equal((html.match(selector)||[]).length,1);
+  }
+  assert.match(train,/data-training="improve"[\s\S]*data-training="spar"/);
+  assert.match(train,/id="coachAdvice"[\s\S]*data-attribute-effective[\s\S]*data-attribute-breakdown/);
+  assert.match(game,/gear=stats\[key\]-base-style/);
+  assert.match(game,/CAGE_FIGHT_HISTORY\.coachAdvice\(state.fightHistory,stats\)/);
+  assert.doesNotMatch(game,/firstWinUpgradePending|debut\??\.upgrade/);
+  assert.match(html,/id="spendPointsBtn" hidden>Spend Attribute Points/);
+  assert.match(game,/spendPointsBtn'\)\.addEventListener\('click',\(\)=>closeResult\('gym'\)/);
+  assert.match(game,/trainNextFight'\)\.addEventListener\('click',\(\)=>navTo\('fight'\)/);
   assert.match(game,/assignAttributePoint/);
   assert.match(game,/awardVictoryAttributePoint/);
   assert.match(game,/saveState\(\)/);
@@ -705,7 +697,7 @@ test('Home presents Career Progression in XP, Aura, Sponsor, Victory Pack, and D
   const heatIndex=html.indexOf('id="dailyFightBonusMeter"');
   const heroIndex=html.indexOf('<div class="hero career-after-setup fighter-profile-visual fighter-profile-with-chart">');
   assert.ok(heroIndex>=0&&xpIndex>=0&&auraIndex>xpIndex&&sponsorIndex>auraIndex&&packIndex>sponsorIndex&&heatIndex>packIndex);
-  assert.match(html,/class="page-subhead home-profile-section-heading career-progression-heading"><b>CAREER PROGRESSION<\/b>/);
+  assert.match(html,/class="page-subhead home-profile-section-heading career-progression-heading"><b>Career progress<\/b>/);
   assert.match(html,/id="careerAuraTrack"[^>]*role="progressbar"/);
   assert.match(html,/id="careerAuraProgress"/);
   assert.match(html,/id="careerXpTrack"[^>]*role="progressbar"/);
@@ -723,14 +715,14 @@ test('Home presents Career Progression in XP, Aura, Sponsor, Victory Pack, and D
 
 test('Home uses one fixed Fighter Profile card with section headers, internal scroll, and coach footer',()=>{
   assert.match(html,/class="card build-card home-career-card page-card" id="careerGameContent"/);
-  assert.match(html,/class="card-title career-after-setup fighter-profile-header"><span class="page-title-copy"><b id="homeProfileName">ROOKIE<\/b>/);
-  assert.match(html,/class="home-profile-meta"><span id="cageStatus">/);
+  assert.match(html,/<header class="topbar">[\s\S]*id="fighterName"[\s\S]*id="homeNickname"[\s\S]*id="rankText"/);
+  assert.doesNotMatch(html,/id="homeProfileName"/);
   assert.doesNotMatch(html,/<div class="rank-chip">/);
-  assert.match(html,/id="careerIdentityCard">\s*<div class="page-subhead-section">\s*<div class="page-subhead home-profile-section-heading"><b>CAREER IDENTITY<\/b><span>CAREER DETAILS<\/span><\/div>/);
+  assert.match(html,/id="careerIdentityCard">\s*<details class="page-subhead-section">\s*<summary [^>]+><b>Fighter details/);
   assert.match(html,/class="career-strip career-identity-grid"[\s\S]*id="careerFollowersText"[\s\S]*id="careerAttributeTotal"/);
   assert.match(game,/\$\('#careerAttributeTotal'\)\.textContent=.*effectiveStat\(key\)/);
   assert.match(styles,/#careerIdentityCard \.career-identity-grid \.career-token:last-child\{grid-column:auto\}/);
-  assert.match(html,/id="homeFightSkin"><div class="page-subhead home-profile-section-heading"><b>FIGHT SKIN<\/b><span>AURA · AUTOMATIC<\/span><\/div>/);
+  assert.match(html,/<details [^>]*id="homeFightSkin"><summary [^>]+><b>Fight kit &amp; entrance music/);
   assert.match(styles,/\.page-subhead,\.home-profile-section-heading\{[^}]*display:flex[^}]*white-space:nowrap/);
   assert.match(styles,/#app:not\(\.career-setup\) \.screen\[data-screen="home"\] #careerGameContent\{display:flex!important;gap:0\}/);
   assert.match(styles,/\.home-career-scroll\{display:flex;flex-direction:column[;}]/);
@@ -912,12 +904,10 @@ test('mobile navigation and attribute grids avoid horizontal scrolling',()=>{
   assert.match(styles,/\.bottomnav\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(styles,/\.attribute-assignment-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(styles,/@media \(max-width:699px\)\{\.attribute-assignment-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(styles,/\.fight-attribute-assignment\{padding:0;border-color:#22c55e;background:#111c2e/);
-  assert.equal((html.match(/data-attribute-point-dot/g)||[]).length,1);
-  assert.doesNotMatch(html,/data-nav="gear"[^>]*>[\s\S]*?data-attribute-point-dot[\s\S]*?<\/button>/);
-  assert.match(styles,/\.navbtn\.attribute-ready\[data-nav="fight"\]/);
-  assert.match(game,/fightNav\.classList\.toggle\('attribute-ready',available\)/);
-  assert.match(game,/\$\$\('\[data-attribute-point-dot\]'\)\.forEach\(dot=>\{dot\.hidden=!available\}\)/);
+  assert.match(html,/data-nav="gym".*id="trainBadge".*Train<\/button>/);
+  assert.doesNotMatch(html,/fight-attribute-assignment|data-attribute-point-dot/);
+  assert.match(game,/badge\.hidden=!available/);
+  assert.match(game,/badge\.textContent=String\(points\)/);
   assert.match(styles,/@media \(max-width:340px\)/);
 });
 
@@ -1192,7 +1182,7 @@ test('full-height page cards share navigation spacing and keep scrolling interna
   assert.match(styles,/#app:has\(\.resource-hud\.is-stuck\) \.bottomnav\{top:0\}/);
   assert.match(styles,/\.page-card\{display:flex;flex:1 1 0;[^}]*margin-bottom:0/);
   assert.match(styles,/#app:not\(\.career-setup\) \.screen\.active\{display:flex;height:calc\(100dvh - 230px - var\(--safe-top\) - var\(--safe-bottom\)\);min-height:0;flex-direction:column;overflow:hidden;padding-bottom:10px\}/);
-  assert.match(styles,/\.screen\[data-screen="gear"\] :is\(#gearDropOffer,#dailyDropResetClock\),\.screen\[data-screen="fight"\] :is\(#fightResetClock,\.fight-attribute-assignment\)\{flex:0 0 auto\}/);
+  assert.match(styles,/\.screen\[data-screen="gear"\] :is\(#gearDropOffer,#dailyDropResetClock\),\.screen\[data-screen="fight"\] #fightResetClock\{flex:0 0 auto\}/);
   assert.match(styles,/@media \(min-width:1100px\)\{#app:not\(\.career-setup\) \.screen\.active\{height:calc\(100dvh - 150px - var\(--safe-top\)\);padding-bottom:40px\}/);
   assert.match(styles,/\.page-scroll\{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none\}/);
   assert.match(html,/class="page-footer gear-card-footer"/);
@@ -1202,7 +1192,7 @@ test('full-height page cards share navigation spacing and keep scrolling interna
   assert.match(styles,/\.page-footer,\.home-coach-footer,\.gear-card-footer,\.fight-ladder-footer,\.feed-action-dock\{height:64px;flex:0 0 64px;/);
 });
 
-test('Home, Fight, Gym, Gear, and Feed reuse the same page shell classes',()=>{
+test('Home, Fight, Train, Gear, and Feed reuse the same page shell classes',()=>{
   for(const token of ['home-career-card page-card','page-card feed-page-card','fight-ladder page-card','page-card open-gym-card','page-card gear-page-card'])assert.match(html,new RegExp(token));
   for(const token of ['page-scroll home-career-scroll','page-scroll feed-list','page-scroll" id="opponentList"','page-scroll open-gym-scroll','page-scroll gear-card-scroll'])assert.match(html,new RegExp(token));
   assert.match(html,/id="gearCardHeader"><span class="page-title-copy"><b id="gearCategoryTitle">/);
@@ -1256,7 +1246,7 @@ test('Combat loadout uses training gear instead of fight apparel',()=>{
 });
 
 test('Aura fight skins appear on Home and stay outside perks and drops',()=>{
-  assert.match(html,/id="homeFightSkin"[\s\S]*AURA · AUTOMATIC[\s\S]*id="homeFightSkinGloves"[\s\S]*id="homeFightSkinWraps"[\s\S]*id="homeFightSkinMouthguard"[\s\S]*id="homeFightSkinShorts"/);
+  assert.match(html,/id="homeFightSkin"[\s\S]*Fight kit &amp; entrance music[\s\S]*id="homeFightSkinGloves"[\s\S]*id="homeFightSkinWraps"[\s\S]*id="homeFightSkinMouthguard"[\s\S]*id="homeFightSkinShorts"/);
   assert.match(styles,/\.home-fight-skin\{[^}]*--fight-skin-accent/);
   assert.match(styles,/\.home-fight-skin-display\{[^}]*display:grid/);
   const skinStart=definitions.indexOf('const auraFightSkins');
@@ -1299,7 +1289,7 @@ test('Fight uses one clickable ranking ladder with visible matchup rewards',()=>
   assert.match(styles,/\.page-scroll\{[^}]*overflow-y:auto/);
   assert.match(html,/fight-ladder-footer[^>]*>Roster wins: 1 Attribute Point within your tier, 2 above, 0 below/);
   assert.match(game,/PRO \$\{opponent\.wins\}-\$\{opponent\.losses\} · LVL \$\{opponent\.tier\}[\s\S]*?\$\{attributeTotal\} ATTR/);
-  assert.doesNotMatch(html,/data-opponent-filter/);
+  assert.match(html,/id="rosterSearch" type="search"[\s\S]+id="rosterScope"/);
   assert.match(game,/onChampionshipChange:renderOpponents/);
   assert.doesNotMatch(game,/renderFightChampionship|function filteredOpponents|function toggleOpponentCard|data-card-flip/);
   assert.match(game,/LOGIC\.rankedFightTitleMode/);
@@ -1349,7 +1339,7 @@ test('Fight adds two on-level unranked Cage Circuit opponents above rankings',()
   assert.match(game,/\$\{showcaseRows\}\$\{wrapGroup\(contractRows\)\}\$\{wrapGroup\(circuitRows\)\}\$\{rankedRows\}/);
   assert.match(game,/levelBadge=opponent\.network\?\(levelPosition\?`\$\{opponent\.tier\}\.\$\{levelPosition\}`:`L\$\{opponent\.tier\}`\):'N\/A'/);
   assert.match(game,/ON-LEVEL CAGE CIRCUIT/);
-  assert.match(game,/FRESH MATCHUPS · FULL XP · PRO RECORD/);
+  assert.match(game,/ON-LEVEL CAGE CIRCUIT<\/b><span>LEVEL \$\{circuit\[0\].tier\}/);
   assert.match(game,/f\.o\.network\?'ROSTER BOUT':'UNRANKED PRO BOUT'/);
   assert.match(game,/if\(win\)\{[\s\S]*?state\.wins\+\+;state\.winStreak\+\+/);
   assert.match(game,/\}else\{[\s\S]*?state\.losses\+\+;state\.winStreak=0/);
@@ -1539,7 +1529,7 @@ test('service worker caches Open Gym navigation art but not removed activity cod
 
 test('README documents the complete simplified architecture',()=>{
   const readme=read('README.md');
-  for(const token of ['zero below the fighter\'s tier, one in the same tier, and two above it','5 seconds','60 seconds','Attribute Points','Follower-based sponsors','Share Win','Home, Fight, Gym, Gear, and Feed','state version 31','balanced XP curve','1 + floor(Aura / 10)','0.75 payout multiplier','48 hours'])assert.ok(readme.includes(token),token);
+  for(const token of ['zero below the fighter\'s tier, one in the same tier, and two above it','5 seconds','60 seconds','Attribute Points','Follower-based sponsors','Share Win','Home, Fight, Train, Gear, and Feed','state version 31','balanced XP curve','1 + floor(Aura / 10)','0.75 payout multiplier','48 hours'])assert.ok(readme.includes(token),token);
   for(const threshold of ['500','2,500','10,000','30,000','80,000','200,000'])assert.ok(readme.includes(threshold),threshold);
   assert.match(readme,/five percent of current followers/);
   assert.match(readme,/drops to the highest sponsor tier their current follower total still qualifies for/);

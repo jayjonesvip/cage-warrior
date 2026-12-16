@@ -32,45 +32,56 @@ test('first win always selects a personal message even when the random roll woul
  assert.equal(ctx.selectPostFightText({firstCareerWin:true,won:false}),null);
 });
 
-test('result upgrade spends and saves exactly one permanent point and rejects a second click',()=>{
- const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{getAttribute(){return null},focus(){this.focused=true}});return nodes.get(key)};
- let saves=0,updates=0;
- const ctx={$,LOGIC,state:career(),fight:{firstCareerWin:true,firstWinUpgradeRequired:true},saveState:()=>saves++,flashAttributeStats(){},trackEvent(){},sfx:{level(){}},toast(){},updateUI:()=>updates++};
- vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function firstWinUpgradePending('),source.indexOf('  async function shareContent(')),ctx);vm.runInContext(source.slice(source.indexOf('  function assignAttribute('),source.indexOf('  function ensureFighterDraft(')),ctx);
+test('Train saves one permanent point and ignores another click with no balance',()=>{
+ const hint={};let saves=0,updates=0;
+ const ctx={$:()=>hint,LOGIC,state:career(),saveState:()=>saves++,trackEvent(){},sfx:{level(){}},updateUI:()=>updates++};
+ vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function assignAttribute('),source.indexOf('  function prepareCareerBuilder(')),ctx);
  ctx.assignAttribute('power');ctx.assignAttribute('power');
  assert.equal(ctx.state.stats.power,6);assert.equal(ctx.state.attributePoints,0);assert.equal(saves,1);assert.equal(updates,1);
- assert.equal($('#continueBtn').focused,true);assert.match($('#postFightTutorialReward').textContent,/\+1 POWER added/);
+ assert.match(hint.textContent,/\+1 POWER saved/);
  const restored=JSON.parse(JSON.stringify(ctx.state));assert.equal(restored.stats.power,6);assert.equal(restored.attributePoints,0);
 });
 
-function upgradeGateHarness(){
- const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{attrs:{},classList:{toggle(name,on){this[name]=on}},getAttribute(key){return this.attrs[key]},setAttribute(key,value){this.attrs[key]=value},focus(){this.focused=true}});return nodes.get(key)};
- const claim=$('#continueBtn'),choice=$('[data-first-win-assignment] [data-assign-attribute]');
- const ctx={$,LOGIC,state:career(),fight:{firstCareerWin:true,firstWinUpgradeRequired:true},$$:()=>[claim,choice],requestAnimationFrame:fn=>fn(),saveState(){},flashAttributeStats(){},trackEvent(){},sfx:{level(){}},toast(){}};
- ctx.updateUI=()=>ctx.renderFirstWinUpgradeGate();
- vm.createContext(ctx);
- for(const [start,end] of [['  function firstWinUpgradePending(','  async function shareContent('],['  function setRewardClaimReady(','  function resetRewardAnimations('],['  function assignAttribute(','  function ensureFighterDraft('],['  function closeResult(','  function closeDropClaim(']])vm.runInContext(source.slice(source.indexOf(start),source.indexOf(end)),ctx);
- $('#resultRewardsStage').hidden=false;
- return {ctx,$,claim,choice};
-}
-
-test('reward animation enables attribute choices but cannot unlock first-win Claim Rewards',()=>{
- const {ctx,$,claim,choice}=upgradeGateHarness();
- ctx.armResultAction('CLAIM REWARDS');assert.equal(claim.disabled,true);
- ctx.setRewardClaimReady(false);assert.equal(claim.disabled,true);assert.equal(choice.disabled,true);
- ctx.setRewardClaimReady(true);assert.equal(claim.disabled,true);assert.equal(choice.disabled,false);assert.equal(choice.focused,true);
- assert.equal($('#firstWinUpgradeHint').textContent,'Choose an attribute to continue');assert.equal($('#resultRewardsStage').classList['first-win-upgrade-pending'],true);
- ctx.closeResult();assert.equal(ctx.fight.firstWinUpgradeRequired,true);
- ctx.assignAttribute('speed');assert.equal(claim.disabled,false);assert.equal(claim.focused,true);
- assert.equal($('#firstWinUpgradeHint').textContent,'+1 SPEED added');assert.equal($('#resultRewardsStage').classList['first-win-upgrade-pending'],false);assert.equal(ctx.state.stats.speed,6);
- ctx.setRewardClaimReady(true);assert.equal(claim.disabled,false);
+test('both post-win routes wait for rewards and preserve unspent points',()=>{
+ for(const destination of ['gym','fight']){
+  const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{style:{},setAttribute(){},classList:{toggle(){},remove(){}},focus(){}});return nodes.get(key)};
+  const next=$('#continueBtn'),train=$('#spendPointsBtn'),routes=[];
+  const ctx={$,state:career(),fight:{firstCareerWin:true},$$:()=>[next,train],requestAnimationFrame:fn=>fn(),
+   pendingResultDrop:null,stopConfetti(){},clearFightTimers(){},saveState(){},navTo:key=>routes.push(key),showPostFightFollowup(){}};
+  vm.createContext(ctx);
+  for(const [start,end] of [['  function armResultAction(','  async function shareContent('],['  function setRewardClaimReady(','  function resetRewardAnimations('],['  function closeResult(','  function closeDropClaim(']])vm.runInContext(source.slice(source.indexOf(start),source.indexOf(end)),ctx);
+  ctx.armResultAction(true);assert.equal(train.hidden,false);
+  ctx.setRewardClaimReady(false);assert(next.disabled&&train.disabled);ctx.closeResult(destination);assert.deepEqual(routes,[]);
+  ctx.setRewardClaimReady(true);assert(!next.disabled&&!train.disabled);
+  ctx.closeResult(destination);ctx.closeResult(destination);assert.deepEqual(routes,[destination]);
+  assert.equal(ctx.state.attributePoints,1);
+  ctx.armResultAction(false);assert.equal(train.hidden,true);
+  ctx.state.attributePoints=0;ctx.armResultAction(true);assert.equal(train.hidden,true);
+ }
 });
 
-test('one first-win upgrade is enough even with banked points; later wins and zero-point awards stay claimable',()=>{
- const {ctx,claim}=upgradeGateHarness();
- ctx.state.attributePoints=3;ctx.setRewardClaimReady(true);assert.equal(claim.disabled,true);
- ctx.assignAttribute('chin');assert.equal(ctx.state.attributePoints,2);assert.equal(claim.disabled,false);
- for(const [fight,points] of [[{firstCareerWin:false,firstWinUpgradeRequired:false},4],[{firstCareerWin:true,firstWinUpgradeRequired:false},1],[{firstCareerWin:true,firstWinUpgradeRequired:true},0],[null,2]]){
-  ctx.fight=fight;ctx.state.attributePoints=points;ctx.setRewardClaimReady(true);assert.equal(claim.disabled,false);
- }
+const {coachAdvice}=require('../js/fight-history.js');
+const stats={power:14,speed:10,chin:10,cardio:9};
+const loss=(method,round=1)=>({method,round,won:false});
+const win=method=>({method,won:true,opponent:'Rival'});
+test('Vega recognizes repeated losses and ignores forfeits and older fights',()=>{
+ const recent=[loss('TKO'),win('DECISION'),loss('KO'),loss('FORFEIT')];
+ const advice=coachAdvice(recent,stats);
+ assert.equal(advice.key,'chin');
+ assert.match(advice.line,/two of your last three fights by knockout/);
+ assert.equal(advice.strongest,'power');assert.equal(advice.weakest,'cardio');
+ assert.equal(coachAdvice([...recent,win('TKO')],stats).key,'power');
+ assert.equal(coachAdvice([loss('SPLIT DECISION',3),loss('DECISION',3)],stats).key,'speed');
+ assert.equal(coachAdvice([loss('KO',3),loss('SUBMISSION',3)],stats).key,'cardio');
+});
+test('Vega adapts to submission defense, latest wins and missing history without changing the build',()=>{
+ const subs=[loss('SUBMISSION'),loss('SUBMISSION')];
+ assert.equal(coachAdvice(subs,stats).key,'cardio');
+ assert.equal(coachAdvice(subs,{...stats,speed:7}).key,'speed');
+ assert.equal(coachAdvice([win('KO')],stats).key,'power');
+ assert.match(coachAdvice([win('SUBMISSION')],stats).line,/Rival/);
+ assert.equal(coachAdvice([{...win('KO'),comeback:true}],stats).key,'cardio');
+ assert.equal(coachAdvice([loss('UNKNOWN')],stats).key,'cardio');
+ assert.equal(coachAdvice([],career().stats).balanced,true);
+ assert.deepEqual(stats,{power:14,speed:10,chin:10,cardio:9});
 });

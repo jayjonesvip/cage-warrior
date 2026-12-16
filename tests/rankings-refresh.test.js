@@ -33,8 +33,8 @@ test('fight rankings hide unsynced fighters and restore them after sync in their
  const waiting={key:'waiting',network:true,statsReady:false,worldRank:2,tier:10,attributeTotal:40},ready={key:'ready',network:true,statsReady:true,worldRank:5,tier:5,attributeTotal:30};
  const ctx={$,LOGIC,highestRosterLevel:()=>20,opponents:[waiting,ready],resetFightListPending:false,visibleFightRankingCount:30,DAILY_FIGHT_LIMIT:12,refreshOpponents(){},renderFirstWinNextFight(){},sessionsLeft:()=>12,currentFighterList:()=>({fighters:[waiting,ready],profile:null,position:0}),combatStatsPending:o=>!o.statsReady,setLimitBadge(){},renderFightLadderRow:o=>{shown.push(o.worldRank);return `<button>${o.key}</button>`}};
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function renderOpponents('),source.indexOf('  function resetFightListScroll(')),ctx);
- ctx.renderOpponents();assert.deepEqual(shown,[5]);assert.doesNotMatch($('#opponentList').innerHTML,/>waiting</);assert.match($('#rosterSummary').textContent,/1 FIGHTERS/);
- waiting.statsReady=true;shown.length=0;ctx.renderOpponents();assert.deepEqual(shown,[2,5]);assert.match($('#opponentList').innerHTML,/>waiting</);assert.match($('#rosterSummary').textContent,/2 FIGHTERS/);
+ ctx.renderOpponents();assert.deepEqual(shown,[5]);assert.doesNotMatch($('#rosterRows').innerHTML,/>waiting</);assert.match($('#rosterSummary').textContent,/1 FIGHTER$/);
+ waiting.statsReady=true;shown.length=0;ctx.renderOpponents();assert.deepEqual(shown,[2,5]);assert.match($('#rosterRows').innerHTML,/>waiting</);assert.match($('#rosterSummary').textContent,/2 FIGHTERS/);
 });
 
 test('champion precedes Circuit and descending named tiers, including the player beyond the loaded window',()=>{
@@ -44,14 +44,39 @@ test('champion precedes Circuit and descending named tiers, including the player
  const ctx={$,LOGIC,highestRosterLevel:()=>20,opponents:[fighter('weak',10,900),fighter('champ',3,30,{isChampion:true}),fighter('strong',10,30),fighter('highest',20,30),{key:'circuit',tier:2}],resetFightListPending:false,visibleFightRankingCount:2,DAILY_FIGHT_LIMIT:12,refreshOpponents(){},renderFirstWinNextFight(){},sessionsLeft:()=>12,currentFighterList:()=>({profile:own,position:5}),combatStatsPending:()=>false,setLimitBadge(){},renderFightLadderRow:(o,fights,position)=>{labels.set(o.key,position);return `<button>${o.key}</button>`},renderPlayerRankingRow:p=>{labels.set('self',p.levelPosition);return '<button>self</button>'}};
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function renderOpponents('),source.indexOf('  function resetFightListScroll(')),ctx);
  ctx.renderOpponents();
- const html=$('#opponentList').innerHTML;
- assert.equal(labels.get('highest'),1);assert.equal(labels.get('strong'),1);assert.equal(labels.get('weak'),2);assert.equal(labels.get('self'),3);assert.equal(labels.get('champ'),0);
+ const html=$('#rosterRows').innerHTML;
+ assert.equal(labels.get('highest'),1);assert.equal(labels.get('strong'),1);assert.equal(labels.has('weak'),false);assert.equal(labels.get('self'),3);assert.equal(labels.get('champ'),0);
  assert.deepEqual([...html.matchAll(/<b>(WORLD CHAMPION|ON-LEVEL CAGE CIRCUIT|[A-Z ]+ · TIER \d+)<\/b>/g)].map(m=>m[1]),['WORLD CHAMPION','ON-LEVEL CAGE CIRCUIT','ELITE · TIER 5','CHALLENGERS · TIER 3']);
  assert.deepEqual([...html.matchAll(/<button>([^<]+)<\/button>/g)].map(m=>m[1]),['champ','circuit','highest','strong','self']);
  assert.doesNotMatch(html,/WORLD RANKINGS|YOUR RANK|LEVEL 3</);
- ctx.visibleFightRankingCount=50;ctx.renderOpponents();
- assert.deepEqual([...$('#opponentList').innerHTML.matchAll(/<button>([^<]+)<\/button>/g)].map(m=>m[1]),['champ','circuit','highest','strong','weak','self']);
+ ctx.visibleFightRankingCount=50;ctx.renderOpponents();assert.equal(labels.get('weak'),2);
+ assert.deepEqual([...$('#rosterRows').innerHTML.matchAll(/<button>([^<]+)<\/button>/g)].map(m=>m[1]),['champ','circuit','highest','strong','weak','self']);
  own.isChampion=true;ctx.opponents=ctx.opponents.filter(p=>p.key!=='champ');ctx.renderOpponents();
- assert.equal($('#opponentList').innerHTML.match(/<button>self<\/button>/g).length,1);
- assert.ok($('#opponentList').innerHTML.indexOf('<button>self')<$('#opponentList').innerHTML.indexOf('<button>circuit'));
+ assert.equal($('#rosterRows').innerHTML.match(/<button>self<\/button>/g).length,1);
+ assert.ok($('#rosterRows').innerHTML.indexOf('<button>self')<$('#rosterRows').innerHTML.indexOf('<button>circuit'));
+});
+
+test('search matches before paging, preserves position and combines with matchup filters',()=>{
+ const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)};
+ const fighters=['Top','First','Rival'].map((name,i)=>({network:true,sourceProfileId:name,networkHandle:name,tier:i===0?20:6,fighterListOrder:i}));
+ const ctx={$,LOGIC,opponents:[...fighters,{name:'Circuit',tier:6}],state:{level:6},highestRosterLevel:()=>20,
+  resetFightListPending:false,visibleFightRankingCount:1,DAILY_FIGHT_LIMIT:12,refreshOpponents(){},renderFirstWinNextFight(){},
+  sessionsLeft:()=>12,currentFighterList:()=>({profile:null,position:0}),combatStatsPending:()=>false,setLimitBadge(){},
+  opponentAvailable:o=>o.networkHandle!=='Rival',renderFightLadderRow:(o,_,rank)=>'<button>'+(o.networkHandle||o.name)+' '+rank+'</button>'};
+ vm.createContext(ctx);
+ vm.runInContext(source.slice(source.indexOf('  function renderOpponents('),source.indexOf('  function resetFightListScroll(')),ctx);
+ function show(scope,query=''){
+  $('#rosterSearch').value=query;$('#rosterScope').value=scope;ctx.renderOpponents();
+  return [...$('#rosterRows').innerHTML.matchAll(/<button>([^<]+)<\/button>/g)].map(m=>m[1]);
+ }
+ assert.deepEqual(show('all',' @rIvAl '),['Rival 2']);
+ assert.deepEqual(show('tier','top'),[]);
+ assert.equal($('#noMatchups').hidden,false);
+ assert.deepEqual(show('tier','rival'),['Rival 2']);
+ assert.equal($('#noMatchups').hidden,true);
+ assert.deepEqual(show('available','rival'),[]);
+ assert.deepEqual(show('circuit'),['Circuit 0']);
+ ctx.sessionsLeft=()=>0;
+ assert.deepEqual(show('available'),[]);
+ assert.deepEqual(show('all'),['Circuit 0','Top 1']);
 });

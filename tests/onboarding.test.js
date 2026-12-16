@@ -24,9 +24,9 @@ test('only a completed local tryout can resume on the contract, and signing cann
   assert.equal(flow.restore(pending,signed).stage,'active');
   for(const stage of ['pack','signed']){
     const saved={stage,choice:'pressure',drop:'gear',upgrade:true};
-    assert.deepEqual(flow.restore(saved,signed),saved);
+    assert.deepEqual(flow.restore(saved,signed),{stage,choice:'pressure',drop:'gear'});
     assert.equal(flow.restore(saved,{...signed,wins:2}).stage,'active');
-    assert.equal(flow.restore(saved,{...signed,attributePoints:0}).upgrade,false);
+    assert.equal(flow.restore(saved,{...signed,attributePoints:0}).upgrade,undefined);
   }
 });
 test('both tryout choices produce matching results on screen and in the saved fight history',()=>{

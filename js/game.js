@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.226';
+  const ICON_ASSET_VERSION = '2.7.228';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -98,7 +98,6 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   const FIGHT_RANKING_BATCH_SIZE=50;
   let visibleFightRankingCount=FIGHT_RANKING_BATCH_SIZE;
   let resetFightListPending=false;
-  let attributeAssignmentExpanded = false;
   let gearFilter = (()=>{try{const saved=sessionStorage.getItem(GEAR_FILTER_KEY);return ['combat','bling','property','lifestyle'].includes(saved)?saved:'combat'}catch{return 'combat'}})();
   let fight = null;
   let fightTimers = [];
@@ -442,11 +441,10 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   }
   function showCareerRestoreNotice(){if(!careerRestoreNotice)return;const message=careerRestoreNotice;careerRestoreNotice='';toast(message,'#78dfff')}
   landingFeature=globalThis.CAGE_LANDING.createLandingFeature({
-$,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getChampionship:()=>sharedChampionship,setChampionship:setSharedChampionship,sharedFeed:SHARED_FEED,sharedUi:SHARED_UI,trackEvent,tap:()=>sfx.tap(),onEntered:()=>{prepareCareerBuilder();if(state.debut?.stage==='signed')showSigningNews();else if(state.debut?.stage==='pack')welcomePack();setTimeout(()=>{showCareerRestoreNotice();showRecoveryReport();if(!offerRookieShowcase())offerFirstContractOpponent();dailyNews.visit(currentScreen==='home')},180)},onChampionshipChange:renderOpponents
+$,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentAvatar()?.asset,getChampionship:()=>sharedChampionship,setChampionship:setSharedChampionship,sharedFeed:SHARED_FEED,sharedUi:SHARED_UI,trackEvent,tap:()=>sfx.tap(),onEntered:()=>{prepareCareerBuilder();if(state.debut?.stage==='signed')showSigningNews();else if(state.debut?.stage==='pack')welcomePack();setTimeout(()=>{showCareerRestoreNotice();showRecoveryReport();if(!offerRookieShowcase())offerFirstContractOpponent();dailyNews.visit(currentScreen==='home')},180)},onChampionshipChange:renderOpponents
   });
-  function enterGameFromLanding(){landingFeature.enter()}
-  function cageStatus(){
-    return rankName();
+  function enterGameFromLanding(event){
+    landingFeature.enter({entryPoint:event?.target.closest('#landingFirstPack')?'first_pack':'landing'});
   }
   function xpNeed(){return LOGIC.xpRequirement(state.level)}
   function effectiveStat(key){
@@ -616,11 +614,6 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getChampionship:()=>shar
     if(kind==='health')vibrate([28,18,28]);
   }
 
-  function flashAttributeStats(skills,gain=1){
-    const punch=`+${formatGain(gain)}`;
-    skills.forEach(skill=>{const card=$(`#${skill}Stat`)?.closest('.hud-attribute');if(!card)return;card.dataset.statPunch=punch;card.classList.remove('stat-rewarded');void card.offsetWidth;card.classList.add('stat-rewarded');clearTimeout(card._rewardTimer);card._rewardTimer=setTimeout(()=>{card.classList.remove('stat-rewarded');delete card.dataset.statPunch},1900)});
-  }
-
   function formatHudRecoveryCountdown(milliseconds){
     const totalSeconds=Math.max(0,Math.ceil((Number(milliseconds)||0)/1000));return `${Math.floor(totalSeconds/60)}:${String(totalSeconds%60).padStart(2,'0')}`;
   }
@@ -717,7 +710,7 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getChampionship:()=>shar
     renderFightHistory();
     ensureDailyCounters();
     const careerRank=rankName(),rankText=$('#rankText');$('#fightNightDay').textContent=localFightNightDay();$('#fighterName').textContent=state.name;$('#levelText').textContent=`LVL ${state.level}`;rankText.textContent=careerRank;rankText.classList.toggle('world-champion',careerRank==='WORLD CHAMPION');
-    const progressText=$('#progressText');progressText.textContent=`PRO ${state.wins}-${state.losses}`;$('#cageStatus').textContent=cageStatus();$('#heroLevel').textContent=`LVL ${state.level}`;
+    const progressText=$('#progressText');progressText.textContent=`PRO ${state.wins}-${state.losses}`;$('#fighterName').title=state.name;
     const victoryPackProgress=clamp(Math.floor(Number(state.gearWinsSinceDrop))||0,0,4),victoryPackMeter=$('#victoryPackMeter');$('#victoryPackProgressText').textContent=`${victoryPackProgress} / 4 WINS`;$('#victoryPackFill').style.width=`${victoryPackProgress*25}%`;$('#victoryPackTrack').setAttribute('aria-valuenow',String(victoryPackProgress));$('#victoryPackHint').textContent=victoryPackProgress>=3?'NEXT ELIGIBLE WIN GUARANTEES':'WIN AT YOUR LEVEL OR HIGHER';victoryPackMeter.classList.toggle('ready',victoryPackProgress>=3);
     const heatDone=state.dailyCounters.heatAuraAwarded===true,heatTarget=state.dailyCounters.bonusFightAwarded?10:DAILY_BONUS_WIN_STREAK,heatStreak=clamp(state.dailyCounters.qualifyingWinStreak||0,0,heatTarget);$('#dailyFightBonusProgressText').textContent=heatDone?'10-WIN HEAT COMPLETE':`${heatStreak} / ${heatTarget} WINS`;$('#dailyFightBonusFill').style.width=`${heatStreak/heatTarget*100}%`;$('#dailyFightBonusTrack').setAttribute('aria-valuemax',String(heatTarget));$('#dailyFightBonusTrack').setAttribute('aria-valuenow',String(heatStreak));$('#dailyFightBonusHint').textContent=heatDone?'CEO SHOUTOUT · +5 AURA EARNED':heatTarget===10?'10-WIN HEAT · CEO SHOUTOUT +5 AURA':'WIN STRAIGHT AT YOUR LEVEL OR HIGHER';$('#dailyFightBonusMeta').textContent=state.dailyCounters.bonusFightAwarded?'+3 FIGHTS EARNED · RESETS AT MIDNIGHT':'+3 FIGHTS · RESETS AT MIDNIGHT';$('#dailyFightBonusMeter').classList.toggle('ready',heatDone);
     renderResourceHud();
@@ -725,7 +718,7 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getChampionship:()=>shar
     $('#auraText').textContent=Math.floor(effectiveAura());
     $('.hud-attributes-row').setAttribute('aria-label','Fighter attributes');
     ['power','speed','chin','cardio'].forEach(k=>{const value=effectiveStat(k);$('#'+k+'Stat').textContent=formatStat(value);$('#'+k+'Mini').style.width=clamp(value/10*100,0,100)+'%'});
-    $('#dailyBtn').disabled=false;$('#dailyBtnLabel').textContent='CLAIM DAILY DROP';$('#dailyDropResetClock').hidden=true;
+    $('#dailyBtn').disabled=false;$('#dailyBtnLabel').textContent='Claim pack';$('#dailyDropResetClock').hidden=true;
     renderCareer();renderHomeInstallCta();renderAttributeAssignment();renderSocial();renderGear();renderOpponents();renderOpenGym();careerView.render();saveState();
   }
 
@@ -737,7 +730,7 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getChampionship:()=>shar
     $('#app').style.setProperty('--fighter-accent',city?.accent||DEFAULT_FIGHTER_ACCENT);applyPortraitStyle($('#app'),state.name);
     const aura=clamp(Math.floor(Number(effectiveAura())||0),0,100),auraTitle=LOGIC.auraTitle(aura),auraToken=$('#careerAuraToken'),auraGear=activePerkBonus('auraBonus'),fightSkin=currentAuraFightSkin(),fightSkinCard=$('#homeFightSkin'),auraSkinIndex=auraFightSkins.findIndex(skin=>skin.key===auraTitle.key),nextAuraSkin=auraFightSkins[auraSkinIndex+1]||null,auraGoal=nextAuraSkin?.minimum||100,auraFloor=nextAuraSkin?auraTitle.minimum:99,auraStage=Math.max(1,auraGoal-auraFloor),auraProgress=clamp((aura-auraFloor)/auraStage*100,0,100);$('#careerAttributeTotal').textContent=['power','speed','chin','cardio'].reduce((sum,key)=>sum+effectiveStat(key),0);$('#careerAuraTitle').textContent=nextAuraSkin?`${auraTitle.label} → ${nextAuraSkin.label}`:auraTitle.label;$('#careerAuraProgress').textContent=nextAuraSkin?`${Math.max(0,auraGoal-aura)} AURA TO ${nextAuraSkin.label}`:aura<100?`${100-aura} AURA TO MAX`:'MAXIMUM AURA';$('#careerAuraValue').textContent=`${aura} / ${auraGoal} AURA${auraGear?` · +${auraGear} BLING`:''}`;$('#careerAuraFill').style.width=`${auraProgress}%`;$('#careerAuraTrack').setAttribute('aria-label',nextAuraSkin?`Aura progress toward ${nextAuraSkin.label}`:'Aura progress to maximum');$('#careerAuraTrack').setAttribute('aria-valuemin',String(auraFloor));$('#careerAuraTrack').setAttribute('aria-valuemax',String(auraGoal));$('#careerAuraTrack').setAttribute('aria-valuenow',String(aura));auraToken.className=`career-token career-progression-goal career-aura-goal career-aura-token aura-tier-${auraTitle.key}`;fightSkinCard.style.setProperty('--fight-skin-accent',fightSkin.accent);$('#homeFightSkinGloves').src=`${fightSkin.glovesAsset}?v=${ICON_ASSET_VERSION}`;$('#homeFightSkinWraps').src=`${fightSkin.wrapsAsset}?v=${ICON_ASSET_VERSION}`;$('#homeFightSkinMouthguard').src=`${fightSkin.mouthguardAsset}?v=${ICON_ASSET_VERSION}`;$('#homeFightSkinShorts').src=`${fightSkin.shortsAsset}?v=${ICON_ASSET_VERSION}`;$('#homeFightSkinRange').textContent=`AURA ${fightSkin.minimum}–${fightSkin.maximum}`;$('#homeFightSkinTitle').textContent=fightSkin.label;$('#homeFightSkinColor').textContent=`${fightSkin.colorName} FIGHT KIT`;
     if(globalThis.CAGE_PWA?.isInstalled?.())state.installDetected=true;
-    const dailyAvailable=ready&&state.lastDaily!==todayKey(),dailyClaimed=ready&&!dailyAvailable,gearDropOffer=$('#gearDropOffer'),dailyDropResetClock=$('#dailyDropResetClock'),dailyButton=$('#dailyBtn'),gearNav=$('.navbtn[data-nav="gear"]');gearDropOffer.hidden=!ready||dailyClaimed;dailyDropResetClock.hidden=!dailyClaimed;gearNav.classList.toggle('drop-ready',dailyAvailable);gearNav.setAttribute('aria-label',dailyAvailable?'Gear, Daily Drop ready':'Gear');dailyButton.hidden=false;dailyButton.disabled=!dailyAvailable;if(dailyAvailable){$('#gearDropEyebrow').textContent='ONE FREE PACK EVERY DAY';$('#gearDropTitle').textContent='DAILY DROP';$('#gearDropDescription').textContent='Guaranteed collectible';$('#dailyBtnLabel').textContent='CLAIM DAILY DROP'}$('#app').classList.toggle('career-setup',!ready);$('.resource-hud').hidden=!ready;$('.bottomnav').hidden=!ready;$('#citySetup').hidden=!!city;$('#fighterSetup').hidden=!city||!!avatar;$('#fighterNameSetup').hidden=!coreReady||state.nameLocked;if(coreReady&&!state.nameLocked&&!identitySuggestion)identitySuggestion=randomIdentitySuggestion();const identityDisplay=$('#fighterNameSuggestion'),manualInput=$('#manualFighterNameInput'),nameRule=$('#fighterNameRule'),manualValid=manualIdentityName(identityManualValue);identityDisplay.textContent=identitySuggestion||state.name;identityDisplay.hidden=identityManualMode;manualInput.hidden=!identityManualMode;nameRule.hidden=!identityManualMode;if(document.activeElement!==manualInput)manualInput.value=identityManualValue||identitySuggestion;manualInput.disabled=identityPending;manualInput.classList.toggle('invalid',identityManualMode&&!!identityManualValue&&!manualValid);nameRule.classList.toggle('invalid',identityManualMode&&!!identityManualValue&&!manualValid);$('#newFighterNameBtn').disabled=identityPending||identityShufflePending;$('#manualFighterNameBtn').disabled=identityPending||identityShufflePending;$('#manualFighterNameBtn').textContent=identityManualMode?'Use suggestion':'Manual entry';$('#lockFighterNameBtn').disabled=identityPending||identityShufflePending||(identityManualMode&&!manualValid);$('#lockFighterNameBtn').textContent=identityPending?'Checking name…':identityRetryable?'Retry name check':'Next';$('#fighterNameStatus').hidden=!identityStatusMessage;$('#fighterNameStatus').textContent=identityStatusMessage;$('#homeProfileName').textContent=state.name;$('#homeProfileName').title=state.name;$('#careerIdentityStatus').textContent=`${state.wins}-${state.losses}`;$('#homeCityText').textContent=city?city.name:'NOT SELECTED';$('#homeStyleText').textContent=style?style.name:'NOT SELECTED';$('#careerFollowersText').textContent=fmt(state.fans);
+    const dailyAvailable=ready&&state.lastDaily!==todayKey(),dailyClaimed=ready&&!dailyAvailable,gearDropOffer=$('#gearDropOffer'),dailyDropResetClock=$('#dailyDropResetClock'),dailyButton=$('#dailyBtn'),gearNav=$('.navbtn[data-nav="gear"]');gearDropOffer.hidden=!ready||dailyClaimed;dailyDropResetClock.hidden=!dailyClaimed;gearNav.classList.toggle('drop-ready',dailyAvailable);gearNav.setAttribute('aria-label',dailyAvailable?'Gear, Daily Drop ready':'Gear');dailyButton.hidden=false;dailyButton.disabled=!dailyAvailable;if(dailyAvailable){$('#gearDropEyebrow').textContent='ONE FREE PACK EVERY DAY';$('#gearDropTitle').textContent='DAILY DROP';$('#gearDropDescription').textContent='Guaranteed collectible';$('#dailyBtnLabel').textContent='Claim pack'}$('#app').classList.toggle('career-setup',!ready);$('.resource-hud').hidden=!ready;$('.bottomnav').hidden=!ready;$('#citySetup').hidden=!!city;$('#fighterSetup').hidden=!city||!!avatar;$('#fighterNameSetup').hidden=!coreReady||state.nameLocked;if(coreReady&&!state.nameLocked&&!identitySuggestion)identitySuggestion=randomIdentitySuggestion();const identityDisplay=$('#fighterNameSuggestion'),manualInput=$('#manualFighterNameInput'),nameRule=$('#fighterNameRule'),manualValid=manualIdentityName(identityManualValue);identityDisplay.textContent=identitySuggestion||state.name;identityDisplay.hidden=identityManualMode;manualInput.hidden=!identityManualMode;nameRule.hidden=!identityManualMode;if(document.activeElement!==manualInput)manualInput.value=identityManualValue||identitySuggestion;manualInput.disabled=identityPending;manualInput.classList.toggle('invalid',identityManualMode&&!!identityManualValue&&!manualValid);nameRule.classList.toggle('invalid',identityManualMode&&!!identityManualValue&&!manualValid);$('#newFighterNameBtn').disabled=identityPending||identityShufflePending;$('#manualFighterNameBtn').disabled=identityPending||identityShufflePending;$('#manualFighterNameBtn').textContent=identityManualMode?'Use suggestion':'Manual entry';$('#lockFighterNameBtn').disabled=identityPending||identityShufflePending||(identityManualMode&&!manualValid);$('#lockFighterNameBtn').textContent=identityPending?'Checking name…':identityRetryable?'Retry name check':'Next';$('#fighterNameStatus').hidden=!identityStatusMessage;$('#fighterNameStatus').textContent=identityStatusMessage;$('#homeCityText').textContent=city?city.name:'NOT SELECTED';$('#homeStyleText').textContent=style?style.name:'NOT SELECTED';$('#careerFollowersText').textContent=fmt(state.fans);
     const sponsorProgress=syncSponsorProgress(false),sponsor=sponsorProgress.active,nextSponsor=sponsorProgress.next,hero=$('.hero'),sponsorWallpaper=$('#heroSponsorWallpaper'),sponsorTrack=$('#careerSponsorProgressTrack'),sponsorFill=$('#careerSponsorProgressFill');
     if(nextSponsor){const currentFloor=sponsor?.followersRequired||0,goal=nextSponsor.followersRequired,needed=Math.max(0,goal-state.fans),stageProgress=clamp((state.fans-currentFloor)/Math.max(1,goal-currentFloor)*100,0,100);$('#careerSponsorLabel').textContent='NEXT SPONSOR';$('#careerSponsorText').textContent=nextSponsor.brand;$('#careerSponsorProgress').textContent=`${fmt(needed)} FOLLOWERS NEEDED`;$('#careerSponsorProgressMeta').textContent=`${fmt(state.fans)} / ${fmt(goal)} FOLLOWERS`;sponsorTrack.hidden=false;sponsorTrack.setAttribute('aria-valuemin',String(currentFloor));sponsorTrack.setAttribute('aria-valuemax',String(goal));sponsorTrack.setAttribute('aria-valuenow',String(state.fans));sponsorFill.style.width=`${stageProgress}%`}
     else{$('#careerSponsorLabel').textContent='SPONSOR STATUS';$('#careerSponsorText').textContent='TOP-TIER SPONSOR';$('#careerSponsorProgress').textContent=sponsor?.brand||'SPONSOR LADDER COMPLETE';$('#careerSponsorProgressMeta').textContent='';sponsorTrack.hidden=true;sponsorFill.style.width='100%'}
@@ -754,35 +747,53 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getChampionship:()=>shar
     const ready=!!(state.fighterStyle&&state.fighterCity&&state.fighterAvatar&&validFighterAllocation(state.fighterBaseStats)),installed=state.installDetected||!!globalThis.CAGE_PWA?.isInstalled?.(),cta=$('#homeInstallCta'),button=$('#installGameBtn');
     cta.hidden=!ready||installed;button.hidden=!ready||installed;
   }
-  function renderAttributeAssignment(){
-    const available=state.attributePoints>0;
-    if(!available)attributeAssignmentExpanded=false;
-    $$('[data-attribute-point-dot]').forEach(dot=>{dot.hidden=!available});
-    const fightNav=$('.navbtn[data-nav="fight"]');
-    fightNav.classList.toggle('attribute-ready',available);
-    fightNav.setAttribute('aria-label',available?`Fight, ${state.attributePoints} attribute point${state.attributePoints===1?'':'s'} available`:'Fight');
-    $$('[data-attribute-assignment]').forEach(area=>{
-      area.hidden=!available||(area.hasAttribute('data-first-win-assignment')&&!fight?.firstCareerWin);area.classList.toggle('expanded',attributeAssignmentExpanded);
-      const toggle=area.querySelector('[data-attribute-toggle]'),body=area.querySelector('[data-attribute-body]'),count=area.querySelector('[data-attribute-points]'),subtitle=area.querySelector('[data-attribute-subtitle]');
-      if(toggle)toggle.setAttribute('aria-expanded',String(attributeAssignmentExpanded));
-      if(body)body.hidden=!attributeAssignmentExpanded;
-      if(count)count.textContent=state.attributePoints;
-      if(subtitle)subtitle.textContent=attributeAssignmentExpanded?'Choose one permanent upgrade':`${state.attributePoints} attribute point${state.attributePoints===1?'':'s'} available`;
-      area.querySelectorAll('[data-assign-attribute]').forEach(button=>{const key=button.dataset.assignAttribute,stat=button.closest('.attribute-assignment-stat'),base=Math.round(Number(state.stats[key])||0),effective=effectiveStat(key),bonus=Math.max(0,effective-base);button.disabled=!available;const value=stat?.querySelector('[data-attribute-effective]'),breakdown=stat?.querySelector('[data-attribute-breakdown]');if(value)value.textContent=effective;if(breakdown)breakdown.textContent=bonus?`${base} BASE · +${bonus} GEAR`:`${base} BASE`})
-    });
-    renderFirstWinUpgradeGate();
+  function selectTraining(mode){
+    const spar=mode==='spar';
+    $('#trainingRoom').hidden=spar;
+    $('#sparringRoom').hidden=!spar;
+    $$('[data-training]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.training===mode)));
+    if(!spar)$('#trainingScroll').scrollTop=0;
+    else $('.open-gym-scroll').scrollTop=0;
   }
-  function toggleAttributeAssignment(){if(state.attributePoints<1)return;attributeAssignmentExpanded=!attributeAssignmentExpanded;renderAttributeAssignment();sfx.tap()}
-
+  function renderAttributeAssignment(){
+    const points=state.attributePoints,available=points>0;
+    const balance=points+' '+(points===1?'point':'points');
+    const badge=$('#trainBadge');
+    badge.hidden=!available;
+    badge.textContent=String(points);
+    $('.navbtn[data-nav="gym"]').setAttribute('aria-label',available?'Train, '+balance+' available':'Train');
+    $('#pointBalance').textContent=balance;
+    const stats=Object.fromEntries(['power','speed','chin','cardio'].map(key=>[key,effectiveStat(key)]));
+    const advice=globalThis.CAGE_FIGHT_HISTORY.coachAdvice(state.fightHistory,stats);
+    const label=key=>key[0].toUpperCase()+key.slice(1);
+    $('#coachAdvice').textContent=advice.line;
+    $('#trainingSummary').textContent=advice.balanced?'All four attributes are even':
+      `Highest · ${label(advice.strongest)} ${stats[advice.strongest]}  /  Lowest · ${label(advice.weakest)} ${stats[advice.weakest]}`;
+    $('#upgradeHint').textContent=available?'Each +1 spends one point permanently. You can save points for later.':'Win a qualifying fight to earn more points.';
+    $$('[data-assign-attribute]').forEach(button=>{
+      const key=button.dataset.assignAttribute,card=button.closest('.attribute-assignment-stat');
+      const base=state.stats[key],style=currentStyle()?.stats[key]||0,gear=stats[key]-base-style;
+      const parts=[base+' base'];
+      if(style)parts.push('+'+style+' style');
+      if(gear)parts.push((gear>0?'+':'')+gear+' gear');
+      card.querySelector('[data-attribute-effective]').textContent=stats[key];
+      card.querySelector('[data-attribute-breakdown]').textContent=parts.join(' · ');
+      card.classList.toggle('coach-pick',key===advice.key);
+      button.setAttribute('aria-label','Add one permanent '+label(key)+' point'+(key===advice.key?' (Coach Vega’s pick)':''));
+      button.disabled=!available;
+    });
+  }
   function renderPostFightTutorial(win){
-    const tutorial=$('#postFightTutorial');tutorial.hidden=state.postFightTutorialSeen&&!fight?.firstCareerWin;$('#postFightTutorialReward').textContent=win?(firstWinUpgradePending()?'Choose your first permanent upgrade to continue.':'Your Attribute Points are available on the Fight screen.'):'Attribute Points are awarded only when you win.';
+    const tutorial=$('#postFightTutorial');tutorial.hidden=state.postFightTutorialSeen&&!fight?.firstCareerWin;
+    $('#postFightTutorialReward').textContent=win?'Spend Attribute Points in Train or save them for later.':'Attribute Points are awarded only when you win.';
   }
   function assignAttribute(attribute){
-    const resultUpgrade=firstWinUpgradePending();
     if(!LOGIC.assignAttributePoint(state,attribute))return;
-    if(state.debut)state.debut.upgrade=false;
-    if(resultUpgrade){fight.firstWinUpgradeRequired=false;fight.firstWinUpgradeAttribute=attribute}
-    saveState();flashAttributeStats([attribute],1);trackEvent('attribute_point_assigned',{attribute,points_remaining:state.attributePoints,new_value:state.stats[attribute]});sfx.level();toast(`+1 ${attribute.toUpperCase()} · ${state.attributePoints} POINT${state.attributePoints===1?'':'S'} SAVED`,'#6ed7ff');updateUI();if(resultUpgrade){$('#postFightTutorialReward').textContent=`+1 ${attribute.toUpperCase()} added. Your fighter is stronger for the next fight.`;$('#continueBtn').focus()}
+    saveState();
+    trackEvent('attribute_point_assigned',{attribute,points_remaining:state.attributePoints,new_value:state.stats[attribute]});
+    sfx.level();
+    updateUI();
+    $('#upgradeHint').textContent=`+1 ${attribute.toUpperCase()} saved. ${state.attributePoints} ${state.attributePoints===1?'point':'points'} remaining.`;
   }
   function prepareCareerBuilder(){
     if(state.nameLocked)return;
@@ -915,7 +926,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
       if(postsLoaded&&state.socialAccountCreated&&!establishedCareer&&!hasOwnRemotePost&&!state.socialRemoteInitialized){await SHARED_FEED.publishPost({kind:'player',body:'Hello, fight fans! Stay tuned—the climb starts now.'});state.socialRemoteInitialized=true;saveState();posts=await SHARED_FEED.loadFeed(50)}
       state.socialRemoteInitialized=state.socialRemoteInitialized||state.socialAccountCreated&&(establishedCareer||hasOwnRemotePost||Array.isArray(posts)&&posts.some(post=>post.author_id===profile.id));
       sharedSocialProfiles=[profile,...rankedProfiles.filter(item=>item.id!==profile.id)];const sharedIds=sharedSocialProfiles.map(item=>item.id).slice(0,2000),[headToHeadResult,finishStatsResult]=await Promise.allSettled([SHARED_FEED.loadHeadToHead(sharedIds),SHARED_FEED.loadFinishStats(sharedIds)]);if(headToHeadResult.status==='fulfilled')sharedHeadToHead=headToHeadResult.value;if(finishStatsResult.status==='fulfilled')sharedFinishStats=finishStatsResult.value||{};try{state.socialFollowingCount=await SHARED_FEED.loadProfileCount()}catch{state.socialFollowingCount=sharedSocialProfiles.length}sharedSocialInteractionsRemaining=Math.max(0,Math.min(5,Number(interactionsRemaining)||0));sharedSocialPosts=Array.isArray(posts)?posts.map(mapSharedPost):[];
-      sharedSocialStatus='ready';sharedSocialError='';sharedSocialNoticeShown=false;saveState();renderSocial();renderLanding();renderCareer();renderOpponents();$('#cageStatus').textContent=cageStatus();scheduleSharedSocialRefresh();if(state.pendingChampionshipResult&&!championshipSettlementPromise)queueMicrotask(()=>settleChampionshipResult());queueMicrotask(syncReferralRewards);queueMicrotask(syncDailyHeatPosts);requestAnimationFrame(showPendingTitleLoss);return true;
+      sharedSocialStatus='ready';sharedSocialError='';sharedSocialNoticeShown=false;saveState();renderSocial();renderLanding();renderCareer();renderOpponents();$('#rankText').textContent=rankName();scheduleSharedSocialRefresh();if(state.pendingChampionshipResult&&!championshipSettlementPromise)queueMicrotask(()=>settleChampionshipResult());queueMicrotask(syncReferralRewards);queueMicrotask(syncDailyHeatPosts);requestAnimationFrame(showPendingTitleLoss);return true;
     })().catch(error=>{
       sharedSocialStatus='error';sharedSocialError=fighterSessionMessage(error);sharedSocialPosts=[];sharedSocialProfiles=[];sharedSocialInteractionsRemaining=0;if(!landingFeature.status().championshipLoaded)landingFeature.setAvailability(null,true,true);renderSocial();renderLanding();renderOpponents();
       if(currentScreen==='feed'&&!sharedSocialNoticeShown){sharedSocialNoticeShown=true;toast('SHARED FEED SETUP PENDING · USING LOCAL FEED','#ffcf78')}
@@ -974,7 +985,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     const notice=pendingTitleLossPresentation,lostAt=new Date(notice.lostAt),dateCopy=Number.isFinite(lostAt.getTime())?lostAt.toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).toUpperCase():'CAGE NETWORK RESULT';$('#titleLossOpponent').textContent=`@${notice.opponent}`;$('#titleLossMeta').textContent=`BELT CHANGED HANDS · ${dateCopy}`;$('#titleLossRematch').textContent=notice.rematch?'TITLE REMATCH AVAILABLE NOW':'STANDARD TITLE-SHOT RULES APPLY';$('#titleLossModal').classList.add('open');$('#titleLossModal').setAttribute('aria-hidden','false');sfx.lose();return true;
   }
   function closeTitleLoss(goToFight=false){
-    const notice=pendingTitleLossPresentation;if(notice)state.lastTitleLossSeenId=Math.max(state.lastTitleLossSeenId,notice.id);pendingTitleLossPresentation=null;$('#titleLossModal').classList.remove('open');$('#titleLossModal').setAttribute('aria-hidden','true');saveState();sfx.tap();if(goToFight){resetFightListPending=true;navTo('fight');requestAnimationFrame(()=>{const heading=$('#opponentList .champion-group');heading?.scrollIntoView({block:'start'});heading?.focus({preventScroll:true});showPostFightFollowup()})}else requestAnimationFrame(showPostFightFollowup);
+    const notice=pendingTitleLossPresentation;if(notice)state.lastTitleLossSeenId=Math.max(state.lastTitleLossSeenId,notice.id);pendingTitleLossPresentation=null;$('#titleLossModal').classList.remove('open');$('#titleLossModal').setAttribute('aria-hidden','true');saveState();sfx.tap();if(goToFight){clearRosterFilters();resetFightListPending=true;navTo('fight');requestAnimationFrame(()=>{const heading=$('#opponentList .champion-group');heading?.scrollIntoView({block:'start'});heading?.focus({preventScroll:true});showPostFightFollowup()})}else requestAnimationFrame(showPostFightFollowup);
   }
   function showPendingCeoOffice(){if(!pendingCeoPresentation)return false;const presentation=pendingCeoPresentation;pendingCeoPresentation=null;$('#ceoOfficeTitle').textContent=presentation.title;$('#ceoOfficeMessage').textContent=presentation.message;$('#ceoOfficeModal').classList.add('open');$('#ceoOfficeModal').setAttribute('aria-hidden','false');sfx.tap();return true}
   function closeCeoOffice(){$('#ceoOfficeModal').classList.remove('open');$('#ceoOfficeModal').setAttribute('aria-hidden','true');sfx.tap();requestAnimationFrame(showPostFightFollowup)}
@@ -982,7 +993,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     if(ensureSocialFeed())return;
     const firstAccount=!state.socialAccountCreated;state.socialAccountCreated=true;state.socialCycle=Math.max(1,state.socialCycle);state.socialPostedCycle=state.socialCycle;
     const previousCeoEvents=state.ceoEvents.filter(eventKey=>eventKey!=='debut'),newCareer=firstAccount&&state.wins+state.losses===0,contractPosts=newCareer?copyPosts([STRINGS.social.contractSigning],{name:state.name,archetype:currentStyle()?.name||'fighter',city:currentCity()?.name||'the regional circuit'}):[];if(contractPosts.length){if(state.debut?.stage==='contract')contractPosts[0].text=signingStory();addSocialPosts(contractPosts);queueSharedPosts(contractPosts.map(post=>({kind:'reporter',body:post.text})))}if(firstAccount&&previousCeoEvents.length)queueSharedPosts(previousCeoEvents.map(eventKey=>({kind:'ceo',eventKey:ceoRemoteEventKey(eventKey)})));
-    const firstFollowers=firstAccount?changeFollowers(5):0;if(firstAccount)trackEvent('social_account_created',{followers_awarded:firstFollowers});if(!state.debut)toast(firstFollowers?`CAGE FEED ACCOUNT CREATED · +${firstFollowers} FOLLOWERS`:'CAGE FEED ACCOUNT CONNECTED','#6ed7ff');sfx.win();saveState();
+    const firstFollowers=firstAccount?changeFollowers(5):0;if(firstAccount)trackEvent('social_account_created',{followers_awarded:firstFollowers});if(firstAccount&&!state.debut){toast(`CAGE FEED ACCOUNT CREATED · +${firstFollowers} FOLLOWERS`,'#6ed7ff');sfx.win()}saveState();
   }
   function drawSocialHeadline(key,entries){
     const pool=(Array.isArray(entries)?entries:[entries]).filter(entry=>entry?.profile==='media');if(!pool.length)return null;
@@ -1068,8 +1079,8 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     const historyMode=arguments[1]||'push';
     if(!state.nameLocked||!(state.fighterStyle&&state.fighterCity&&state.fighterAvatar&&validFighterAllocation(state.fighterBaseStats)))screen='home';
     if(screen==='feed'&&!ensureSocialFeed())createSocialAccount();
-    if(screen==='gym'&&currentScreen!=='gym'&&!sparringSession){sparringSnapshot=null;sparPlanReady=false}
-    if(screen==='fight'&&currentScreen!=='fight')resetFightListPending=true;
+    if(screen==='gym'&&currentScreen!=='gym'&&!sparringSession){sparringSnapshot=null;sparPlanReady=false;selectTraining('improve')}
+    if(screen==='fight'&&currentScreen!=='fight'){clearRosterFilters();resetFightListPending=true}
     const changed=currentScreen!==screen;if(changed&&screen==='fight')visibleFightRankingCount=FIGHT_RANKING_BATCH_SIZE;currentScreen=screen;$$('.screen').forEach(s=>s.classList.toggle('active',s.dataset.screen===screen));$$('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.nav===screen));if(changed)trackEvent('game_screen_view',{screen_name:screen});
     if(changed&&historyMode!=='none')writeHistory('screen',historyMode);
     dailyNews.visit(screen==='home');
@@ -1147,11 +1158,11 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   }
   function renderFightLadderRow(opponent,fightsLeft,levelPosition=0,tierHighestLevel){
     const attributeContext=attributeRewardContext(opponent,tierHighestLevel),sameLevel=opponent.network?LOGIC.fighterCompetitiveTier(opponent.tier,attributeContext.tierHighestLevel)===LOGIC.fighterCompetitiveTier(state.level,attributeContext.tierHighestLevel):Number(opponent.tier)===Number(state.level),reward=fightWinRewardPreview(opponent,attributeContext),fights=Math.max(0,Number(opponent.wins)||0)+Math.max(0,Number(opponent.losses)||0)+Math.max(0,Number(opponent.draws)||0),winPercentage=fights?Math.round((Number(opponent.wins)||0)/fights*100):0,titleLocked=opponent.globalChampionship&&opponent.titleCooldown,dailyLocked=fightsLeft<1,rematchRemaining=opponentRematchRemaining(opponent),statsPending=combatStatsPending(opponent),locked=titleLocked||dailyLocked||statsPending||rematchRemaining>0,champion=opponent.isChampion===true,portrait=silhouetteForOpponent(opponent),levelBadge=opponent.network?(levelPosition?`${opponent.tier}.${levelPosition}`:`L${opponent.tier}`):'N/A',attributeTotal=opponent.attributeTotal??LOGIC.fighterAttributeTotal({combat_stats:opponent}),titleLabel=champion?'WORLD CHAMPION':opponent.championDefense?'TITLE DEFENSE':opponent.rookieShowcase?'OPENING FIGHT':opponent.firstContract?'FIRST CONTRACT':opponent.circuitFallback?(opponent.winsVsPlayer>0?'CAGE CIRCUIT REMATCH':'FRESH CAGE CIRCUIT'):'CAGE FIGHTER',country=!opponent.network?opponentCountry(opponent.country):null,countryBadge=country?opponentCountryBadge(opponent.country):'',lockCopy=rematchRemaining>0?`REMATCH IN ${rematchTimeLabel(rematchRemaining)}`:statsPending?'AWAITING STATS SYNC':dailyLocked?'DAILY LIMIT':titleLocked?(opponent.championDefense?'DEFENSE USED':'ATTEMPT USED'):'';
-    return `<button class="fight-ranking-row${sameLevel?' same-level':''}${champion?' champion':''}${opponent.championDefense?' title-defense':''}${opponent.circuitFallback||opponent.rookieShowcase||opponent.firstContract?' circuit':''}${locked?' locked':''}" type="button" data-fight-key="${escapeHtml(opponent.key)}" aria-label="${escapeHtml(opponent.name)}, ${opponent.network?`${attributeTotal} total attributes`:`fighting out of ${country.name}`}, level ${opponent.tier}${levelPosition?`, position ${levelPosition} in this level`:""}, ${reward.xp} XP and ${reward.points} Attribute Points for a win${reward.xpNote?`, ${reward.xpNote.toLowerCase()}`:''}${locked?`, ${lockCopy.toLowerCase()}`:''}. Open fighter profile."><strong class="fight-rank-position${levelPosition?' level-position':''}">${levelBadge}</strong><span class="fight-rank-avatar"><img src="${escapeHtml(portrait)}" alt="" loading="lazy">${countryBadge}</span><span class="fight-rank-identity"><b>${escapeHtml(opponent.networkHandle?`@${opponent.networkHandle}`:opponent.name)}</b><small><span>${titleLabel}</span>${opponent.rivalRecord?'<span class="rival-record">H2H '+escapeHtml(opponent.rivalRecord)+'</span>':''}${sameLevel?`<span class="same-level-badge">${opponent.network?'YOUR TIER':'YOUR LEVEL'}</span>`:''}</small><em>PRO ${opponent.wins}-${opponent.losses} · LVL ${opponent.tier}${opponent.network?` · ${attributeTotal} ATTR`:""} · ${winPercentage}% WIN</em></span><span class="fight-rank-record"><small>RECORD</small><b>${opponent.wins}-${opponent.losses}</b></span><span class="fight-rank-level"><small>${opponent.network?"ATTR":"LEVEL"}</small><b>${opponent.network?attributeTotal:opponent.tier}</b></span><span class="fight-rank-win"><small>WIN %</small><b>${winPercentage}%</b></span><span class="fight-rank-rewards"><b${reward.xp===0?' class="zero"':''}>+${reward.xp} XP</b><em${reward.points===0?' class="zero"':''}>+${reward.points} ATTR PT${reward.points===1?'':'S'}</em>${lockCopy?`<small${rematchRemaining>0?` data-rematch-until="${Date.now()+rematchRemaining}"`:""}>${lockCopy}</small>`:reward.xpNote?`<small class="xp-note${reward.xpPenalty?' penalty':''}">${reward.xpNote}</small>`:''}</span></button>`;
+    return `<button class="fight-ranking-row${sameLevel?' same-level':''}${champion?' champion':''}${opponent.championDefense?' title-defense':''}${opponent.circuitFallback||opponent.rookieShowcase||opponent.firstContract?' circuit':''}${locked?' locked':''}" type="button" data-fight-key="${escapeHtml(opponent.key)}" aria-label="${escapeHtml(opponent.name)}, ${opponent.network?`${attributeTotal} total attributes`:`fighting out of ${country.name}`}, level ${opponent.tier}${levelPosition?`, position ${levelPosition} in this level`:""}, record ${opponent.wins}-${opponent.losses}, ${winPercentage}% win rate, ${reward.xp} XP and ${reward.points} Attribute Points for a win${reward.xpNote?`, ${reward.xpNote.toLowerCase()}`:''}${locked?`, ${lockCopy.toLowerCase()}`:''}. Open fighter profile."><strong class="fight-rank-position${levelPosition?' level-position':''}">${levelBadge}</strong><span class="fight-rank-avatar"><img src="${escapeHtml(portrait)}" alt="" loading="lazy">${countryBadge}</span><span class="fight-rank-identity"><b>${escapeHtml(opponent.networkHandle?`@${opponent.networkHandle}`:opponent.name)}</b><small><span class="${opponent.championDefense||opponent.winsVsPlayer>0&&opponent.circuitFallback?'match-alert':'match-label'}">${titleLabel}</span>${opponent.rivalRecord?'<span class="rival-record">H2H '+escapeHtml(opponent.rivalRecord)+'</span>':''}${sameLevel?`<span class="same-level-badge">${opponent.network?'YOUR TIER':'YOUR LEVEL'}</span>`:''}</small><em>PRO ${opponent.wins}-${opponent.losses} · LVL ${opponent.tier}${opponent.network?` · ${attributeTotal} ATTR`:""}</em></span><span class="fight-rank-record"><small>RECORD</small><b>${opponent.wins}-${opponent.losses}</b></span><span class="fight-rank-level"><small>ATTR</small><b>${attributeTotal}</b></span><span class="fight-rank-win"><small>WIN %</small><b>${winPercentage}%</b></span><span class="fight-rank-rewards"><b${reward.xp===0?' class="zero"':''}>+${reward.xp} XP</b><em${reward.points===0?' class="zero"':''}>+${reward.points} ATTR PT${reward.points===1?'':'S'}</em>${lockCopy?`<small${rematchRemaining>0?` data-rematch-until="${Date.now()+rematchRemaining}"`:""}>${lockCopy}</small>`:reward.xpNote?`<small class="xp-note${reward.xpPenalty?' penalty':''}">${reward.xpNote}</small>`:''}</span></button>`;
   }
   function renderPlayerRankingRow(profile,position){
     if(!profile||!position)return '';const fights=Math.max(0,Number(profile.wins)||0)+Math.max(0,Number(profile.losses)||0)+Math.max(0,Number(profile.draws)||0),winPercentage=fights?Math.round((Number(profile.wins)||0)/fights*100):0,avatar=fighterAvatars.find(item=>item.id===profile.fighter_avatar)?.asset||currentAvatar()?.asset||fighterSilhouettes[0],champion=profile.isChampion===true;
-    return `<button class="fight-ranking-row player${champion?' champion':''}" type="button" data-own-fighter-profile aria-label="Your fighter, ${profile.attributeTotal} total attributes, level ${profile.level}${profile.levelPosition?`, position ${profile.levelPosition} in this level`:""}, record ${profile.wins}-${profile.losses}, ${winPercentage}% win rate"><strong class="fight-rank-position${profile.levelPosition?' level-position':''}">${profile.levelPosition?`${profile.level}.${profile.levelPosition}`:`L${profile.level}`}</strong><span class="fight-rank-avatar"><img src="${escapeHtml(avatar)}" alt="" loading="lazy"></span><span class="fight-rank-identity"><b>@${escapeHtml(profile.handle)}</b><small><span>${champion?'WORLD CHAMPION · ':''}YOUR FIGHTER</span></small><em>PRO ${profile.wins}-${profile.losses} · LVL ${profile.level} · ${profile.attributeTotal} ATTR · ${winPercentage}% WIN</em></span><span class="fight-rank-record"><small>RECORD</small><b>${profile.wins}-${profile.losses}</b></span><span class="fight-rank-level"><small>ATTR</small><b>${profile.attributeTotal}</b></span><span class="fight-rank-win"><small>WIN %</small><b>${winPercentage}%</b></span><span class="fight-rank-rewards"><b>YOUR FIGHTER</b><em>VIEW PROFILE</em></span></button>`;
+    return `<button class="fight-ranking-row player${champion?' champion':''}" type="button" data-own-fighter-profile aria-label="Your fighter, ${profile.attributeTotal} total attributes, level ${profile.level}${profile.levelPosition?`, position ${profile.levelPosition} in this level`:""}, record ${profile.wins}-${profile.losses}, ${winPercentage}% win rate"><strong class="fight-rank-position${profile.levelPosition?' level-position':''}">${profile.levelPosition?`${profile.level}.${profile.levelPosition}`:`L${profile.level}`}</strong><span class="fight-rank-avatar"><img src="${escapeHtml(avatar)}" alt="" loading="lazy"></span><span class="fight-rank-identity"><b>@${escapeHtml(profile.handle)}</b><small><span>${champion?'WORLD CHAMPION · ':''}YOUR FIGHTER</span></small><em>PRO ${profile.wins}-${profile.losses} · LVL ${profile.level} · ${profile.attributeTotal} ATTR</em></span><span class="fight-rank-record"><small>RECORD</small><b>${profile.wins}-${profile.losses}</b></span><span class="fight-rank-level"><small>ATTR</small><b>${profile.attributeTotal}</b></span><span class="fight-rank-win"><small>WIN %</small><b>${winPercentage}%</b></span><span class="fight-rank-rewards"><b>YOUR FIGHTER</b><em>VIEW PROFILE</em></span></button>`;
   }
   function renderFirstWinNextFight(){
     if(state.debut){debutMatchups();return}
@@ -1164,24 +1175,45 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   function renderOpponents(){
     refreshOpponents();
     renderFirstWinNextFight();
-    const fightsLeft=sessionsLeft('fight',DAILY_FIGHT_LIMIT),ranking=currentFighterList(),tierHighestLevel=highestRosterLevel(),tierBands=LOGIC.fighterTierBands(tierHighestLevel),showcase=opponents.filter(item=>item.rookieShowcase),contract=opponents.filter(item=>item.firstContract),ranked=opponents.filter(item=>item.network&&!combatStatsPending(item)),rankedCount=ranked.length+(ranking.profile&&ranking.position?1:0),circuit=opponents.filter(item=>!item.network&&!item.rookieShowcase&&!item.firstContract),circuitRematches=circuit.filter(item=>(item.winsVsPlayer||0)>0).length;
+    const query=($('#rosterSearch').value||'').trim().replace(/^@/,'').toLowerCase();
+    const scope=$('#rosterScope').value||'all',filtering=!!query||scope!=='all';
+    const fightsLeft=sessionsLeft('fight',DAILY_FIGHT_LIMIT),ranking=currentFighterList(),tierHighestLevel=highestRosterLevel(),tierBands=LOGIC.fighterTierBands(tierHighestLevel);
+    function matches(o){
+      if(query&&!String(o.networkHandle||o.name||'').toLowerCase().includes(query))return false;
+      if(scope==='available')return fightsLeft>0&&opponentAvailable(o);
+      if(scope==='circuit')return !o.network&&!o.firstContract&&!o.rookieShowcase;
+      if(scope==='tier')return LOGIC.fighterCompetitiveTier(o.tier,tierHighestLevel)===LOGIC.fighterCompetitiveTier(state.level,tierHighestLevel);
+      return true;
+    }
+    const local=opponents.filter(o=>!o.network&&matches(o)),showcase=local.filter(o=>o.rookieShowcase),contract=local.filter(o=>o.firstContract);
+    const circuit=local.filter(o=>!o.rookieShowcase&&!o.firstContract),ranked=opponents.filter(o=>o.network&&!combatStatsPending(o));
+    if(filtering)$('#firstWinNextFight').hidden=true;
     $('#fightResetClock').hidden=fightsLeft>0;
     setLimitBadge('#fightLimitText',`${fightsLeft} ${fightsLeft===1?'FIGHT':'FIGHTS'} LEFT`);
-    $('#rosterSummary').textContent=`${contract.length?`${contract.length} CONTRACT · `:''}${circuit.length} CIRCUIT · ${rankedCount} FIGHTERS · 5 TIERS`;
-    const showcaseRows=showcase.map(opponent=>renderFightLadderRow(opponent,fightsLeft,0,tierHighestLevel)).join(''),contractRows=contract.length?`<div class="page-subhead fight-ranking-group circuit-group"><b>YOUR FIRST CONTRACT</b><span>VASO WIN UNLOCKED THIS FIGHT</span></div>${contract.map(opponent=>renderFightLadderRow(opponent,fightsLeft,0,tierHighestLevel)).join('')}`:'',circuitSummary=circuitRematches?`${circuit.length-circuitRematches} FRESH · ${circuitRematches} REMATCH · PRO RECORD`:`${circuit.length} FRESH MATCHUPS · FULL XP · PRO RECORD`,circuitRows=circuit.length?`<div class="page-subhead fight-ranking-group circuit-group"><b>ON-LEVEL CAGE CIRCUIT</b><span>START HERE · ${circuitSummary}</span></div>${circuit.map(opponent=>renderFightLadderRow(opponent,fightsLeft,0,tierHighestLevel)).join('')}`:'';
-    const entries=ranked.map(opponent=>({id:opponent.sourceProfileId,level:opponent.tier,attributeTotal:opponent.attributeTotal,order:opponent.fighterListOrder,champion:opponent.isChampion===true,render:levelPosition=>renderFightLadderRow(opponent,fightsLeft,levelPosition,tierHighestLevel)}));
-    if(ranking.profile&&ranking.position)entries.push({id:ranking.profile.id,level:ranking.profile.level,attributeTotal:ranking.profile.attributeTotal,order:ranking.position-1,champion:ranking.profile.isChampion===true,render:levelPosition=>renderPlayerRankingRow({...ranking.profile,levelPosition},ranking.position),player:true});
-    const byLevel=(a,b)=>a.order-b.order,championEntries=entries.filter(entry=>entry.champion),levelEntries=entries.filter(entry=>!entry.champion).sort(byLevel),visibleEntries=levelEntries.slice(0,visibleFightRankingCount),playerEntry=levelEntries.find(entry=>entry.player);
-    const levelPositions=new Map();
-    for(const entry of levelEntries){const position=(levelPositions.get(entry.level)||0)+1;levelPositions.set(entry.level,position);entry.html=entry.render(position)}
+    const showcaseRows=showcase.map(opponent=>renderFightLadderRow(opponent,fightsLeft,0,tierHighestLevel)).join(''),contractRows=contract.length?`<div class="page-subhead fight-ranking-group circuit-group"><b>YOUR FIRST CONTRACT</b><span>VASO WIN UNLOCKED THIS FIGHT</span></div>${contract.map(opponent=>renderFightLadderRow(opponent,fightsLeft,0,tierHighestLevel)).join('')}`:'',circuitRows=circuit.length?`<div class="page-subhead fight-ranking-group circuit-group"><b>ON-LEVEL CAGE CIRCUIT</b><span>LEVEL ${circuit[0].tier}</span></div>${circuit.map(opponent=>renderFightLadderRow(opponent,fightsLeft,0,tierHighestLevel)).join('')}`:'';
+    const entries=ranked.map(opponent=>({id:opponent.sourceProfileId,match:matches(opponent),level:opponent.tier,attributeTotal:opponent.attributeTotal,order:opponent.fighterListOrder,champion:opponent.isChampion===true,render:levelPosition=>renderFightLadderRow(opponent,fightsLeft,levelPosition,tierHighestLevel)}));
+    if(ranking.profile&&ranking.position)entries.push({id:ranking.profile.id,match:!filtering,level:ranking.profile.level,attributeTotal:ranking.profile.attributeTotal,order:ranking.position-1,champion:ranking.profile.isChampion===true,render:levelPosition=>renderPlayerRankingRow({...ranking.profile,levelPosition},ranking.position),player:true});
+    const byLevel=(a,b)=>a.order-b.order,levelPositions=new Map();
+    // Assign the real position before filtering or paging the roster.
+    const ordered=entries.filter(entry=>!entry.champion).sort(byLevel);
+    for(const entry of ordered){
+      entry.position=(levelPositions.get(entry.level)||0)+1;
+      levelPositions.set(entry.level,entry.position);
+    }
+    const championEntries=entries.filter(entry=>entry.champion&&entry.match);
+    const levelEntries=ordered.filter(entry=>entry.match),visibleEntries=levelEntries.slice(0,visibleFightRankingCount),playerEntry=levelEntries.find(entry=>entry.player);
+    const total=local.length+championEntries.length+levelEntries.length;
+    $('#rosterSummary').textContent=total+' '+(total===1?'FIGHTER':'FIGHTERS');
+    $('#noMatchups').hidden=!filtering||total>0;
     for(const entry of championEntries)entry.html=entry.render(0);
     if(playerEntry&&!visibleEntries.includes(playerEntry))visibleEntries.push(playerEntry);
     visibleEntries.sort(byLevel);
-    const championRows=championEntries.length?`<div class="page-subhead fight-ranking-group champion-group" tabindex="-1"><b>WORLD CHAMPION</b><span>REIGNING CHAMPION</span></div>${championEntries.map(entry=>entry.html).join('')}`:'',hasMore=visibleFightRankingCount<levelEntries.length,loadMore=hasMore?`<div class="fight-ranking-load-more" id="fightRankingsLoadMore" role="status">SHOWING ${Math.min(visibleFightRankingCount,levelEntries.length)} OF ${levelEntries.length} · SCROLL FOR MORE</div>`:'';
+    for(const entry of visibleEntries)entry.html=entry.render(entry.position);
+    const championRows=championEntries.length?`<div class="page-subhead fight-ranking-group champion-group" tabindex="-1"><b>WORLD CHAMPION</b></div>${championEntries.map(entry=>entry.html).join('')}`:'',hasMore=visibleFightRankingCount<levelEntries.length,loadMore=hasMore?`<div class="fight-ranking-load-more" id="fightRankingsLoadMore" role="status">SHOWING ${Math.min(visibleFightRankingCount,levelEntries.length)} OF ${levelEntries.length} · SCROLL FOR MORE</div>`:'';
     const wrapGroup=html=>html?`<div class="fight-ranking-section">${html}</div>`:'',tierGroups=[];
     for(const entry of visibleEntries){const number=LOGIC.fighterCompetitiveTier(entry.level,tierHighestLevel);let group=tierGroups.at(-1);if(!group||group.number!==number){group={...tierBands[number-1],rows:[]};tierGroups.push(group)}group.rows.push(entry.html)}
     const rankedRows=tierGroups.map(group=>wrapGroup(`<div class="page-subhead fight-ranking-group ranked-group"><b>${group.name.toUpperCase()} · TIER ${group.number}</b><span>LEVELS ${group.minLevel}–${group.maxLevel}</span></div>${group.rows.join('')}`)).join('')+loadMore;
-    $('#opponentList').innerHTML=opponents.length||ranking.profile?`<div class="fight-ranking-list">${wrapGroup(championRows)}${showcaseRows}${wrapGroup(contractRows)}${wrapGroup(circuitRows)}${rankedRows}</div>`:`<div class="gear-empty"><b>BUILDING THE FIGHT CARD</b><span>New opponents will appear shortly.</span></div>`;
+    $('#rosterRows').innerHTML=total?`<div class="fight-ranking-list">${wrapGroup(championRows)}${showcaseRows}${wrapGroup(contractRows)}${wrapGroup(circuitRows)}${rankedRows}</div>`:filtering?'':`<div class="gear-empty"><b>BUILDING THE FIGHT CARD</b><span>New opponents will appear shortly.</span></div>`;
     if(resetFightListPending)resetFightListScroll();
   }
 
@@ -1190,6 +1222,15 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     $('#opponentList').scrollTop=0;resetFightListPending=false;
   }
 
+  function clearRosterFilters(){
+    $('#rosterSearch').value='';
+    $('#rosterScope').value='all';
+  }
+  function applyRosterFilters(){
+    visibleFightRankingCount=FIGHT_RANKING_BATCH_SIZE;
+    resetFightListPending=true;
+    renderOpponents();
+  }
   function maybeLoadMoreFightRankings(){
     const trigger=$('#fightRankingsLoadMore'),scroller=$('#opponentList');if(currentScreen!=='fight'||!trigger||!scroller)return;if(scroller.scrollTop+scroller.clientHeight<scroller.scrollHeight-240)return;visibleFightRankingCount+=FIGHT_RANKING_BATCH_SIZE;renderOpponents();
   }
@@ -1258,14 +1299,17 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   function renderOpenGym(){
     const choices=sparringTargets();
     if(sparringSnapshot&&sparringSnapshot.id!==state.sparringTarget){sparringSnapshot=null;sparPlanReady=false}
-    if(!sparringSnapshot){const saved=choices.find(choice=>choice.id===state.sparringTarget);if(saved)sparringSnapshot=structuredClone(saved)}
+    if(!sparringSnapshot){const saved=choices.find(choice=>choice.id===state.sparringTarget);if(saved){sparringSnapshot=structuredClone(saved);sparPlanReady=state.lastSparringReport?.target!==saved.id}}
     const query=$('#sparScoutSearch').value.trim().replace(/^@/,'').toLowerCase(),filtered=choices.filter(choice=>choice.label.toLowerCase().includes(query));
     $('#sparTargetChoices').innerHTML=filtered.length?filtered.map(choice=>`<button class="fighter-post-result" type="button" data-spar-target="${escapeHtml(choice.id)}" aria-pressed="${choice.id===state.sparringTarget}"><img src="${escapeHtml(choice.opponent.networkPortrait)}" alt=""><span><b>@${escapeHtml(choice.label)}</b><small>LEVEL ${choice.opponent.tier} · ${LOGIC.fighterAttributeTotal({combat_stats:choice.opponent})} ATTR · ${escapeHtml(fighterCityCode(choice.opponent.networkCity))} · ${choice.opponent.wins}-${choice.opponent.losses} · ${escapeHtml(choice.opponent.tag)}</small></span><em>${choice.id===state.sparringTarget?'SELECTED':'SELECT'}</em></button>`).join(''):`<div class="fighter-post-empty">${choices.length?'NO FIGHTERS MATCH THAT SEARCH':'NO FIGHTERS AVAILABLE · CONNECT TO THE CAGE NETWORK'}</div>`;
-    $('#sparSelectedSummary').textContent=sparringSnapshot?`Sparring clone of @${sparringSnapshot.label}`:'Choose a fighter by level and record';
-    $('#sparSelectedMeta').textContent=sparringSnapshot?`${sparringSnapshot.meta} · MATCHUP SNAPSHOT`:'No official fight. No career impact.';
+    $('#sparSelectedSummary').textContent=sparringSnapshot?`Sparring with @${sparringSnapshot.label}`:'Try a matchup';
+    $('#sparSelectedMeta').textContent=sparringSnapshot?`${sparringSnapshot.meta}`:'Spar for one round and get a scouting report from Coach Vega.';
     $('#sparFighterPicker').disabled=!!sparringSession;
+    $('#sparFighterPicker').textContent=sparringSnapshot?'Change fighter':'Choose a fighter';
     $$('[data-spar-setting]').forEach(button=>{const active=state.sparringPlan[button.dataset.sparSetting]===button.dataset.sparValue;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});
     renderSparringProgress();
+    $('#gymPlan').hidden=!sparPlanReady&&!sparringSession;
+    $('#gymReport').hidden=!state.lastSparringReport;
     const report=state.lastSparringReport,date=$('#sparReportDate'),output=$('#sparReport');if(!report){date.textContent='AWAITING SESSION';output.innerHTML='<div class="spar-report-empty">CHOOSE A FIGHTER AND RUN YOUR FIRST SCOUT SPAR</div>';return}date.textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(report.createdAt)).toUpperCase();const gradeClass=report.grade==='D'?'exposed':report.grade==='C'?'even':'';output.innerHTML=`<article class="spar-report-card"><header class="spar-report-head"><img class="spar-coach-avatar" src="assets/icons/coach-vega.png?v=${ICON_ASSET_VERSION}" alt="Coach Vega"><span><small class="spar-coach-label">COACH VEGA</small><b>${escapeHtml(report.headline)}</b><small>VS ${escapeHtml(report.opponent)} · ${escapeHtml(report.opponentMeta)}</small></span><strong class="spar-grade ${gradeClass}" aria-label="Scout grade ${report.grade}">${report.grade}</strong></header><div class="spar-report-body">${report.recognition?`<p class="spar-coach-recognition">${escapeHtml(report.recognition)}</p>`:''}<p>This is a coaching read, not an official result. The tape stays here until your next session.</p><div class="spar-report-grid"><div class="spar-report-note"><small>ATTRIBUTE PRIORITY · ${escapeHtml(report.attribute)}</small><b>${escapeHtml(report.attributeAdvice)}</b></div><div class="spar-report-note"><small>PLAN ADVICE</small><b>${escapeHtml(report.planAdvice)}</b></div></div></div></article>`;
   }
   function selectSparTarget(id){if(sparringSession)return;const target=sparringTargets().find(choice=>choice.id===id);if(!target)return;if(state.lastSparringReport?.target===id&&!sparPlanReady){sparringSnapshot=structuredClone(target);state.sparringTarget=id;prepareSparRematch();closeSparScout();saveState();return}sparringSnapshot=structuredClone(target);sparPlanReady=true;state.sparringTarget=id;closeSparScout();saveState();renderOpenGym();sfx.tap()}
@@ -1467,7 +1511,9 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     renderStatsFightSkin('#opponentProfileSkin',f.o.fightSkinAura||0,{compact:true});
     const statsPending=combatStatsPending(f.o);$('#opponentProfileRewards').hidden=statsPending||!!f.o.selfProfile;$('#tapeAgentRead').hidden=statsPending||!!f.o.selfProfile;
     if(statsPending){$('#opponentAttributeDonut').style.background='#30475c';$('#opponentAttributeTotal').textContent='—';$('#opponentAttributeDonut').setAttribute('aria-label','Attributes awaiting sync');$('#opponentProfileStats').innerHTML=['power','speed','chin','cardio'].map(key=>`<div><small>${key.toUpperCase()}</small><b>—</b></div>`).join('')}
-    $('#opponentProfileRewards').textContent=$('#tapeXpStatus').textContent.replace('WIN REWARD · ','Win reward: ').replaceAll(' · ', ', ');const clearance=$('#tapeClearance').textContent.replace('CLEARED · FIGHT USES UP TO','cleared to fight for up to').replace(' ENERGY',' energy').replaceAll(' · ', ', ');$('#opponentProfileClearance').textContent=($('#opponentProfileRewards').hidden?'':'; ')+clearance+($('#opponentProfileFight').disabled?'':', with no backing out')+'.';
+    $('#opponentProfileRewards').textContent=$('#tapeXpStatus').textContent.replace('WIN REWARD · ','Win reward: ').replaceAll(' · ', ', ');
+    const clearance=$('#tapeClearance').textContent.replace('CLEARED · FIGHT USES UP TO','Costs up to').replace(' ENERGY',' energy');
+    $('#opponentProfileClearance').textContent=clearance+($('#opponentProfileFight').disabled?'':'. Starting commits you to this fight.');
   }
 
   function showFightStage(stage){['tapeStage','planStage','liveStage','winnerStage'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==stage));$('#opponentProfileModal').classList.toggle('open',stage==='opponentProfileModal');$('#opponentProfileModal').setAttribute('aria-hidden',String(stage!=='opponentProfileModal'));walkoutMusic.setScene('off',effectiveAura());if(stage==='planStage'){walkoutPending=false;$('#fightPlanConfirm').disabled=false;$$('[data-plan-setting]').forEach(button=>button.disabled=false);renderLockerMusic()}}
@@ -1540,17 +1586,18 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   function openTaleOfTape(o,options={}){
     if(combatLocked||fightBooking)return;
     const fromFeed=options.fromFeed===true;
-    closeTapeStats(false);closeTapeBreakdown(false);clearFightTimers();fight=createFight(o);if(fromFeed&&/^shared-\d+$/.test(String(options.feedChallengePostId||'')))fight.feedChallengePostId=String(options.feedChallengePostId);combatLocked=false;fightTimelineIndex=0;trackEvent('fight_matchup_viewed',{opponent_key:o.key,opponent_archetype:o.tendency,is_rematch:(o.meetings||0)>0,is_title:!!o.globalChampionship,rookie_showcase:!!o.rookieShowcase,first_contract:!!o.firstContract});$('#opponentProfileBack').textContent=fromFeed?'BACK TO FEED':'GO BACK';showFightStage('opponentProfileModal');$('#opponentProfileModal').scrollTop=0;fillTape(fight);$('#opponentProfileBack').focus();writeHistory('preview','push');sfx.tap();
+    closeTapeStats(false);closeTapeBreakdown(false);clearFightTimers();fight=createFight(o);if(fromFeed&&/^shared-\d+$/.test(String(options.feedChallengePostId||'')))fight.feedChallengePostId=String(options.feedChallengePostId);combatLocked=false;fightTimelineIndex=0;trackEvent('fight_matchup_viewed',{opponent_key:o.key,opponent_archetype:o.tendency,is_rematch:(o.meetings||0)>0,is_title:!!o.globalChampionship,rookie_showcase:!!o.rookieShowcase,first_contract:!!o.firstContract});$('#opponentProfileBack').textContent=fromFeed?'BACK TO FEED':'GO BACK';showFightStage('opponentProfileModal');$('#opponentProfileModal').scrollTop=0;
+    $('.opponent-profile-card').scrollTop=0;
+    $('.opponent-profile-skin').open=false;
+    fillTape(fight);
+    $('#opponentProfileBack').focus({preventScroll:true});
+    writeHistory('preview','push');sfx.tap();
   }
   function closeFightPreview(){const fromHistory=arguments[0]===true;if(combatLocked||fightBooking)return;if(!fromHistory&&history.state?.[HISTORY_KEY]&&history.state.layer==='preview'){history.back();return}closeTapeStats(false);closeTapeBreakdown(false);clearFightTimers();$('#opponentProfileModal').classList.remove('open');$('#opponentProfileModal').setAttribute('aria-hidden','true');$('#opponentProfileBack').textContent='GO BACK';fight=null;sfx.tap()}
   function nonTitleOpponent(opponent){return {...opponent,globalChampionship:false,championDefense:false,titleMode:'ranked',titleName:'',titleCooldown:false,formerChampionRematch:false,challengeEligible:false,defenses:0}}
   async function commitFight(o=fight?.o){
     if(!o)return;
     if(combatStatsPending(o)){toast('FIGHTER STATS AWAITING SYNC · TRY AGAIN AFTER THEY RETURN','#ffcf78');return}
-    if(state.debut?.upgrade&&state.attributePoints>0){
-      closeFightPreview(true);navTo('fight','replace');attributeAssignmentExpanded=true;renderAttributeAssignment();
-      toast('SPEND YOUR FIRST ATTRIBUTE POINT TO FIGHT','#ffcf78');return;
-    }
     if(combatLocked||fightBooking||state.pendingFight)return;
     const rematchRemaining=opponentRematchRemaining(o);if(rematchRemaining>0){toast(`NO REMATCH · AVAILABLE IN ${rematchTimeLabel(rematchRemaining)}`,'#ffcf78');fillTape(fight);return}
     if(!opponentAvailable(o)){toast(o.globalChampionship?(o.titleCooldown?(sharedChampionship?.is_champion?'Your title defense is complete for today.':championshipResetCopy(sharedChampionship)):'That title matchup is not currently available.'):`${o.name} is not currently available.`,'#ffb157');return}
@@ -1815,7 +1862,16 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
 
   function formatRewardMetric(value,plus=false){const amount=Math.trunc(Number(value)||0),sign=amount<0?'-':plus?'+':'';return `${sign}${fmt(Math.abs(amount))}`}
   function prepareRewardMetric(selector,value,plus=false){const metric=$(selector),amount=Math.trunc(Number(value)||0);if(!metric)return;metric.dataset.rewardValue=String(amount);metric.dataset.rewardPlus=plus?'true':'false';metric.textContent=formatRewardMetric(amount,plus)}
-  function setRewardClaimReady(ready){const button=$('#continueBtn');if(!button)return;$$('#resultModal button').forEach(action=>{action.disabled=!ready});button.setAttribute('aria-busy',String(!ready));button.classList.toggle('rewards-counting',!ready);renderFirstWinUpgradeGate();if(ready&&$('#resultRewardsStage')?.hidden===false)requestAnimationFrame(()=>{const target=firstWinUpgradePending()? $('[data-first-win-assignment] [data-assign-attribute]'):button;target?.focus()})}
+  function setRewardClaimReady(ready){
+    const button=$('#continueBtn');
+    $$('#resultModal button').forEach(action=>{action.disabled=!ready});
+    button.setAttribute('aria-busy',String(!ready));
+    button.classList.toggle('rewards-counting',!ready);
+    if(ready&&!$('#resultRewardsStage').hidden)requestAnimationFrame(()=>{
+      if($('#resultRewardsStage').hidden)return;
+      ($('#spendPointsBtn').hidden?button:$('#spendPointsBtn')).focus();
+    });
+  }
   function resetRewardAnimations(){rewardAnimationRun++;setRewardClaimReady(true);$$('.rewardbox').forEach(box=>{box.classList.remove('reward-animating','reward-complete');box.querySelector('.reward-particles')?.remove();const metric=box.querySelector('b[data-reward-value]');if(metric)metric.textContent=formatRewardMetric(metric.dataset.rewardValue,metric.dataset.rewardPlus==='true')})}
   function rewardParticles(box,positive,index){box.querySelector('.reward-particles')?.remove();const layer=document.createElement('span');layer.className=`reward-particles ${positive?'gain':'loss'}`;layer.setAttribute('aria-hidden','true');for(let i=0;i<9;i++){const particle=document.createElement('i');particle.style.setProperty('--particle-x',`${12+((i*31+index*17)%77)}%`);particle.style.setProperty('--particle-drift',`${((i*19)%31)-15}px`);particle.style.setProperty('--particle-delay',`${(i%4)*45}ms`);layer.appendChild(particle)}box.appendChild(layer)}
   function animateRewardMetrics(){const run=++rewardAnimationRun,reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true,metrics=['#rewardPrimary','#rewardFans','#rewardXp'].map(selector=>$(selector)).filter(Boolean);let remaining=metrics.length;setRewardClaimReady(false);initAudio();const finishMetric=(box,metric,target,plus)=>{if(run!==rewardAnimationRun)return;metric.textContent=formatRewardMetric(target,plus);box.classList.remove('reward-animating');box.classList.add('reward-complete');remaining--;if(remaining===0)setRewardClaimReady(true)};if(!metrics.length){setRewardClaimReady(true);return}metrics.forEach((metric,index)=>{const box=metric.closest('.rewardbox'),target=Math.trunc(Number(metric.dataset.rewardValue)||0),plus=metric.dataset.rewardPlus==='true',positive=target>0;box.classList.remove('reward-animating','reward-complete');box.querySelector('.reward-particles')?.remove();metric.textContent=formatRewardMetric(0,plus);setTimeout(()=>{if(run!==rewardAnimationRun)return;box.classList.add('reward-animating');sfx[positive?'rewardGood':'rewardBad'](positive?index:target<0);if(!reduced)rewardParticles(box,positive,index);if(reduced){finishMetric(box,metric,target,plus);return}const started=performance.now(),duration=650+Math.min(350,Math.log10(Math.abs(target)+1)*130);const tick=now=>{if(run!==rewardAnimationRun)return;const progress=Math.min(1,(now-started)/duration),eased=1-Math.pow(1-progress,3),current=Math.round(target*eased);metric.textContent=formatRewardMetric(current,plus);if(progress<1)requestAnimationFrame(tick);else finishMetric(box,metric,target,plus)};requestAnimationFrame(tick)},index*230)})}
@@ -1892,7 +1948,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
       lootNotes.push({kind:'milestone',text:'10-WIN DAILY HEAT · +5 AURA (MAX 100) · CEO SHOUTOUT'});
       toast('10-WIN DAILY HEAT · +5 AURA · THE CEO NOTICED','#ffcf78');
     }
-    fight.firstCareerWin=firstCareerWin;fight.firstWinUpgradeRequired=firstCareerWin&&attributePoint>0;
+    fight.firstCareerWin=firstCareerWin;
     pendingPostFightText=selectPostFightText({firstCareerWin,won:win,forfeited:!!fight.forfeited,lowerLevelWin,titleWon,titleFight:!!o.globalChampionship,winStreak:state.winStreak,opponent:o.name});
     debutFollowup(fight);
     if(state.debut&&state.wins+state.losses===3)lootNotes.push({kind:'milestone',text:'HOME · GOALS — Finish daily and weekly challenges for Aura.'});
@@ -1907,23 +1963,16 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     if(!signingTryout)openSocialCycle('fight',{win,opponent:o.name,method:fightMethodLabel(fight),startingHealthTier:fight.startingHealthTier,winStreak:state.winStreak,title:'',lowerLevelWin:backlashWin&&!calloutFight,followersLost:Math.abs(fans),fighterLevel:state.level,opponentLevel:o.min});
     renderResultBonuses(lootNotes,{auraInRewards:!win});renderDailyHeatResult({won:win,lowerLevelWin,rankRepeatExhausted:false,forfeited:!!fight.forfeited,dailyStreakBefore,dailyBonusAwarded});
     const xpResultLabel=fight.forfeited?'FORFEIT · NO XP':xpTier.resultLabel,planAssessment=fight.planAssessment||assessFightPlan(fight),auraChange=state.aura-auraBefore;trackEvent('fight_completed',{result:win?'win':'loss',fight_mode:'planned',plan_pace:fight.gamePlan.pace,plan_offense:fight.gamePlan.offense,plan_tactics:fight.gamePlan.tactics,plan_grade:planAssessment.grade.toLowerCase(),plan_modifier:Number(planAssessment.modifier.toFixed(3)),health_lost:healthLoss,method:String(fight.method).toLowerCase().replace(/\s+/g,'_'),finish_round:fight.finishRound,rounds_fought:fight.rounds.length,player_archetype:state.fighterStyle,opponent_key:o.key,opponent_archetype:o.tendency,is_rematch:isRematch,is_title:!!o.globalChampionship,is_callout:calloutFight,rookie_showcase:!!o.rookieShowcase,first_contract:!!o.firstContract,title_won:titleWon,upset,rivalry,attribute_points_earned:attributePoint,followers_change:fans,aura_change:auraChange,xp_earned:xp,xp_category:xpResult.category,xp_repeat_tier:xpTier.tier,gear_rarity:gearDrop?.rarity?.toLowerCase()||'none'});
-    if(signingTryout){completeSigning(gearDrop,attributePoint);return}
-    if(o.globalChampionship&&fight.championshipBout)state.pendingChampionshipResult={challengeId:fight.championshipBout.challenge_id,challengerId:fight.championshipBout.challenger_id,challengerWon:fight.championshipBout.player_is_champion===true?!win:win,mode:fight.championshipBout.player_is_champion===true?'defense':o.titleMode==='rematch'?'rematch':'challenge'};state.pendingFight=null;pendingResultDrop=gearDrop;resultDropRevealed=false;buildResultDetails(fight);renderChampionshipSettlement(o.globalChampionship?'pending':'',o.globalChampionship?'CONFIRMING TITLE RESULT':'');prepareRewardMetric('#rewardPrimary',win?attributePoint:auraChange,win||auraChange>0);$('#rewardPrimaryLabel').textContent=win?(attributePoint===1?'ATTRIBUTE POINT':'ATTRIBUTE POINTS'):'AURA';prepareRewardMetric('#rewardFans',fans,fans>=0);$('#rewardFansLabel').textContent=fans<0?'FOLLOWERS LOST':'FOLLOWERS';prepareRewardMetric('#rewardXp',xp,true);styleResultMetric('#rewardPrimary',win?attributePoint:auraChange);styleResultMetric('#rewardFans',fans);styleResultMetric('#rewardXp',xp);const rewardXpLabel=$('#rewardXpLabel');rewardXpLabel.textContent='XP';rewardXpLabel.title=xpResultLabel;rewardXpLabel.setAttribute('aria-label',`XP · ${xpResultLabel}`);lastFightShareData=win?{opponent:o.networkHandle||o.name,method:fight.method,round:fight.finishRound,record:`${state.wins}-${state.losses}`,winStreak:state.winStreak,titleWon}:null;$('#shareWinBtn').hidden=!win;renderPostFightTutorial(win);renderAttributeAssignment();armResultAction(fight.forfeited?'CONTINUE':'CLAIM REWARDS');showResultStage('outcome');const lootBox=$('#lootBox');lootBox.style.display='none';lootBox.className='loot';lootBox.innerHTML='';$('#resultDetails').classList.remove('open');const detailsToggle=$('#detailsToggle');detailsToggle.style.display='';detailsToggle.textContent='VIEW SCORECARD';const card=$('#resultModal .result-card');card.classList.remove('revealing','drop-celebration','fight-win','fight-loss');card.classList.add(win?'fight-win':'fight-loss');void card.offsetWidth;card.classList.add('revealing');card.scrollTop=0;writeHistory('result','replace');saveState();if(o.globalChampionship)settleChampionshipResult();scheduleFight(()=>{requestAnimationFrame(()=>$('#resultContinueBtn').focus())},180);
+    if(signingTryout){completeSigning(gearDrop);return}
+    if(o.globalChampionship&&fight.championshipBout)state.pendingChampionshipResult={challengeId:fight.championshipBout.challenge_id,challengerId:fight.championshipBout.challenger_id,challengerWon:fight.championshipBout.player_is_champion===true?!win:win,mode:fight.championshipBout.player_is_champion===true?'defense':o.titleMode==='rematch'?'rematch':'challenge'};state.pendingFight=null;pendingResultDrop=gearDrop;resultDropRevealed=false;buildResultDetails(fight);renderChampionshipSettlement(o.globalChampionship?'pending':'',o.globalChampionship?'CONFIRMING TITLE RESULT':'');prepareRewardMetric('#rewardPrimary',win?attributePoint:auraChange,win||auraChange>0);$('#rewardPrimaryLabel').textContent=win?(attributePoint===1?'ATTRIBUTE POINT':'ATTRIBUTE POINTS'):'AURA';prepareRewardMetric('#rewardFans',fans,fans>=0);$('#rewardFansLabel').textContent=fans<0?'FOLLOWERS LOST':'FOLLOWERS';prepareRewardMetric('#rewardXp',xp,true);styleResultMetric('#rewardPrimary',win?attributePoint:auraChange);styleResultMetric('#rewardFans',fans);styleResultMetric('#rewardXp',xp);const rewardXpLabel=$('#rewardXpLabel');rewardXpLabel.textContent='XP';rewardXpLabel.title=xpResultLabel;rewardXpLabel.setAttribute('aria-label',`XP · ${xpResultLabel}`);lastFightShareData=win?{opponent:o.networkHandle||o.name,method:fight.method,round:fight.finishRound,record:`${state.wins}-${state.losses}`,winStreak:state.winStreak,titleWon}:null;$('#shareWinBtn').hidden=!win;renderPostFightTutorial(win);renderAttributeAssignment();armResultAction(win);showResultStage('outcome');const lootBox=$('#lootBox');lootBox.style.display='none';lootBox.className='loot';lootBox.innerHTML='';$('#resultDetails').classList.remove('open');const detailsToggle=$('#detailsToggle');detailsToggle.style.display='';detailsToggle.textContent='VIEW SCORECARD';const card=$('#resultModal .result-card');card.classList.remove('revealing','drop-celebration','fight-win','fight-loss');card.classList.add(win?'fight-win':'fight-loss');void card.offsetWidth;card.classList.add('revealing');card.scrollTop=0;writeHistory('result','replace');saveState();if(o.globalChampionship)settleChampionshipResult();scheduleFight(()=>{requestAnimationFrame(()=>$('#resultContinueBtn').focus())},180);
     queueMicrotask(()=>connectSharedSocial(true));
     if(lastFightShareData)lastFightShareData.method=fightMethodLabel(fight);
     if(win){const victoryLoot=$('#lootBox');victoryLoot.style.display='block';victoryLoot.className='loot victory-pack-progress';victoryLoot.innerHTML=victoryPackResultHtml({earned:!!gearDrop,eligible:victoryPackEligible,steps:victoryPackProgressSteps,lowerLevel:lowerLevelWin,repeatEligible:dropEligible,titleWon,firstCareerWin})}
   }
 
-  function firstWinUpgradePending(){return fight?.firstCareerWin===true&&fight.firstWinUpgradeRequired===true&&state.attributePoints>0}
-  function renderFirstWinUpgradeGate(){
-    const pending=firstWinUpgradePending(),button=$('#continueBtn'),hint=$('#firstWinUpgradeHint');
-    $('#resultRewardsStage').classList.toggle('first-win-upgrade-pending',pending);
-    button.disabled=button.getAttribute('aria-busy')==='true'||pending;
-    hint.hidden=!pending&&!fight?.firstWinUpgradeAttribute;
-    hint.textContent=pending?'Choose an attribute to continue':fight?.firstWinUpgradeAttribute?`+1 ${fight.firstWinUpgradeAttribute.toUpperCase()} added`:'';
-  }
-  function armResultAction(label){
-    const button=$('#continueBtn');button.textContent=label;renderFirstWinUpgradeGate();
+  function armResultAction(win){
+    $('#spendPointsBtn').hidden=!win||state.attributePoints<1;
+    $('#continueBtn').textContent=win?'Find next fight':'Continue';
   }
 
   async function shareContent({button,data,text=data.text,labels,fallback,onShared}){
@@ -1980,7 +2029,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.226" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.228" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -1996,19 +2045,16 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     return true;
   }
 
-  function handleResultAction(){
-    closeResult()
-  }
-
-
-  function closeResult(){
-    if(firstWinUpgradePending()){renderFirstWinUpgradeGate();$('[data-first-win-assignment] [data-assign-attribute]')?.focus();return}
-    const victoryDrop=pendingResultDrop;if(!state.postFightTutorialSeen){state.postFightTutorialSeen=true;saveState()}stopConfetti();clearFightTimers();$('#resultModal').style.display='none';$('#fightOverlay').classList.remove('active');fight=null;pendingResultDrop=victoryDrop;resultDropRevealed=false;combatLocked=false;updateUI();navTo('fight','replace');if(victoryDrop)openDropClaim(victoryDrop,{kind:'victory',eyebrow:'VICTORY PACK EARNED',title:'VICTORY PACK',message:'A surprise collectible pack landed after your win.'});else requestAnimationFrame(showPostFightFollowup);
+  function closeResult(destination='fight'){
+    if(!fight||$('#continueBtn').disabled)return;
+    const victoryDrop=pendingResultDrop;if(!state.postFightTutorialSeen){state.postFightTutorialSeen=true;saveState()}stopConfetti();clearFightTimers();$('#resultModal').style.display='none';$('#fightOverlay').classList.remove('active');fight=null;pendingResultDrop=victoryDrop;resultDropRevealed=false;combatLocked=false;
+    navTo(destination,'replace');
+    if(victoryDrop)openDropClaim(victoryDrop,{kind:'victory',eyebrow:'VICTORY PACK EARNED',title:'VICTORY PACK',message:'A surprise collectible pack landed after your win.'});else requestAnimationFrame(showPostFightFollowup);
   }
   function closeDropClaim(){
     const context=pendingDropContext||{};$('#dropClaimModal').classList.remove('open');$('#dropClaimModal').setAttribute('aria-hidden','true');pendingResultDrop=null;pendingDropContext=null;resultDropRevealed=false;stopConfetti();
     if(context.kind==='debut'){
-      state.debut.stage='active';attributeAssignmentExpanded=true;saveState();navTo('fight','replace');return;
+      state.debut.stage='active';saveState();navTo('gym','replace');return;
     }
     if(context.kind==='daily')queueMicrotask(maybeGrantInstallReward);if(context.kind==='victory'||context.kind==='referral')requestAnimationFrame(showPostFightFollowup);if(context.kind==='referral')queueMicrotask(syncReferralRewards);
   }
@@ -2147,8 +2193,8 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     saveState();updateUI();showSigningNews();connectSharedSocial(true);
     trackEvent('career_started',{archetype:state.fighterStyle,city:state.fighterCity,avatar:state.fighterAvatar});
   }
-  function completeSigning(drop,upgrade){
-    state.debut={stage:'signed',choice:state.debut.choice,drop:drop?.item.id||'',upgrade:upgrade>0};
+  function completeSigning(drop){
+    state.debut={stage:'signed',choice:state.debut.choice,drop:drop?.item.id||''};
     state.pendingFight=null;state.postFightTutorialSeen=true;
     combatLocked=false;fight=null;pendingPostFightText=null;
     identitySuggestion='';identityManualMode=false;identityManualValue='';
@@ -2166,22 +2212,22 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function welcomePack(){
     $('#signingNews').close();
     const item=gearItems.find(g=>g.id===state.debut.drop);
-    if(!item||!state.gear.includes(item.id)){state.debut.stage='active';saveState();return}
+    if(!item||!state.gear.includes(item.id)){state.debut.stage='active';saveState();navTo('gym','replace');return}
     state.debut.stage='pack';saveState();
     const autoEquipped=state.equippedGear.includes(item.id)||state.equippedPerks.includes(item.id);
     openDropClaim({item,rarity:item.rarity,count:1,isNew:true,autoEquipped,guaranteed:true,reason:'FIRST WIN DROP'},
-      {kind:'debut',eyebrow:'YOUR FIRST WIN',title:'VICTORY PACK',message:'Open your pack, then spend your Attribute Point on the Fight screen.',rewards:['1–0 PRO',state.fans+' FOLLOWERS','+1 ATTRIBUTE POINT']});
+      {kind:'debut',eyebrow:'YOUR FIRST WIN',title:'VICTORY PACK',message:'Open your pack and meet Coach Vega in Train.',rewards:['1–0 PRO',state.fans+' FOLLOWERS','+1 ATTRIBUTE POINT']});
   }
   function debutMatchups(){
     const panel=$('#debutOpponents');
     panel.hidden=!(state.debut&&state.wins===1&&state.losses===0);
-    $('#firstWinNextFight').hidden=panel.hidden||state.debut.upgrade;
-    if(panel.hidden||state.debut.upgrade)return;
+    $('#firstWinNextFight').hidden=panel.hidden;
+    if(panel.hidden)return;
     const rating=['power','speed','chin','cardio'].reduce((sum,key)=>sum+effectiveStat(key),0);
     const choices=onboarding.nextOpponents(opponents.filter(o=>o.tier>=state.level&&opponentAvailable(o)),rating);
     $('#firstWinNextFight').hidden=!choices.length;
     $('#firstWinNextName').textContent='';
-    $('#firstWinNextDetail').textContent='Matchups by total attributes. No guaranteed wins.';
+    $('#firstWinNextDetail').textContent='Compared by total attributes';
     $('#firstWinNextButton').hidden=true;
     panel.innerHTML=choices.map(({label,opponent:o})=>{
       const reward=fightWinRewardPreview(o);
@@ -2223,7 +2269,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const gearFilterButton=e.target.closest('[data-gear-filter]');if(gearFilterButton){setGearFilter(gearFilterButton.dataset.gearFilter);return}
     const nav=e.target.closest('[data-nav]');if(nav){navTo(nav.dataset.nav);return}
     const attribute=e.target.closest('[data-assign-attribute]');if(attribute){assignAttribute(attribute.dataset.assignAttribute);return}
-    const attributeToggle=e.target.closest('[data-attribute-toggle]');if(attributeToggle){toggleAttributeAssignment();return}
+    const training=e.target.closest('[data-training]');if(training){selectTraining(training.dataset.training);sfx.tap();return}
     const feedFilterButton=e.target.closest('[data-feed-filter]');if(feedFilterButton){feedFilter=feedFilterButton.dataset.feedFilter==='mentions'?'mentions':'all';renderSocial();$('#socialTimeline').scrollTop=0;sfx.tap();return}
     const feedIntent=e.target.closest('[data-feed-intent]');if(feedIntent){openFighterPostComposer(feedIntent.dataset.feedIntent);return}
     const feedChallenge=e.target.closest('[data-feed-challenge]');if(feedChallenge){openFeedChallenge(feedChallenge.dataset.feedChallenge,feedChallenge.dataset.feedChallengePost);return}
@@ -2248,7 +2294,6 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     $('#detailsToggle').focus();
   });
   $('#landingEnterBtn').addEventListener('click',enterGameFromLanding);
-  $('#landingFirstPackBtn').addEventListener('click',()=>landingFeature.enter({entryPoint:'first_pack'}));
   $('#fighterBuildCity').addEventListener('change',event=>{
     if(!state.fighterAvatar){chooseCity(event.target.value);return}
     if(state.nameLocked||identityPending||state.debut?.stage!=='contract')return;
@@ -2280,7 +2325,10 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   $('#viewSignedCareer').addEventListener('click',welcomePack);
   $('#signingNews').addEventListener('cancel',event=>{event.preventDefault();welcomePack()});
   window.addEventListener('online',()=>{if(identityRetryable&&!identityPending&&!state.nameLocked)lockFighterIdentity()});
-  $('#dailyBtn').addEventListener('click',claimDaily);$('#dropRevealBtn').addEventListener('click',revealDropClaim);$('#dropCloseBtn').addEventListener('click',closeDropClaim);$('#resultContinueBtn').addEventListener('click',()=>{sfx.tap();showResultStage('rewards')});$('#continueBtn').addEventListener('click',handleResultAction);$('#levelUpContinue').addEventListener('click',closeLevelUp);
+  $('#dailyBtn').addEventListener('click',claimDaily);$('#dropRevealBtn').addEventListener('click',revealDropClaim);$('#dropCloseBtn').addEventListener('click',closeDropClaim);$('#resultContinueBtn').addEventListener('click',()=>{sfx.tap();showResultStage('rewards')});$('#continueBtn').addEventListener('click',()=>closeResult());
+  $('#spendPointsBtn').addEventListener('click',()=>closeResult('gym'));
+  $('#trainNextFight').addEventListener('click',()=>navTo('fight'));
+  $('#levelUpContinue').addEventListener('click',closeLevelUp);
   $('#opponentProfileModal').addEventListener('click',event=>{if(event.target===$('#opponentProfileModal'))closeFightPreview()});
   $('#opponentProfileModal').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeFightPreview()}if(event.key==='Tab'){const buttons=[$('#opponentProfileBack'),$('#opponentProfileFight')].filter(button=>!button.disabled);if(!buttons.length){event.preventDefault();return}const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
   $('#opponentProfileBack').addEventListener('click',closeFightPreview);$('#opponentProfileFight').addEventListener('click',()=>commitFight());$('#tapeFightBtn').addEventListener('click',()=>{if(combatLocked)beginFightPlan()});$('#fightPlanConfirm').addEventListener('click',confirmFightPlan);$('#tapeStatsToggle').addEventListener('click',openTapeStats);$('#tapeStatsClose').addEventListener('click',()=>closeTapeStats());$('#tapeStatsBackdrop').addEventListener('click',()=>closeTapeStats());$('#tapeStatsPanel').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeStats()});$('#tapeTermsToggle').addEventListener('click',openTapeBreakdown);$('#tapeBreakdownClose').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdownBackdrop').addEventListener('click',()=>closeTapeBreakdown());$('#tapeBreakdown').addEventListener('keydown',e=>{if(e.key==='Escape')closeTapeBreakdown()});
@@ -2294,6 +2342,9 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   $('#fighterBioClose').addEventListener('click',closeFighterBio);
   $('#fighterBioModal').addEventListener('click',e=>{if(e.target===$('#fighterBioModal'))closeFighterBio()});
   $('#fighterBioModal').addEventListener('keydown',e=>{if(e.key==='Escape')closeFighterBio()});
+  $('#rosterSearch').addEventListener('input',applyRosterFilters);
+  $('#rosterScope').addEventListener('change',applyRosterFilters);
+  $('#resetRoster').addEventListener('click',()=>{clearRosterFilters();applyRosterFilters();$('#rosterSearch').focus()});
   $('#opponentList').addEventListener('scroll',maybeLoadMoreFightRankings,{passive:true});
   $('#fighterPostSearch').addEventListener('input',renderFighterPostResults);$('#fighterPostRedraft').addEventListener('click',()=>{fighterPostDraftOffset++;renderFighterPostPreview();sfx.tap()});$('#fighterPostSend').addEventListener('click',()=>handleFighterInteraction(currentFighterPostDraft(),fighterPostTarget));$('#fighterPostClose').addEventListener('click',cancelFighterPostComposer);$('#fighterPostModal').addEventListener('click',e=>{if(e.target===$('#fighterPostModal'))closeFighterPostComposer()});$('#fighterPostModal').addEventListener('keydown',e=>{if(e.key==='Escape')cancelFighterPostComposer()});
   $('#ceoOfficeClose').addEventListener('click',closeCeoOffice);
