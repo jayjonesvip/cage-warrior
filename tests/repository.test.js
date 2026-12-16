@@ -76,6 +76,27 @@ test('primary actions share sizing and compact Feed labels avoid footer typograp
   assert.match(steel,/\.level-up-continue\{font-size:13px!important\}/);
 });
 
+test('round cards reuse a single presenter and update the number and score independently',()=>{
+  assert.ok(fs.existsSync(path.join(root,'assets/icons/round-presenter.png')));
+  assert.match(serviceWorker,/assets\/icons\/round-presenter\.png/);
+  assert.match(html,/data-icon-name="round-presenter"[\s\S]*?ROUND<\/span> <span id="roundInterstitialNumber">1<\/span>/);
+  assert.doesNotMatch(game+serviceWorker,/round-intro-/);
+  const nodes=new Map(),$=key=>{
+    if(!nodes.has(key))nodes.set(key,{classList:{add(){},remove(){}},setAttribute(){}});
+    return nodes.get(key);
+  };
+  const fight={o:{globalChampionship:true},rounds:[{round:1,scoreP:9,scoreO:10},{round:2,scoreP:10,scoreO:9}]};
+  const ctx={$,fight,LOGIC:require('../js/game-logic.js'),scheduleFight:fn=>fn()};
+  vm.runInNewContext(game.slice(game.indexOf('  function showRoundInterstitial('),game.indexOf('  function setupBroadcast(')),ctx);
+  let resumed=0;
+  for(const [round,score] of [[1,'WORLD CHAMPIONSHIP'],[2,'CORNER SCORE · YOU TRAIL 9–10'],[3,'CORNER SCORE · EVEN 19–19']]){
+    ctx.showRoundInterstitial(round,()=>resumed++);
+    assert.equal($('#roundInterstitialNumber').textContent,round);
+    assert.equal($('#roundInterstitialScore').textContent,score);
+    assert.equal(resumed,round);
+  }
+});
+
 test('live fight identities have matching name, style, and condition rows',()=>{
   for(const side of ['Player','Opp']){
     assert.match(html,new RegExp('id="live'+side+'Name"[^<]*<[^>]+>[^<]*<span class="live-opp-style" id="live'+side+'Style"'));

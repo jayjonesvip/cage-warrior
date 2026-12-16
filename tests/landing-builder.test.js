@@ -3,12 +3,42 @@ const LOGIC=require('../js/game-logic.js'),social=require('../js/cage-social.js'
 const source=fs.readFileSync(require.resolve('../js/game.js'),'utf8'),landingSource=fs.readFileSync(require.resolve('../js/landing.js'),'utf8');
 function landingHarness(state={},sharedFeed={configured:()=>true,loadChampionship:async()=>null,loadFeed:async()=>[]}){
  const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{dataset:{},style:{},classList:{add(){},remove(){}},removeAttribute(){}});return nodes.get(key)};
+ $('#landingPage').hidden=true;
+ $('#landingPortrait').dataset.defaultPortrait='new-player.png';
  const intervals=new Set(),entries=[],events=[];let champ=null;
  const ctx={document:{hidden:false,body:{classList:{remove(){}}}},setTimeout,clearTimeout,setInterval:fn=>{intervals.add(fn);return fn},clearInterval:fn=>intervals.delete(fn)};
  vm.createContext(ctx);vm.runInContext(landingSource,ctx);
- const feature=ctx.CAGE_LANDING.createLandingFeature({$,logic:LOGIC,getState:()=>state,getChampionship:()=>champ,setChampionship:value=>champ=value,sharedFeed,sharedUi:{isCurrentChampion:()=>false},trackEvent:(name,parameters)=>events.push({name,parameters}),tap(){},onEntered:mode=>entries.push(mode)});
+ const feature=ctx.CAGE_LANDING.createLandingFeature({$,logic:LOGIC,getState:()=>state,getPortrait:()=>state.fighterAvatar&&state.fighterAvatar+'.png',getChampionship:()=>champ,setChampionship:value=>champ=value,sharedFeed,sharedUi:{isCurrentChampion:()=>false},trackEvent:(name,parameters)=>events.push({name,parameters}),tap(){},onEntered:mode=>entries.push(mode)});
  return {feature,$,ctx,state,intervals,entries,events};
 }
+test('landing starts hidden without a default portrait request and reveals the resolved career',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.match(html,/<section [^>]*id="landingPage"[^>]* hidden/);
+ const portrait=html.match(/<img [^>]*id="landingPortrait"[^>]*>/)[0];
+ assert.match(portrait,/data-default-portrait="[^"]+"/);
+ assert.doesNotMatch(portrait,/\ssrc=/);
+ const h=landingHarness();
+ Object.assign(h.state,{name:'JayJones',nameLocked:true,fighterCity:'miami',fighterStyle:'striker',fighterAvatar:'fighter-01'});
+ h.feature.render();
+ assert.equal(h.$('#landingPage').hidden,false);
+ assert.equal(h.$('#landingPortrait').src,'fighter-01.png');
+ assert.equal(h.$('#landingAction').textContent,'CONTINUE CAREER →');
+ assert.equal(h.$('#landingTitleAccent').textContent,'JayJones');
+ const fresh=landingHarness();fresh.feature.render();
+ assert.equal(fresh.$('#landingPage').hidden,false);
+ assert.equal(fresh.$('#landingPortrait').src,'new-player.png');
+ assert.equal(fresh.$('#landingAction').textContent,'ENTER THE CAGE →');
+ assert.equal(fresh.events.filter(e=>e.name==='landing_first_pack_viewed').length,1);
+});
+test('drafts and late championship responses never reveal a landing page after entry',()=>{
+ const h=landingHarness({fighterCity:'miami'});h.feature.render();
+ assert.equal(h.$('#landingPage').hidden,true);
+ assert.equal(h.$('#landingPortrait').src,undefined);
+ h.feature.resumeBuild();
+ Object.assign(h.state,{nameLocked:true,fighterStyle:'striker',fighterAvatar:'fighter-01'});
+ h.feature.setAvailability(null);
+ assert.equal(h.$('#landingPage').hidden,true);
+});
 test('first pack tracks a visible new-player offer once and deduplicates career entry clicks',()=>{
  const h=landingHarness();let notify,disconnected=0;
  h.ctx.IntersectionObserver=class{constructor(callback){notify=callback}observe(){}disconnect(){disconnected++}};
