@@ -10,13 +10,19 @@
 .debut-heading small,.debut-message small{color:#78d5ff;font-weight:800;letter-spacing:1.5px}
 .debut-heading p,.debut-message p,.debut-fine,#advancedBuild p,#signingNews p{line-height:1.5;color:#b6c8dc;margin:4px 0 10px}
 #app #fighterSetup .fighter-build-preview{display:grid;grid-template-columns:1fr;gap:10px;padding:0;background:none;border:0;margin:0}
-#app #fighterSetup .fighter-build-appearance{display:grid;grid-template-columns:1fr auto;align-items:center;padding:0;gap:5px}
+#app #fighterSetup .fighter-build-appearance{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr 44px;align-items:center;padding:0;gap:0;border:0;background:none}
+#app #fighterSetup .portrait-rail{grid-area:1/1/3/3;isolation:isolate}
+#app #fighterSetup :is(#portraitIndex,#randomFighterAvatarBtn){position:relative;grid-row:2;align-self:end;margin:0 6px 6px}
+#app #fighterSetup #portraitIndex{grid-column:1;justify-self:start;padding:5px 9px;border-radius:7px;background:#050c16db;--game-text-size:12px}
+#app #fighterSetup #randomFighterAvatarBtn{grid-column:2;width:auto;min-height:44px;padding:7px 12px;background:#101f30f2}
 #app .portrait-rail,.debut-versus{grid-column:1/-1;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;
   background:radial-gradient(ellipse at bottom,#285675,transparent 72%),repeating-linear-gradient(120deg,transparent 0 18px,#91d3ff06 18px 20px),#07111d;border-radius:12px;border:1px solid #274258;overflow:hidden}
 #app #fighterSetup .fighter-build-preview-portrait{width:100%;height:clamp(145px,24dvh,265px);min-height:0;display:grid;place-items:end center}
 #app #fighterBuildPortrait{width:100%;height:100%;object-fit:contain;object-position:center bottom;touch-action:pan-y}
 #app .portrait-rail button,#statEditor button{width:42px;min-height:44px;border-radius:9px;border:1px solid #395574;background:#12253b;color:white;--game-text-size:26px;font-weight:700}
-#app #fighterSetup .fighter-build-shuffle{background:transparent;min-height:38px;color:#8cd8ff;padding:6px;border:0;box-shadow:none;--game-text-size:11px}
+#app #fighterSetup .fighter-build-shuffle{min-height:44px;color:#c1e8ff;padding:6px;border:1px solid #52718c;background:#14283b;box-shadow:none;--game-text-size:12px;font-weight:650;letter-spacing:0;cursor:pointer}
+#app #fighterSetup .fighter-build-shuffle:hover{border-color:#96d2ff}
+#app #fighterSetup .portrait-rail button{cursor:pointer}
 #portraitIndex{font-weight:700;color:#a9c5dc}
 .debut-styles,.debut-pair{display:flex;justify-content:space-between;gap:6px}
 #app .debut-styles button,#app .debut-plan,#app #debutOpponents button{background:#0d1a29;border:1px solid #384f69;color:#f4f9ff;
@@ -31,7 +37,7 @@
 #app #fighterSetup .fighter-build-preview-archetype strong{color:#73d6ff}
 #app #fighterSetup #fighterBuildAttributes{grid-column:1/-1;margin:0}
 #app #fighterBuildAttributes b{--game-text-size:16px}
-#app #advancedBuild summary{cursor:pointer;padding:10px 0;color:#95d7ff;font-weight:700}
+#app #advancedBuild summary{cursor:pointer;min-height:44px;padding:12px 0;color:#95d7ff;font-weight:700}
 #statEditor>div{display:grid;grid-template-columns:1fr 44px 44px 44px;align-items:center;margin-block:3px;text-align:center}
 #statEditor span{text-transform:capitalize;text-align:left}
 #app #fighterSetup button:disabled{opacity:.4}
@@ -70,6 +76,17 @@
 #app #debutOpponents button span{color:#76ceff;min-width:64px;margin:0}
 #app #debutOpponents button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 #app #debutOpponents button small{white-space:nowrap;color:#a3ebc1}
+@media(max-height:710px){
+  #app #fighterSetup .portrait-rail button{margin-bottom:26px}
+  #app.career-setup .identity-setup:is(#fighterSetup,#tryoutCard,#fighterNameSetup){padding:10px;margin:4px auto}
+  #app #fighterSetup .fighter-build-preview{gap:5px}
+  #app #fighterSetup .fighter-build-preview-portrait{height:clamp(112px,22dvh,155px)}
+  #app #fighterSetup .debut-heading p{margin:2px 0 6px;line-height:1.3}
+  #app #fighterSetup .debut-heading h2{margin:2px 0}
+  #app #fighterSetup .debut-styles button{padding:5px 2px;min-height:48px}
+  #app #fighterSetup .fighter-build-actions{margin:0 0 5px}
+  #app #fighterSetup .debut-fine{line-height:1.25}
+}
 @media(max-width:370px){
   #app.career-setup .identity-setup:is(#fighterSetup,#tryoutCard,#fighterNameSetup){padding:11px}
   #app .debut-styles button b{--game-text-size:12px}

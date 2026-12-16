@@ -249,7 +249,7 @@ test('Open Gym runs reward-free scouting and persists the latest report',()=>{
   assert.match(game,/sparFighterPicker'\).addEventListener\('click',openSparScout\)/);
   assert.match(game,/e.key==='Escape'.*closeSparScout\(\)/);
   assert.match(html,/data-screen="gym"[\s\S]*?id="sparFighterPicker"[\s\S]*?id="sparReport"[\s\S]*?class="spar-action-dock"><button[^>]*id="startSparBtn"[\s\S]*?class="page-footer open-gym-footer"/);
-  assert.match(html,/Test a matchup without spending Energy or affecting your record, rewards, or streaks/);
+  assert.match(html,/No energy cost · No rewards · No record changes/);
   assert.match(game,/sparringTarget:'',lastSparringReport:null/);
   assert.match(game,/state\.lastSparringReport=report/);
   assert.match(game,/currentFighterList\(\).fighters/);
@@ -884,6 +884,27 @@ test('fight plan starts the bout directly and matchup portraits share one brande
   assert.match(styles,/\.matchup-promo-card \.tape-card-portrait img\{[^}]*-webkit-mask-image:linear-gradient\(90deg,transparent 0,#000 11%,#000 89%,transparent 100%\),linear-gradient\(180deg,transparent 0,#000 9%,#000 74%,transparent 100%\)[^}]*mask-composite:intersect/);
   assert.match(game,/classList\.toggle\('unknown-silhouette',unknownOpponent\)/);
   assert.match(styles,/\.tape-opp-sprite\.unknown-silhouette\{transform:scale\(1\.24\)/);
+});
+
+test('fight card labels can wrap and both fight modes stay outside the scrolling options',()=>{
+  const [options,modes]=html.split('id="planStage"')[1].split('<div class="bout-modes">');
+  assert.match(styles,/\.matchup-poster-kicker\{[^}]*flex-wrap:wrap/);
+  assert.match(options,/class="page-scroll"[^>]*>[\s\S]*id="fightPlanSummary"><\/div>\s*<\/div>\s*$/);
+  assert.match(modes,/id="fightPlanConfirm"[\s\S]*id="quickSim"/);
+  assert.match(read('css/screens.css'),/#planStage \.bout-modes\{[^}]*flex:none/);
+});
+
+test('empty loadout slots only offer a choice when an item is available',()=>{
+  const source=game.slice(game.indexOf('function loadoutEmptyCardHtml(')).split('\n  function ')[0];
+  const render=vm.runInNewContext('('+source.trim()+')',{escapeHtml:value=>value,LOADOUT_FILTER_BY_CATEGORY:{'Fight Gear':'combat'}});
+  const unavailable=render('Fight Gear',1,false);
+  assert.match(unavailable,/ disabled /);
+  assert.match(unavailable,/EMPTY SLOT 2/);
+  assert.doesNotMatch(unavailable,/data-loadout-category|CHOOSE ITEM/);
+  const available=render('Fight Gear',1,true);
+  assert.match(available,/data-loadout-category="combat"/);
+  assert.match(available,/CHOOSE ITEM/);
+  assert.doesNotMatch(available,/ disabled /);
 });
 
 test('fight plan selections and matchup reasoning remain easy to scan',()=>{

@@ -110,11 +110,14 @@
 #app .open-gym-card:has(#gymPlan[hidden]) #startSparBtn,
 #app .open-gym-card .open-gym-scroll>.page-subhead-section:first-child>.page-subhead,
 #app .gym-coach{display:none}
-#app .screen[data-screen=gym] .open-gym-card{min-height:360px}
-#app .open-gym-card .open-gym-footer{padding:10px 14px;height:auto;flex:none;background:#121c28;font:400 12px/1.45 system-ui;--game-text-size:12px;color:#acbed2}
-#app #sparSelectedSummary{--game-text-size:15px}
+#app .screen[data-screen=gym] .open-gym-card{min-height:280px;--action-font:14px}
+#app .open-gym-card .open-gym-footer{padding:9px 8px;height:auto;min-height:38px;flex:none;background:#121c28;font:400 12px/1.45 system-ui;--game-text-size:12px;color:#acbed2}
+#app #sparSelectedSummary{--game-text-size:15px;overflow-wrap:anywhere}
 #app #sparSelectedMeta{--game-text-size:13px;line-height:1.5;color:#acbfd5}
-#app #sparFighterPicker{min-height:46px;--game-text-size:13px}
+#app #sparFighterPicker{min-height:46px;--action-font:14px;text-transform:none}
+#app .open-gym-card .spar-plan-row button{--game-text-size:11px;font-weight:700;line-height:1.25}
+#app .open-gym-card .spar-plan-row>span small{--game-text-size:11px;color:#9eb2c9}
+#app .open-gym-card:has(#gymPlan:not([hidden])) .open-gym-footer{display:none}
 #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]){display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 36%,#193651,#0d1621 63%)}
 .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden])>.page-subhead-section:first-child{margin:auto;width:min(100%,450px)}
 #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) .spar-scout-selection{padding:20px;text-align:center;border:none}
@@ -133,10 +136,11 @@
 #app #gearDropDescription{display:block;padding:0;border:0;background:none;margin:2px 0;color:#d5c8ae;font:400 12px/1.3 system-ui;--game-text-size:12px;white-space:normal;text-transform:none}
 #app #gearDropOffer #dailyBtn{grid-area:auto;min-height:44px;width:auto;padding:8px 12px;box-shadow:none;background:#ffd572;color:#17140e;border:none;animation:none}
 #app #gearDropOffer #dailyBtnLabel{--game-text-size:14px;color:#211506;text-transform:none;text-shadow:none;font-weight:750}
-#app #gearShop .gear:is(.gear-loadout-empty-card,.gear-undiscovered-card){aspect-ratio:auto;min-height:108px;padding:10px;gap:5px;border:1px dashed #35465b;box-shadow:none;background:#131e2b;color:#9fb4ce}
+#app #gearShop .gear:is(.gear-loadout-empty-card,.gear-undiscovered-card){aspect-ratio:auto;min-height:88px;padding:10px;gap:5px;border:1px dashed #35465b;box-shadow:none;background:#131e2b;color:#9fb4ce}
+#app #gearShop .gear.gear-loadout-empty-card{min-height:66px;gap:2px;padding:6px}
+#app #gearShop .gear.gear-loadout-empty-card:not(:disabled){border-color:#5789b3;color:#a4daff}
 #app #gearShop .gear-loadout-empty-card:disabled{opacity:1;cursor:default;color:#a5b6c9!important;background:#101a26!important}
 #app #gearShop :is(.gear-undiscovered-card,.gear-loadout-empty-card) .undiscovered-card-mark{background:transparent;border:0;height:24px;line-height:24px;color:#95adca;box-shadow:none}
-#app #gearShop :is(.gear-undiscovered-card,.gear-loadout-empty-card) small{color:#a3b5ca;--game-text-size:10px;letter-spacing:.025em}
 #app #gearShop .gear-undiscovered-card small,#app #gearShop .gear-collection-subhead,#app #gearShop .gear-loadout-shop-block .gear-subhead>span{display:none}
 #app .gear-filter-tabs button{min-height:44px;letter-spacing:0;--game-text-size:11px}
 #app .gear-card-scroll .gear-rarity-head{margin-top:0}
@@ -145,17 +149,20 @@
 #app .screen .feed-card-header{row-gap:7px}
 #app .feed-card-header .feed-header-filters{display:flex;gap:3px}
 #app .feed-header-filters>span,#app .feed-action-divider{display:none}
-#app .feed-header-filters button{min-height:40px;padding:5px 9px;--game-text-size:11px;border-radius:8px;font-weight:650;letter-spacing:.015em}
+#app .feed-header-filters button{min-height:44px;padding:5px 9px;--game-text-size:11px;border-radius:8px;font-weight:650;letter-spacing:.015em}
 #app .feed-header-filters button.active{background:#213d59;color:#a1daff}
 #app .feed-network-summary{justify-content:flex-start;gap:20px}
 #app .feed-network-summary b{--game-text-size:12px}
-#app .feed-action-dock{height:auto;flex:none;padding:9px 12px;background:#121c28;display:grid;gap:6px}
+#app .feed-action-dock{--action-font:13px;height:auto;flex:none;padding:9px 12px;background:#121c28;display:grid;gap:6px}
 #app .feed-action-grid button{min-height:44px}
 #app #socialTimeline .feed-avatar{overflow:hidden}
 #app #socialTimeline .feed-avatar:not(.sponsor-photo) img{display:block;width:100%;height:100%;object-fit:cover}
 #app #socialTimeline .feed-post{box-shadow:none;border-radius:0;border-width:0 0 1px;padding:15px 12px}
 #app #socialTimeline .feed-post-copy p{--game-text-size:14px;line-height:1.45}
-#app #socialTimeline .feed-post-head b{--game-text-size:13px}
+#app #socialTimeline .feed-post-head b{--game-text-size:14px}
+#app #socialTimeline .feed-post-head :is(time,span){--game-text-size:11px}
+#app #socialTimeline .feed-reactions span{--game-text-size:12px}
+#app .fighter-post-results .fighter-post-result small{--modal-text-size:11px;color:#a9c0d7}
 #app #socialTimeline .feed-preview-empty{padding:32px 15px;--game-text-size:14px;color:#a2b6cb}
 
 /* Keep the record and agent's assessment visible before the booking decision. */
@@ -167,13 +174,13 @@
 #app .opponent-profile-card .opponent-profile-actions{position:sticky;bottom:0;z-index:3;margin:0;padding:10px 16px;background:#0c121c;border-top:1px solid #263646}
 #app #opponentProfileModal .opponent-profile-card{padding-bottom:0;scroll-padding-bottom:74px}
 #app #careerIdentityCard .home-fight-history{margin:0;border:0;border-radius:0}
-#app .open-gym-card #sparFighterPicker{--game-text-size:15px;text-transform:none}
 #app .screen .open-gym-card .open-gym-footer{--game-text-size:12px}
 #app .screen .fight-ranking-list .fight-ranking-row :is(.fight-rank-level,.fight-rank-win,.fight-rank-record) b{--game-text-size:13px}
 @media(max-height:655px){
-  #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) .gym-coach{max-width:90px}
+  #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) .gym-coach{max-width:70px;margin-bottom:0}
+  #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) #sparSelectedSummary{--game-text-size:20px}
   #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) .spar-scout-selection{padding:10px 16px}
-  #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) #sparSelectedMeta{--game-text-size:13px}
+  #app .open-gym-scroll:has(#gymPlan[hidden] + #gymReport[hidden]) #sparSelectedMeta{--game-text-size:13px;margin:4px auto 8px}
   #app #opponentProfileModal .opponent-profile-identity{height:106px}
   #app #opponentProfileModal .opponent-profile-portrait img{max-height:106px}
   #app #opponentProfileModal .fighter-attribute-donut{width:86px}
@@ -197,6 +204,8 @@
   #app .screen .page-card>.card-title{padding-inline:10px}
   #app .feed-header-filters button{padding-inline:5px}
   #app .gear-filter-tabs button{--game-text-size:10px}
+  #app .spar-plan-row>span small{display:none}
+  #app .spar-plan-row{grid-template-columns:56px minmax(0,1fr)}
 }
 
 /* Train keeps permanent upgrades separate from the free sparring session. */
@@ -309,10 +318,25 @@
 }
 
 /* Locker room and live broadcast */
-#planStage .bout-modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-#planStage .bout-modes button{display:grid;place-content:center;gap:2px;min-height:55px;margin:0;border-radius:10px;font:800 16px system-ui;--game-text-size:16px;letter-spacing:0;text-transform:none}
+#planStage .fight-plan-card{--modal-small:11px}
+#planStage .fight-plan-card>.page-scroll{flex:0 1 auto;padding:2px 3px;scrollbar-width:thin;scrollbar-color:#445d76 transparent}
+#planStage .fight-plan-card>.page-scroll:focus-visible{outline:2px solid #7fdcff;outline-offset:-2px}
+#planStage .fight-plan-toggle button{min-height:46px;line-height:1.2;font-weight:700;text-transform:none}
+#planStage .fight-plan-toggle button small{margin-top:2px;font-weight:500}
+#planStage .fight-plan-reason{line-height:1.4}
+#planStage .bout-modes{display:grid;flex:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+#planStage .bout-modes button{display:grid;place-content:center;gap:2px;min-height:55px;margin:0;border-radius:10px;font:750 15px system-ui;--modal-text-size:15px;letter-spacing:0;text-transform:none}
 #planStage #quickSim{color:#dbedff;background:#172739;border:1px solid #516880}
-#planStage .bout-modes small{font:550 11px system-ui;--game-text-size:11px}
+#planStage .bout-modes small{font:500 11px system-ui}
+@media(max-height:700px){
+  #planStage .focus-locker-label{display:none}
+  #planStage .fight-plan-card{max-height:calc(100% - 12px);inset:auto 5px 5px;padding:7px;--modal-title:20px}
+  #planStage .fight-plan-settings{gap:2px;margin-top:4px}
+  #planStage .fight-plan-setting{padding:3px 5px 5px}
+  #planStage .fight-plan-toggle button{min-height:44px;padding:4px 2px}
+  #planStage .bout-modes{margin-top:6px}
+  #planStage .bout-modes button{min-height:50px;padding:5px 2px}
+}
 #liveStage .live-card{--ring:#72cfff;--broadcast:#132337}
 #liveStage .live-card.title-bout{--ring:#ffd476;--broadcast:#352812;border-color:#b78a32}
 #liveStage .live-title{background:linear-gradient(110deg,var(--broadcast),#080f19);padding:11px 13px;align-items:center;flex:none}
