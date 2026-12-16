@@ -42,6 +42,35 @@ test('Train saves one permanent point and ignores another click with no balance'
  const restored=JSON.parse(JSON.stringify(ctx.state));assert.equal(restored.stats.power,6);assert.equal(restored.attributePoints,0);
 });
 
+test('Train previews effective ratings without spending and confirms only the selected base stat',()=>{
+ const state={...career(),attributePoints:2};
+ const selection={value:'power'},events={},nodes=new Map();
+ const $=key=>{
+  if(key==='[name="upgradeAttribute"]:checked')return selection;
+  if(!nodes.has(key))nodes.set(key,{addEventListener:(type,fn)=>events[type]=fn});
+  return nodes.get(key);
+ };
+ let saves=0;
+ const ctx={$,state,LOGIC,effectiveStat:key=>state.stats[key]+(key==='chin'?2:1),
+  saveState:()=>saves++,trackEvent(){},sfx:{level(){}},updateUI(){ctx.renderUpgradePreview(selection.value)},toast(){}};
+ vm.createContext(ctx);
+ const run=(from,to)=>vm.runInContext(source.slice(source.indexOf(from),source.indexOf(to,source.indexOf(from))),ctx);
+ run('  function renderUpgradePreview(','  function renderPostFightTutorial(');
+ run('  function assignAttribute(','  function prepareCareerBuilder(');
+ run("  $('.attribute-assignment-grid').addEventListener","  $('#trainNextFight').addEventListener");
+ for(const key of ['power','speed','cardio','chin']){
+  selection.value=key;
+  events.change({target:selection});
+  assert.equal($('#upgradeLabel').textContent,'UPGRADE '+key.toUpperCase());
+  assert.equal($('#upgradeChange').textContent,key==='chin'?'7 → 8':'6 → 7');
+ }
+ assert.equal(saves,0);assert.equal(state.attributePoints,2);assert.deepEqual(state.stats,career().stats);
+ events.click();
+ assert.equal(saves,1);assert.equal(state.attributePoints,1);
+ assert.deepEqual(state.stats,{power:5,speed:5,chin:6,cardio:5});
+ assert.equal($('#upgradeChange').textContent,'8 → 9');
+});
+
 test('both post-win routes wait for rewards and preserve unspent points',()=>{
  for(const destination of ['gym','fight']){
   const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{style:{},setAttribute(){},classList:{toggle(){},remove(){}},focus(){}});return nodes.get(key)};
@@ -102,14 +131,15 @@ test('Fight prep offers playable plans for recent bouts and fighters without a r
 });
 
 test('Train replaces empty upgrades with fight prep and restores them when points return',()=>{
- const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{setAttribute(){}});return nodes.get(key)};
- const ctx={$,state:{attributePoints:0,fightHistory:[win('TKO')]},$$:()=>[],trainingStats:()=>stats,CAGE_FIGHT_HISTORY:require('../js/fight-history.js')};
+ const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{setAttribute(){},replaceChildren(...items){this.textContent=items.map(item=>item.textContent||item).join('')}});return nodes.get(key)};
+ const ctx={$,currentScreen:'home',document:{createElement:()=>({})},state:{attributePoints:0,fightHistory:[win('TKO')]},$$:()=>[],trainingStats:()=>stats,effectiveStat:key=>stats[key],CAGE_FIGHT_HISTORY:require('../js/fight-history.js')};
  vm.runInNewContext(source.slice(source.indexOf('  function renderAttributeAssignment('),source.indexOf('  function renderPostFightTutorial(')),ctx);
  for(const points of [0,1,0]){
   ctx.state.attributePoints=points;
   ctx.renderAttributeAssignment();
   assert.equal($('#fightPrep').hidden,points>0);
-  for(const key of ['#trainBadge','#pointBalance','[data-attribute-assignment]'])assert.equal($(key).hidden,!points);
+  assert.equal($('#trainNextFight').hidden,points>0);
+  for(const key of ['#trainBadge','#pointBalance','[data-attribute-assignment]','#confirmUpgrade','#upgradeHint'])assert.equal($(key).hidden,!points);
   assert.equal($('[data-training="improve"]').textContent,points?'Improve':'Fight prep');
   if(!points)assert.equal($('#prepOffense').textContent,'Pressure');
   else assert.match($('#coachAdvice').textContent,/power/);
