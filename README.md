@@ -147,7 +147,7 @@ Two generated on-level Cage Circuit fighters always appear above the tier groups
 
 The shared seeded roster also includes 15 additional CPU fighters across Levels 2–16, using portraits 51–65 and a mix of eight strikers and seven grapplers. Apply `supabase/migrations/20260908160000_add_fifteen_seeded_fighters.sql` after the avatar-65 migration to expand the original 28-fighter roster to 43. It inserts new identities without resetting existing records or changing the two generated Circuit slots. Re-running preserves played results and inactive fighters. Reserved player-name collisions abort the migration. Verify it locally with `scripts/verify-seeded-roster-sql.cjs`, using the same external `PGLITE_MODULE_PATH` as the ranking verifier.
 
-The late-career expansion adds **12 permanent opponents** after the 100-portrait update. Apply `supabase/migrations/20261216234500_add_late_career_fighters.sql` once in Supabase. Levels 16–21 each gain one striker and one grappler. The default roster now has 55 distinct fighters, three per level at 2–16 and two per level at 17–21. Each newcomer starts with an established record. Fight history fills in as players face them. A reserved player name aborts the batch. Rerunning preserves existing records and inactive status.
+The late-career expansion adds **12 shared opponents** after the 100-portrait update. Apply `supabase/migrations/20261216234500_add_late_career_fighters.sql` once in Supabase. Levels 16–21 each gain one striker and one grappler. The starting roster has 55 distinct fighters, three per level at 2–16 and two per level at 17–21. Each newcomer starts with an established record. Fight history fills in as players face them. A reserved player name aborts the batch. Rerunning preserves existing records and inactive status.
 
 If the highest active level is 21, New Blood covers 1–4, Prospects 5–8, Challengers 9–12, Contenders 13–16, and Elite 17–21. A higher active player level still sets the boundaries. The same tier-based Attribute Point rules apply, including two points for beating a level 17 fighter at level 16 under this ceiling. Circuit rewards, XP and Victory Pack qualification remain level-based.
 
@@ -160,6 +160,17 @@ The champion appears in a separate section at the top and every fighter gets one
 On-level opponent attributes follow the expected one-Attribute-Point-per-win career curve. Generated and ranked matchup ratings grow steadily through the early levels, then compound only slightly from Level 7 onward. Existing generated opponents are recalculated when a career loads so older saves do not retain the retired Training-era difficulty curve.
 
 Retiring as champion passes the belt to the eligible active fighter with the highest level followed by win percentage, wins, and head-to-head through the existing database flow.
+
+### Shared CPU careers
+
+Apply `supabase/migrations/20261216235500_cpu_career_progression.sql` after the 100-portrait and late-career migrations. It preserves existing identities and records, starts progression counters at zero and fills existing vacancies. The final query should show 20 covered levels, zero vacancies and one distinct portrait per active CPU.
+
+- Only newly recorded player bouts ending by KO/TKO, submission or decision advance a shared CPU. Each player can advance the same opponent once per 24 hours, measured when the server accepts the result. Retries, forfeits and generated Circuit opponents give no CPU XP.
+- A CPU earns 3 XP for a win or 1 for a loss. Every 12 XP improves one attribute. Strikers favor power and grapplers favor cardio. At 60 XP, the CPU moves up one level if there is room. Otherwise XP and attributes stop growing until a qualifying fight finds space. Level 21 is the CPU ceiling.
+- A CPU retires after 120 credited fights. Its final record and identity stay in the database. A delayed result can still sync for a fight completed before retirement, without changing the retired fighter or its successor.
+- Promotions and retirements refill the old level in the same transaction. Levels 2–16 keep at least three active CPUs each and levels 17–21 keep at least two. Each destination allows one extra CPU, keeping the shared roster between 55 and 74. Recruits start 0–0 with a new identity, an unused active CPU portrait and attributes appropriate to their level. The opening fight and the two generated Circuit slots are unchanged.
+
+No scheduled task is required. Changes appear on the next shared roster refresh. Run `node scripts/verify-cpu-careers-sql.cjs` with an external PGlite install to exercise a full career, roster limits, retirement and replacement at each level, and migration reruns.
 
 ## Save migration
 
