@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),feedback=re
 test('spotlights persist until details and retired rank notifications stay removed',()=>{
   const fs=require('node:fs'),path=require('node:path'),read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8'),game=read('js/game.js');
   assert.match(game,/if\(item&&!state.unseenGear.includes\(item.id\)\)state.unseenGear.push\(item.id\)/);
-  assert.match(game,/if\(flipped&&item\)\{state.unseenGear=state.unseenGear.filter/);
+  assert.match(game,/if\(flipped&&item\)\{\s*if\(state\.unseenGear\.includes\(item\.id\)\)\{\s*state\.unseenGear=state\.unseenGear\.filter/);
   assert.doesNotMatch(game,/renderRankMovement|showPendingRankUpdate/);
   assert.match(read('index.html'),/js\/career-feedback.js/);
   assert.match(read('service-worker.js'),/js\/career-feedback.js/);

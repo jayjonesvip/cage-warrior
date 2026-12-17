@@ -109,6 +109,8 @@ are not part of the active drop catalog.
 | Filename | Item |
 | --- | --- |
 | `rope.png` | Weighted Rope |
+| `medicine-ball.svg` | Medicine Ball |
+| `agility-ladder.svg` | Agility Ladder |
 | `kettle-bell.png` | Kettlebell |
 | `headgear.jpg` | Blue Corner Headgear |
 | `speed-bag.jpg` | Leather Speed Bag |

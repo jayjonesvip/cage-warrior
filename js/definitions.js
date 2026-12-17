@@ -88,8 +88,8 @@ const auraFightSkins = [
 
 const gearItems = [
   // Fight Gear — earned from wins; minLevel controls when an item enters the permanent drop pool.
-  {id:'medicine-ball',category:'Fight Gear',name:'Medicine Ball',icon:'🏐',rarity:'COMMON',minLevel:1,desc:'+2 Chin. Core strength keeps the body ready for impact.',stat:'chin',bonus:2},
-  {id:'agility-ladder',category:'Fight Gear',name:'Agility Ladder',icon:'🪜',rarity:'COMMON',minLevel:1,desc:'+2 Speed. Clean footwork starts with clean repetitions.',stat:'speed',bonus:2},
+  {id:'medicine-ball',category:'Fight Gear',name:'Medicine Ball',icon:'🏐',assetExt:'svg',rarity:'COMMON',minLevel:1,desc:'+2 Chin. Core strength keeps the body ready for impact.',stat:'chin',bonus:2},
+  {id:'agility-ladder',category:'Fight Gear',name:'Agility Ladder',icon:'🪜',assetExt:'svg',rarity:'COMMON',minLevel:1,desc:'+2 Speed. Clean footwork starts with clean repetitions.',stat:'speed',bonus:2},
   {id:'rope',category:'Fight Gear',name:'Weighted Rope',icon:'➰',rarity:'COMMON',minLevel:2,desc:'+2 Cardio. Energy recharges every 4 seconds while equipped.',stat:'cardio',bonus:2,energyRecoverySpeed:1000},
   {id:'kettle-bell',category:'Fight Gear',name:'Kettlebell',icon:'🏋️',rarity:'COMMON',minLevel:2,desc:'+2 Power. Old iron builds honest strength.',stat:'power',bonus:2},
   {id:'headgear',category:'Fight Gear',name:'Blue Corner Headgear',icon:'🪖',assetExt:'jpg',rarity:'RARE',minLevel:4,desc:'+4 Chin. Hard sparring without wasting damage.',stat:'chin',bonus:4},
@@ -111,7 +111,7 @@ const gearItems = [
   {id:'energy-drink',category:'Lifestyle',name:'Energy Drink',icon:'⚡',assetExt:'png',rarity:'COMMON',minLevel:1,desc:'Quick recovery fuel between sessions.'},
   {id:'tinned-sardines',category:'Lifestyle',name:'Tinned Sardines',icon:'🐟',rarity:'COMMON',minLevel:1,desc:'Old-school protein for a hard camp.'},
   {id:'dill-pickle',category:'Lifestyle',name:'Dill Pickle',icon:'🥒',rarity:'COMMON',minLevel:1,desc:'Electrolytes for the long recovery window.'},
-  {id:'fight-fuel-protein',category:'Lifestyle',name:'ALLMAX ISOFLEX',icon:'🥤',rarity:'COMMON',minLevel:2,desc:'Clean protein for the next session.',sponsored:true,brand:'ALLMAX ISOFLEX',sponsorDescription:'Chocolate whey isolate with 27g protein, 0g sugar and 75 servings. Gluten free, soy free and low lactose.',sponsorDisclosure:'AFFILIATE QR · Cage Grind may earn from qualifying purchases.',qrAsset:'assets/icons/fight-fuel-protein-qr.png?v=2.7.238'},
+  {id:'fight-fuel-protein',category:'Lifestyle',name:'ALLMAX ISOFLEX',icon:'🥤',rarity:'COMMON',minLevel:2,desc:'Clean protein for the next session.',sponsored:true,brand:'ALLMAX ISOFLEX',sponsorDescription:'Chocolate whey isolate with 27g protein, 0g sugar and 75 servings. Gluten free, soy free and low lactose.',shopUrl:'https://amzn.to/4qoDGRy',sponsorDisclosure:'Cage Grind may earn a commission on purchases.',qrAsset:'assets/icons/fight-fuel-protein-qr.png?v=2.7.239'},
   {id:'meal-plan',category:'Lifestyle',name:'Fight Camp Meal Plan',icon:'🥩',rarity:'RARE',minLevel:4,desc:'Every recovery meal handled.'},
   {id:'hot-tub',category:'Lifestyle',name:'Backyard Hot Tub',icon:'🛁',rarity:'RARE',minLevel:6,desc:'Heat, rest, and another round tomorrow.'},
   {id:'home-gym',category:'Lifestyle',name:'Private Home Gym',icon:'🏋️',rarity:'EPIC',minLevel:8,desc:'Recovery resources without leaving home.'},

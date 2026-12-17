@@ -127,6 +127,12 @@
 
 
 /* Gear */
+/* Keep the grid and the reward dialog on the same card type scale. */
+#app .gear.owned .gear-copy button{--game-text-size:clamp(15px,4.3vw,19px);--modal-text-size:19px}
+#app .gear.owned .collectible-back-copy h3{--game-text-size:17px;--modal-text-size:18px}
+#app .gear.owned :is(.rarity-tag,.level-tag,.collectible-flip-hint){--game-text-size:11px;--modal-text-size:12px}
+#app .gear.owned :is(.gear-top small,.collectible-back small,.new-gear-label){--game-text-size:10px;--modal-text-size:11px}
+#app .gear.owned :is(.equip-btn,.gear-status,[data-gear-shop],.collectible-back-copy p,.collectible-back-copy summary){--game-text-size:12px;--modal-text-size:13px}
 #app .screen[data-screen=gear] .gear-page-card{min-height:275px}
 #app #gearDropOffer:not([hidden]){display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;gap:10px;min-height:0;height:auto;padding:9px 13px;border:1px solid #5e5034;border-radius:12px;background:linear-gradient(105deg,#272217,#141b24);box-shadow:none}
 #app #gearDropOffer:before,#app #gearDropOffer:after,#app #gearDropEyebrow{display:none}
@@ -144,6 +150,16 @@
 #app #gearShop .gear-undiscovered-card small,#app #gearShop .gear-collection-subhead,#app #gearShop .gear-loadout-shop-block .gear-subhead>span{display:none}
 #app .gear-filter-tabs button{min-height:44px;letter-spacing:0;--game-text-size:11px}
 #app .gear-card-scroll .gear-rarity-head{margin-top:0}
+
+@media(max-height:660px){
+  #app #gearCardHeader{min-height:36px;height:36px;flex-basis:36px;padding-block:3px}
+  #app #gearCategorySubtitle,#app #gearDropDescription{display:none}
+  #app #gearDropOffer:not([hidden]){padding-block:4px;margin-bottom:4px}
+  #app #gearDropOffer .daily-drop-pack{height:40px}
+  #app #gearShop .gear.owned{height:clamp(206px,36dvh,234px)}
+  #app #gearShop .collectible-front{gap:3px}
+  #app #gearShop .gear-copy{min-height:47px}
+}
 
 /* Feed */
 #app .screen .feed-card-header{row-gap:7px}

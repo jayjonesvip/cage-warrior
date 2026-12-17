@@ -103,6 +103,8 @@ XP and Victory Pack progress are shown as full-width Home progression rows above
 
 Collectibles are permanent, and every drop reveals an undiscovered, level-eligible item until the 32-item collection is complete. Each Gear category shows collection progress as owned collectibles out of the total available. Every owned card equips inline, with two active slots in each category. Fight Gear controls combat attributes and, on selected items, faster Energy charging. Bling, Lifestyle, and Property & Rides provide Aura and recovery bonuses.
 
+A collectible shows its active perk and flips to reveal details. For a sponsored item, set `sponsored: true`, an HTTPS `shopUrl` and a visible `sponsorDisclosure` in `js/definitions.js`. Keep an optional QR code pointed at the same offer. Opening a card records `collectible_details_viewed`. Activating Shop Now records `collectible_shop_clicked` with the gear ID and placement (Gear or drop reveal). This measures outbound clicks only. Shopping never changes a fighter’s stats or collection.
+
 The Gear page keeps the Daily Drop, its next-drop countdown, and the installation Drop together above the collection. When a Daily Drop is ready, the Gear navigation item receives a gold action indicator. The Daily Drop grants a guaranteed collectible; it does not grant currency or manually refill resources.
 
 Home also offers each registered fighter a shareable invite. An invite is attached when a new fighter creates their permanent identity and qualifies after that fighter completes their first bout. The inviter then receives one server-validated, guaranteed nonduplicate collectible, which auto-equips when its category has an open slot.
