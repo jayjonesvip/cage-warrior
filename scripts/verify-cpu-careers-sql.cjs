@@ -35,7 +35,7 @@ const read=name=>fs.readFileSync(path.join(__dirname,'../supabase/migrations',na
  await db.exec('rollback');
  await db.exec(read('20261216234500_add_late_career_fighters'));
 
- const career=new Date(Date.now()-86400000).toISOString();
+ const career=new Date(Date.now()-3*86400000).toISOString();
  const players=await rows(`insert into cage_profiles(id,handle,level,created_at)
    select gen_random_uuid(),'Player'||i,3,$1 from generate_series(1,125) i returning *`,[career]);
  const actor=async i=>db.query("select set_config('test.actor',$1,false)",[players[i].id]);
@@ -228,6 +228,7 @@ const read=name=>fs.readFileSync(path.join(__dirname,'../supabase/migrations',na
    assert.equal((await fighter(contender.id)).level,level);
  }
  assert.equal((await coverage()).length,74);
+ await require('./verify-living-feed-sql.cjs')({db,read,actor,rows,one,roster,players,fight,submit});
  await db.close();
  console.log('Verified 120-bout careers, progression limits, retries, retirements, roster repair and 55–74 distinct active CPUs across levels 2–21.');
 })().catch(error=>{console.error(error.message,error.where,error.stack?.slice(0,480));process.exit(1);});

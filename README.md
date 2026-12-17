@@ -251,9 +251,20 @@ A dethroned champion has one immediate rematch against the fighter who took the 
 
 Post-fight texts keep the 32% chance for ordinary eligible bouts. Title fights and every fifth consecutive win guarantee a text. Mom checks in after the second fight. Forfeits skip messages. Conversations can react to the finish, a comeback, a rematch or a streak ending. The save remembers up to 50 recent conversation IDs to vary senders and lines across sessions. Texts stay read-only.
 
-CageReporter writes one result post for each completed bout after the tryout. The story can cover a comeback, a rematch, a callout, the finish, scorecards, or a change in the live fight plan. Clock readings show time remaining. The same post can mention a winning streak or the end of a run of three or more wins. Each category rotates independently using the saved headline counts. Signing and nickname announcements stay consistent for the same fighter.
+### Cage Feed and rivalries
 
-CageReporter prefixes the existing result headline with one of five rotating win messages or five rotating loss messages about fighting hurt when the initiating fighter booked the bout Battered or Banged Up (below the Bruised health threshold, currently 70%). The condition is captured alongside the starting fight condition, so damage taken during that fight does not trigger the note. It accompanies wins, losses, streaks, and lower-tier backlash coverage in both the local and shared feed.
+Apply `supabase/migrations/20261216235900_living_cage_feed.sql` after the CPU career migration. The browser falls back to the original Feed read while the new RPC is unavailable. No scheduled task is needed. The first active player refresh creates one roundup of the previous UTC day’s recorded KO/TKO, submission and decision results if any exist.
+
+CageReporter covers first-round knockouts, upsets, streaks of 3, 5 and 10, the end of a run of at least five, payback, third meetings and accepted callouts. Forfeits and routine wins below the player’s tier stay off the desk. The title service already announces championship results. Signing, nickname and sponsorship posts keep their existing paths.
+
+The main timeline aims for eight CPU posts, six player posts, three reports, two official or sponsor posts and one career milestone per 20 entries. The mix adapts to recent activity. Incoming callouts and player posts get priority. Automated authors cannot post twice in a row in this view. Mentions keeps the full matching list from the loaded posts. CPU badges identify generated voices, including retired fighters.
+
+- Each CPU has a consistent personality. Reactions use credited results and are limited to one per player and opponent within three hours. Another CPU can comment on a finish. A CPU can answer a public callout after a six-hour cooldown.
+- The server uses each active career’s recorded KO/TKO, submission and decision results against that CPU, including earlier meetings to remember finish methods, series scores and changes in level. After 24 hours a previous stoppage loss, a repeat meeting or a player climbing past the booked level can prompt a callout. A player gets at most one such callout per three days and never twice for one result. A subsequent bout closes it, including a match booked from the roster.
+- Respond previews a public message that you can redraft under the existing five-post daily limit. Challenge opens the normal matchup screen. Only an incoming callout gets callout rules. Automatic posts spend no player allowance.
+- Fresh signings introduce themselves. Promoted fighters ask for tougher opponents. Retiring CPUs share their final record and, when available, the opponent who beat them most often.
+
+Run `npm test` and `node scripts/verify-cpu-careers-sql.cjs` with PGlite to check selection, permissions, settlement, retries and career events.
 
 ## Goals, rivalries and legacy
 

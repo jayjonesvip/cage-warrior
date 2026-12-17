@@ -52,9 +52,9 @@
       return Array.isArray(data)?data[0]||null:data;
     }
 
-    async function loadFeed(limit=50){
+    async function loadFeed(limit=50,live=false){
       const count=Math.max(1,Math.min(100,Math.floor(Number(limit))||50));
-      return database.selectCageFeed(count);
+      return database.selectCageFeed(count,live);
     }
 
     async function loadProfiles(limit=100){
