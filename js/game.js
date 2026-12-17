@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.239';
+  const ICON_ASSET_VERSION = '2.7.240';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -258,11 +258,17 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
     if(!state.firstContractPending)return null;
     const opponent=firstContractOpponent();state.roster.unshift(opponent);return opponent;
   }
+  function assignRosterPortraits(){
+    if(!state.fighterAvatar)return;
+    const random=seededRandom(hashSeed('circuit-portraits|'+state.gearSeed+'|'+state.fighterAvatar));
+    LOGIC.assignCircuitPortraits(state.roster,fighterAvatars,state.fighterAvatar,random);
+  }
   function ensureRoster(){
     if(!Array.isArray(state.roster))state.roster=[];state.roster=state.roster.filter(o=>!o.championship&&!o.globalChampionship&&(o.firstContract?state.firstContractPending:o.network||(o.tier===state.level&&(o.lossesToPlayer||0)===0)));if(!Number.isFinite(state.rosterSerial))state.rosterSerial=0;
     const circuitRematches=state.roster.filter(o=>!o.network&&!o.rookieShowcase&&!o.firstContract&&(o.winsVsPlayer||0)>0).sort((a,b)=>(Number(b.lastDefeatedPlayerAt)||0)-(Number(a.lastDefeatedPlayerAt)||0)||(Number(b.meetings)||0)-(Number(a.meetings)||0));if(circuitRematches.length>1){const currentRematch=circuitRematches[0];state.roster=state.roster.filter(o=>o.network||o.rookieShowcase||o.firstContract||(o.winsVsPlayer||0)===0||o.key===currentRematch.key)}
     state.roster.forEach(o=>{rebalanceGeneratedOpponent(o);normalizeOpponentArchetype(o);if(o.network&&o.networkHandle)o.name=networkOpponentDisplayName(o.networkHandle);if(o.retired){o.retired=false;delete o.retiredAt}});
     const active=state.roster.filter(o=>o.tier===state.level&&!o.network&&!o.rookieShowcase&&!o.firstContract&&(o.lossesToPlayer||0)===0).length;for(let i=active;i<2;i++)state.roster.push(generateOpponent(state.level));ensureRookieShowcaseOpponent();ensureFirstContractOpponent();
+    assignRosterPortraits();
     state.roster.forEach(o=>{normalizeOpponentArchetype(o);ensureProfessionalRecord(o)});
     state.leagueInitialized=true;
     refreshOpponents();
@@ -845,9 +851,21 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
   function ensureFighterDraft(){if(!state.fighterCity||state.fighterAvatar)return null;if(!fighterAvatars.some(avatar=>avatar.id===state.fighterDraftAvatar))state.fighterDraftAvatar=fighterAvatars[rint(0,fighterAvatars.length-1)].id;if(!state.fighterDraftStats)state.fighterDraftStats=LOGIC.rollFighterAllocation();return {avatar:fighterAvatars.find(item=>item.id===state.fighterDraftAvatar),stats:state.fighterDraftStats}}
   function renderFighterBuilder(){const draft=ensureFighterDraft();if(!draft)return;const index=fighterAvatars.indexOf(draft.avatar),archetype=LOGIC.fighterArchetypeFromStats(draft.stats),style=fighterStyles.find(item=>item.id===archetype);$('#fighterBuildPortrait').src=draft.avatar.asset;$('#fighterBuildPortrait').alt=`Fighter ${index+1}`;$('#fighterBuildArchetype').textContent=style?.name||'STRIKER';$('#fighterBuildArchetypeReason').textContent=archetype==='grappler'?'Chin and cardio lead this build.':'Power and speed lead this build.';renderProfileAttributes({chart:$('#fighterBuildDonut'),totalLabel:$('#fighterBuildTotal'),legend:$('#fighterBuildAttributes')},draft.stats);renderDraft(draft,index)}
   function chooseCity(id){if(state.fighterAvatar||state.nameLocked)return;const city=fighterCities.find(c=>c.id===id);if(!city)return;state.fighterCity=id;ensureFighterDraft();trackEvent('career_setup_step',{step:'city',selection:id});sfx.tap();updateUI()}
-  function randomFighterAvatar(){const draft=ensureFighterDraft();if(!draft)return;let index=fighterAvatars.indexOf(draft.avatar);if(fighterAvatars.length>1)index=(index+1+Math.floor(Math.random()*(fighterAvatars.length-1)))%fighterAvatars.length;state.fighterDraftAvatar=fighterAvatars[index].id;trackEvent('career_avatar_browsed',{direction:'random'});sfx.tap();updateUI()}
+  const viewedPortraits=new Set();
+  function randomFighterAvatar(){
+    const draft=ensureFighterDraft();if(!draft||fighterAvatars.length<2)return;
+    viewedPortraits.add(draft.avatar.id);
+    if(viewedPortraits.size>=fighterAvatars.length){
+      viewedPortraits.clear();
+      viewedPortraits.add(draft.avatar.id);
+    }
+    const available=fighterAvatars.filter(avatar=>!viewedPortraits.has(avatar.id));
+    state.fighterDraftAvatar=available[Math.floor(Math.random()*available.length)].id;
+    trackEvent('career_avatar_browsed',{direction:'random'});sfx.tap();updateUI()
+  }
   function shuffleFighterAttributes(){const draft=ensureFighterDraft();if(!draft)return;let next=draft.stats;for(let attempt=0;attempt<12&&JSON.stringify(next)===JSON.stringify(draft.stats);attempt++)next=LOGIC.rollFighterAllocation();state.fighterDraftStats=next;trackEvent('career_attributes_rerolled',{archetype:LOGIC.fighterArchetypeFromStats(next)});sfx.tap();updateUI()}
   function lockFighterBuild(){const draft=ensureFighterDraft();if(!draft||!validFighterAllocation(draft.stats))return;const keys=['power','speed','chin','cardio'],earned=Object.fromEntries(keys.map(key=>[key,Math.max(0,(Number(state.stats[key])||5)-5)])),archetype=LOGIC.fighterArchetypeFromStats(draft.stats);state.fighterAvatar=draft.avatar.id;state.fighterBaseStats=Object.assign({},draft.stats);state.stats=Object.fromEntries(keys.map(key=>[key,draft.stats[key]+earned[key]]));state.fighterStyle=archetype;state.fighterDraftAvatar='';state.fighterDraftStats=null;state.debut={stage:'offer'};
+    assignRosterPortraits();
     trackEvent('career_setup_step',{step:'fighter_build',selection:draft.avatar.id,archetype});
     sfx.tap();updateUI();focusSetup('#tryoutCard');
   }
@@ -2079,9 +2097,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     $('#roundBanner').textContent=title?'WORLD CHAMPIONSHIP':'FIGHT NIGHT';
     $('#liveMode').textContent=fight.tryout?'Tryout':fight.mode==='live'?'Live':'Sim';
     $('#livePlayerArt').src=currentAvatar()?.asset||$('#heroFighterArt').src;
-    const circuitLooks=fighterAvatars.filter(avatar=>avatar.id!==state.fighterAvatar);
-    const circuitArt=!fight.o.network&&!fight.o.portraitAsset&&circuitLooks[spriteIndexForOpponent(fight.o)%circuitLooks.length]?.asset;
-    $('#liveOppArt').src=circuitArt||silhouetteForOpponent(fight.o);
+    $('#liveOppArt').src=silhouetteForOpponent(fight.o);
     fight.recentExchanges=[];
     updateBroadcast({type:'roundStart',round:1});
   }
@@ -2470,7 +2486,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.239" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.240" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2578,6 +2594,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     if(!target.disabled)target.focus({preventScroll:true});
   }
   function renderDraft(draft,index){
+    viewedPortraits.add(draft.avatar.id);
     const preset=onboarding.preset(draft.stats);
     $('#portraitIndex').textContent=`${index+1} / ${fighterAvatars.length}`;
     $$('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(preset===b.dataset.preset)));
