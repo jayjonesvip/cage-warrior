@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 260">
+  <defs>
+    <linearGradient id="strap">
+      <stop stop-color="#141922"/><stop offset=".4" stop-color="#5a626b"/><stop offset=".65" stop-color="#2d3641"/><stop offset="1" stop-color="#11151b"/>
+    </linearGradient>
+    <linearGradient id="bar" x2="0" y2="1">
+      <stop stop-color="#fff5a0"/><stop offset=".22" stop-color="#ffc937"/><stop offset=".72" stop-color="#ff9c18"/><stop offset="1" stop-color="#c56907"/>
+    </linearGradient>
+    <g id="rung">
+      <rect width="132" height="15" y="3" fill="#784309" stroke="#211606" rx="3"/>
+      <rect width="132" height="14" fill="url(#bar)" rx="3"/>
+      <path d="M4 2H128" stroke="#fff4ae" stroke-width="2"/>
+      <path d="M8 0V15M16 0V15M116 0V15M124 0V15" stroke="#151c25" stroke-width="4"/>
+    </g>
+  </defs>
+  <g transform="translate(88 6) skewX(-17)">
+    <g fill="url(#strap)" stroke="#7990a1" stroke-width="1">
+      <rect x="4" width="16" height="248" rx="4"/><rect x="112" width="16" height="248" rx="4"/>
+    </g>
+    <path d="M12 3V245 M120 3V245" stroke="#d6e1ec" stroke-dasharray="3 4" opacity=".55"/>
+    <use href="#rung" y="10"/><use href="#rung" y="43"/><use href="#rung" y="80"/>
+    <use href="#rung" y="121"/><use href="#rung" y="166"/><use href="#rung" y="216"/>
+  </g>
+</svg>

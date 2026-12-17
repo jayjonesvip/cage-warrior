@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.238';
+  const ICON_ASSET_VERSION = '2.7.239';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -1207,16 +1207,58 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   }
   function handleFightBeforeUnload(event){if(!fightExitGuarded())return;saveState();event.preventDefault();event.returnValue=''}
 
-  function collectibleBackHtml(item,rarity){
-    const sponsored=item.sponsored===true,sponsorName=sponsored?escapeHtml(item.brand||item.name):'',sponsorDescription=sponsored&&item.sponsorDescription?`<p>${escapeHtml(item.sponsorDescription)}</p>`:'',sponsorLabel=sponsored?'<span class="sponsored-collectible-label">SPONSORED COLLECTIBLE</span>':'',perk=sponsored?`<div class="collectible-perk"><small>IN-GAME PERK</small><b>${escapeHtml(item.desc)}</b></div>`:`<p>${escapeHtml(item.desc)}</p>`,qr=item.qrAsset?`<div class="collectible-qr"><img src="${escapeHtml(item.qrAsset)}" alt="${escapeHtml(item.brand||item.name)} campaign QR code"><small>SCAN OR SAVE</small>${item.sponsorDisclosure?`<em>${escapeHtml(item.sponsorDisclosure)}</em>`:''}${item.promoCode?`<b>CODE · ${escapeHtml(item.promoCode)}</b>`:''}${item.campaignEnds?`<span>ENDS ${escapeHtml(item.campaignEnds)}</span>`:''}</div>`:'';
-    return `<div class="collectible-side collectible-back" aria-hidden="true"><div class="gear-top"><span class="rarity-tag">${rarity}</span></div><div class="collectible-back-copy">${sponsorLabel}<h3>${sponsorName||escapeHtml(item.name)}</h3>${sponsorDescription}${perk}${qr}</div><div class="collectible-flip-hint">TAP TO RETURN</div></div>`;
+  function collectibleBackHtml(item,rarity,number,shopUrl){
+    const sponsored=item.sponsored===true,name=escapeHtml(item.name);
+    const qr=sponsored&&item.qrAsset?`<div class="collectible-qr">
+      <img src="${escapeHtml(item.qrAsset)}" alt="${name} QR code"><small>SCAN OR SAVE</small>
+      ${item.promoCode?`<b>CODE · ${escapeHtml(item.promoCode)}</b>`:''}
+      ${item.campaignEnds?`<span>ENDS ${escapeHtml(item.campaignEnds)}</span>`:''}
+    </div>`:'';
+    const offer=shopUrl?`<a data-gear-shop href="${escapeHtml(shopUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Shop ${name} in a new tab">SHOP NOW ↗</a>`:'';
+    const disclosure=sponsored&&item.sponsorDisclosure?`<small>${escapeHtml(item.sponsorDisclosure)}</small>`:'';
+    const details=`<p>${escapeHtml(item.desc)}</p>
+      ${sponsored&&item.sponsorDescription?`<p>${escapeHtml(item.sponsorDescription)}</p>`:''}
+      ${qr}
+      <small>${rarity} · LVL ${item.minLevel||1}</small>
+      <small>CAGE GRIND · ${number}</small>`;
+    return `<div class="collectible-side collectible-back" aria-hidden="true" inert>
+      <div class="collectible-back-copy" tabindex="0" role="group" aria-label="${name} details">
+        <span class="rarity-tag">${sponsored?'SPONSORED':escapeHtml(item.category)}</span>
+        <h3>${name}</h3>
+        ${sponsored?`<details><summary>${qr?'Info &amp; QR':'Product info'}</summary>${details}</details>`:details}
+      </div>
+      ${offer||disclosure?`<div class="gear-footer">${disclosure}${offer}</div>`:''}
+      <button class="collectible-flip-hint" type="button" aria-label="Show front of ${name}">↶ BACK TO CARD</button>
+    </div>`;
   }
   function collectibleCardHtml(item,{dropStatus='',loadoutCard=false}={}){
     const equipped=(item.category==='Fight Gear'?state.equippedGear:state.equippedPerks).includes(item.id),rarity=item.rarity||'COMMON',rarityClass=rarity.toLowerCase(),levelLocked=state.level<(item.minLevel||1);
+    const number=String(gearItems.indexOf(item)+1).padStart(2,'0')+'/'+gearItems.length;
+    const perk=globalThis.CAGE_CAREER_FEEDBACK.perkLabel(item).replace(' RECOVERY','').replace(' SEC','s');
+    const fresh=!dropStatus&&state.unseenGear.includes(item.id);
     const action=dropStatus?`<div class="gear-status">${escapeHtml(dropStatus)}</div>`:loadoutCard&&equipped?`<button class="equip-btn unequip-btn" type="button" data-equip="${item.id}" aria-label="Unequip ${escapeHtml(item.name)}">UNEQUIP</button>`:levelLocked?`<button class="equip-btn" type="button" disabled>LOCKED · LVL ${item.minLevel}</button>`:`<button class="equip-btn" type="button" data-equip="${item.id}" aria-label="Equip ${escapeHtml(item.name)}">EQUIP</button>`;
-    const lockIcon=levelLocked?'<span class="gear-level-lock" aria-hidden="true"><i class="slot-lock"></i></span>':'',cardLabel=levelLocked?`${escapeHtml(item.name)} collectible. Locked until level ${item.minLevel}. Tap for details.`:`${escapeHtml(item.name)} collectible. Tap for details.`;
-    const equippedMark=loadoutCard&&equipped?'<span class="gear-equipped-full-check" aria-label="Equipped">✓</span>':'';
-    return `<div class="gear collectible-card owned rarity-card-${rarityClass} ${state.unseenGear.includes(item.id)?'new-gear-spotlight':''} ${levelLocked?'level-locked':''} ${dropStatus?'drop-claim-card':''} ${loadoutCard&&equipped?'equipped-full':''}" data-collectible-flip data-collectible-id="${item.id}" tabindex="0" aria-label="${cardLabel}" aria-pressed="false"><div class="collectible-flip"><div class="collectible-side collectible-front" aria-hidden="false">${lockIcon}<div class="gear-top"><span class="rarity-tag">${rarity}</span>${equippedMark}</div>${state.unseenGear.includes(item.id)?'<span class="new-gear-label">NEW</span>':''}<div class="gear-hero"><span class="gear-flair"></span><span class="equip-burst"></span><div class="gear-icon">${gameIcon(item.iconName||item.id,item.icon,item.assetExt)}</div></div><div class="gear-copy"><h3>${escapeHtml(item.name)}</h3></div><div class="gear-footer"><span class="level-tag">MIN LVL ${item.minLevel||1}</span>${action}</div></div>${collectibleBackHtml(item,rarity)}</div></div>`;
+    const lockIcon=levelLocked?'<span class="gear-level-lock" aria-hidden="true"><i class="slot-lock"></i></span>':'';
+    const shopUrl=item.sponsored===true&&globalThis.CAGE_PILOT_SPONSOR.website(item.shopUrl);
+    const equippedMark=loadoutCard&&equipped?'<span class="gear-equipped-full-check" aria-label="Equipped">✓</span>':`<small>${shopUrl?'OFFER ↻':number}</small>`;
+    const name=escapeHtml(item.name);
+    return `<div class="gear collectible-card owned rarity-card-${rarityClass} ${fresh?'new-gear-spotlight':''} ${levelLocked?'level-locked':''} ${dropStatus?'drop-claim-card':''} ${loadoutCard&&equipped?'equipped-full':''}" data-collectible-flip data-collectible-id="${item.id}" role="group" aria-label="${name} collectible">
+      <div class="collectible-flip">
+        <div class="collectible-side collectible-front" aria-hidden="false">
+          ${lockIcon}<div class="gear-top"><span class="rarity-tag">${rarity}</span>${equippedMark}</div>
+          ${fresh&&!levelLocked&&!loadoutCard&&!shopUrl?'<span class="new-gear-label">NEW</span>':''}
+          <div class="gear-hero">
+            <span class="gear-flair"></span><span class="equip-burst"></span>
+            <div class="gear-icon">${gameIcon(item.iconName||item.id,item.icon,item.assetExt)}</div>
+          </div>
+          <div class="gear-copy">
+            <h3><button type="button" aria-label="Flip ${name} for details${item.sponsored?' and sponsor offer':''}">${name}</button></h3>
+            <span class="level-tag">${escapeHtml(perk)}</span>
+          </div>
+          <div class="gear-footer">${action}</div>
+        </div>
+        ${collectibleBackHtml(item,rarity,number,shopUrl)}
+      </div>
+    </div>`;
   }
   function undiscoveredCardHtml(category,rarity,index){return `<div class="gear collectible-card gear-undiscovered-card rarity-undiscovered-${rarity.toLowerCase()}" role="img" aria-label="Undiscovered ${rarity.toLowerCase()} ${escapeHtml(category)} collectible ${index+1}"><span class="undiscovered-card-mark" aria-hidden="true">?</span><b>UNDISCOVERED</b><small>FIND IN A DROP</small></div>`}
   function loadoutEmptyCardHtml(category,index,hasAvailable){return `<button class="gear collectible-card gear-loadout-empty-card" type="button"${hasAvailable?` data-loadout-category="${LOADOUT_FILTER_BY_CATEGORY[category]}"`:' disabled'} aria-label="Empty ${escapeHtml(category)} loadout slot ${index+1}${hasAvailable?'. Choose an item.':''}"><span class="undiscovered-card-mark" aria-hidden="true">${hasAvailable?'+':'—'}</span><b>${hasAvailable?'CHOOSE ITEM':'EMPTY SLOT '+(index+1)}</b></button>`}
@@ -1240,7 +1282,46 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
   }
   function setGearFilter(filter){if(!['combat','bling','property','lifestyle'].includes(filter)||gearFilter===filter)return;gearFilter=filter;try{sessionStorage.setItem(GEAR_FILTER_KEY,filter)}catch{/* session-only fallback remains in memory */}renderGear();sfx.tap()}
   function moveGearFilter(key){const filters=['combat','bling','property','lifestyle'],current=Math.max(0,filters.indexOf(gearFilter)),next=key==='Home'?0:key==='End'?filters.length-1:(current+(key==='ArrowLeft'?-1:1)+filters.length)%filters.length;setGearFilter(filters[next]);requestAnimationFrame(()=>$(`[data-gear-filter="${filters[next]}"]`)?.focus())}
-  function toggleCollectibleCard(card){if(!card)return;const flipped=!card.classList.contains('flipped'),name=card.querySelector('.collectible-front h3')?.textContent||'Collectible',front=card.querySelector('.collectible-front'),back=card.querySelector('.collectible-back'),button=front?.querySelector('button'),item=gearItems.find(entry=>entry.id===card.dataset.collectibleId);card.classList.toggle('flipped',flipped);card.setAttribute('aria-pressed',String(flipped));card.setAttribute('aria-label',`${name} collectible. ${flipped?'Details shown. Tap to return.':'Tap for details.'}`);front?.setAttribute('aria-hidden',String(flipped));back?.setAttribute('aria-hidden',String(!flipped));if(button)button.tabIndex=flipped?-1:0;if(flipped&&item){state.unseenGear=state.unseenGear.filter(id=>id!==item.id);$('[data-collectible-id]').filter(el=>el.dataset.collectibleId===item.id).forEach(el=>{el.classList.remove('new-gear-spotlight');el.querySelector('.new-gear-label')?.remove()});saveState()}if(flipped&&item)trackEvent('collectible_details_viewed',{gear_id:item.id,sponsored:item.sponsored===true,has_qr:!!item.qrAsset});sfx.tap()}
+  function toggleCollectibleCard(card){
+    const flipped=card.classList.toggle('flipped');
+    const front=card.querySelector('.collectible-front'),back=card.querySelector('.collectible-back');
+    const restoreFocus=card.contains(document.activeElement);
+    front.inert=flipped;
+    back.inert=!flipped;
+    front.setAttribute('aria-hidden',String(flipped));
+    back.setAttribute('aria-hidden',String(!flipped));
+    const copy=back.querySelector('.collectible-back-copy');
+    if(flipped){
+      const details=copy.querySelector('details');
+      if(details)details.open=false;
+      copy.scrollTop=0;
+    }
+    if(restoreFocus)(flipped?copy:front.querySelector('.gear-copy button')).focus({preventScroll:true});
+    const item=gearItems.find(entry=>entry.id===card.dataset.collectibleId);
+    if(flipped&&item){
+      if(state.unseenGear.includes(item.id)){
+        state.unseenGear=state.unseenGear.filter(id=>id!==item.id);
+        for(const el of $$('[data-collectible-id]')){
+          if(el.dataset.collectibleId!==item.id)continue;
+          el.classList.remove('new-gear-spotlight');
+          el.querySelector('.new-gear-label')?.remove();
+        }
+        saveState();
+      }
+      trackEvent('collectible_details_viewed',{gear_id:item.id,sponsored:item.sponsored===true,has_qr:!!item.qrAsset});
+    }
+    sfx.tap();
+  }
+  function handleCollectibleClick(target){
+    const card=target.closest('[data-collectible-flip]');
+    if(!card||target.closest('[data-equip],details'))return false;
+    if(target.closest('[data-gear-shop]')){
+      trackEvent('collectible_shop_clicked',{gear_id:card.dataset.collectibleId,sponsored:true,placement:card.classList.contains('drop-claim-card')?'drop':'gear'});
+    }else{
+      toggleCollectibleCard(card);
+    }
+    return true;
+  }
   function openLoadoutFullDialog(trigger,category){const modal=$('#loadoutFullModal'),limit=LOGIC.loadoutCategoryLimit();loadoutDialogReturnFocus=trigger&&typeof trigger.focus==='function'?trigger:null;$('#loadoutFullKicker').textContent=`${category.toUpperCase()} · ${limit}/${limit} SLOTS`;$('#loadoutFullDescription').textContent=`Unequip one ${category} item before equipping another. Each category has two active slots.`;modal.classList.add('open');modal.setAttribute('aria-hidden','false');sfx.lose();requestAnimationFrame(()=>$('#loadoutFullOk').focus())}
   function closeLoadoutFullDialog(){const modal=$('#loadoutFullModal');if(!modal.classList.contains('open'))return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');sfx.tap();const returnFocus=loadoutDialogReturnFocus;loadoutDialogReturnFocus=null;if(returnFocus&&returnFocus.isConnected)requestAnimationFrame(()=>returnFocus.focus())}
   function toggleEquip(id,trigger){const g=gearItems.find(x=>x.id===id);if(!g||!state.gear.includes(id))return;const perk=g.category!=='Fight Gear',loadout=perk?state.equippedPerks:state.equippedGear,categoryLoadout=equippedForCategory(g.category),eventName=perk?'perk':'gear',at=loadout.indexOf(id);if(at>=0){loadout.splice(at,1);trackEvent(`${eventName}_unequipped`,{gear_id:id,gear_rarity:g.rarity.toLowerCase()});sfx.tap();updateUI();return}if(categoryLoadout.length>=LOGIC.loadoutCategoryLimit()){openLoadoutFullDialog(trigger,g.category);return}loadout.push(id);trackEvent(`${eventName}_equipped`,{gear_id:id,gear_rarity:g.rarity.toLowerCase()});initAudio();sfx.crit();const card=trigger&&trigger.closest('.gear');if(card){card.classList.add('equip-bursting');trigger.textContent='EQUIPPED!';trigger.disabled=true;saveState();setTimeout(updateUI,680)}else updateUI()}
@@ -2389,7 +2470,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.238" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.239" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2397,11 +2478,29 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     if(!normalized||!item){
       console.error('Cage Grind could not render a gear drop.',pendingResultDrop);resultDropRevealed=true;$('#dropClaimStage').innerHTML='<div class="drop-claim-saved"><b>DROP SAVED</b><span>Your reward is safe in Gear.</span></div>';$('#dropRevealBtn').hidden=true;$('#dropCloseBtn').hidden=false;$('#dropCloseBtn').focus();toast('DROP SAVED · OPEN GEAR TO VIEW IT','#f4c34a');return true;
     }
-    const drop=Object.assign({},normalized,{item});$('#dropClaimStage').innerHTML=collectibleCardHtml(item,{dropStatus:drop.autoEquipped?'EQUIPPED · '+globalThis.CAGE_CAREER_FEEDBACK.perkLabel(item):'NEW · '+globalThis.CAGE_CAREER_FEEDBACK.perkLabel(item)});$('#dropRevealBtn').hidden=true;$('#dropCloseBtn').hidden=false;resultDropRevealed=true;$('#dropCloseBtn').focus();
+    const drop=Object.assign({},normalized,{item}),legendary=drop.rarity==='LEGENDARY';
+    if(legendary){
+      $('#dropClaimEyebrow').textContent=$('#dropClaimTitle').textContent;
+      $('#dropClaimTitle').textContent='LEGENDARY DROP';
+      $('#dropClaimMessage').textContent=item.name+' · '+item.category;
+    }else{
+      $('#dropClaimMessage').textContent=item.name+' · '+drop.rarity;
+    }
+    $('#dropClaimStage').innerHTML=collectibleCardHtml(item,{dropStatus:drop.autoEquipped?'✓ EQUIPPED':'ADDED TO GEAR'});
+    $('#dropRevealBtn').hidden=true;
+    $('#dropCloseBtn').hidden=false;
+    resultDropRevealed=true;
+    $('#dropCloseBtn').focus();
     trackEvent('gear_drop_revealed',{gear_id:item.id,gear_rarity:drop.rarity.toLowerCase(),is_new:drop.isNew,auto_equipped:drop.autoEquipped,drop_reason:drop.reason.toLowerCase().replace(/\s+/g,'_')});
     try{sfx.coin()}catch(error){console.warn('Drop sound unavailable.',error)}
-    try{confettiBurst()}catch(error){console.warn('Drop celebration unavailable.',error)}
-    if(drop.rarity==='EPIC'||drop.rarity==='LEGENDARY')scheduleFight(()=>{try{confettiBurst()}catch(error){console.warn('Bonus drop celebration unavailable.',error)}},650);
+    try{confettiBurst(legendary)}catch(error){console.warn('Drop celebration unavailable.',error)}
+    if(drop.rarity==='EPIC'||legendary){
+      const currentDrop=pendingResultDrop;
+      scheduleFight(()=>{
+        if(pendingResultDrop!==currentDrop||!resultDropRevealed)return;
+        try{confettiBurst(legendary)}catch(error){console.warn('Bonus drop celebration unavailable.',error)}
+      },650);
+    }
     return true;
   }
 
@@ -2423,10 +2522,10 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     confettiRun++;if(confettiFrameId!==null)cancelAnimationFrame(confettiFrameId);confettiFrameId=null;const canvas=$('#confetti'),context=canvas&&canvas.getContext('2d');if(context)context.clearRect(0,0,canvas.width,canvas.height);
   }
 
-  function confettiBurst(){
+  function confettiBurst(gold=false){
     const c=$('#confetti');if(!c||document.hidden||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return false;const r=c.getBoundingClientRect();if(!r.width||!r.height)return false;
     stopConfetti();const run=++confettiRun,dpr=Math.min(1.25,devicePixelRatio||1),x=c.getContext('2d');if(!x)return false;c.width=Math.ceil(r.width*dpr);c.height=Math.ceil(r.height*dpr);x.setTransform(dpr,0,0,dpr,0,0);
-    const count=r.width<700?48:64,bits=[],colors=['#6ed7ff','#227cff','#5578ff','#a8e9ff','#ffffff'];for(let i=0;i<count;i++)bits.push({x:r.width/2,y:r.height*.24,vx:rand(-5,5),vy:rand(-10,-3),g:.24,w:rint(3,8),h:rint(4,12),a:rand(0,6),va:rand(-.2,.2),c:colors[rint(0,colors.length-1)]});
+    const count=r.width<700?48:64,bits=[],colors=gold?['#ffb529','#fff2b2','#ffe17b','#ffeeda','#fff']:['#6ed7ff','#227cff','#5578ff','#a8e9ff','#ffffff'];for(let i=0;i<count;i++)bits.push({x:r.width/2,y:r.height*.24,vx:rand(-5,5),vy:rand(-10,-3),g:.24,w:rint(3,8),h:rint(4,12),a:rand(0,6),va:rand(-.2,.2),c:colors[rint(0,colors.length-1)]});
     const started=performance.now();let previous=started;function frame(now){if(run!==confettiRun)return;const step=Math.min(2,Math.max(.25,(now-previous)/16.67));previous=now;x.clearRect(0,0,r.width,r.height);for(const b of bits){b.x+=b.vx*step;b.y+=b.vy*step;b.vy+=b.g*step;b.a+=b.va*step;x.save();x.translate(b.x,b.y);x.rotate(b.a);x.fillStyle=b.c;x.fillRect(-b.w/2,-b.h/2,b.w,b.h);x.restore()}if(now-started<1200)confettiFrameId=requestAnimationFrame(frame);else{confettiFrameId=null;x.clearRect(0,0,r.width,r.height)}}confettiFrameId=requestAnimationFrame(frame);return true
   }
 
@@ -2609,7 +2708,6 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
 
   // Global events
   document.addEventListener('pointerdown',initAudio,{once:true});
-  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-collectible-flip]')){e.preventDefault();toggleCollectibleCard(e.target)}});
   document.addEventListener('keydown',e=>{if(e.target.matches('[data-gear-filter]')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();moveGearFilter(e.key)}});
   document.addEventListener('click',e=>{
     const fightMoment=e.target.closest('[data-fight-moment]');if(fightMoment){resolveFightMoment(fightMoment.dataset.fightMoment);return}
@@ -2618,7 +2716,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const sparTarget=e.target.closest('[data-spar-target]');if(sparTarget){selectSparTarget(sparTarget.dataset.sparTarget);return}
     const sparSetting=e.target.closest('[data-spar-setting]');if(sparSetting){selectSparSetting(sparSetting.dataset.sparSetting,sparSetting.dataset.sparValue);return}
     const fp=e.target.closest('[data-fight-plan]');if(fp){chooseCornerPlan(fp.dataset.fightPlan);return}
-    const collectibleFlip=e.target.closest('[data-collectible-flip]');if(collectibleFlip&&!e.target.closest('button')){toggleCollectibleCard(collectibleFlip);return}
+    if(handleCollectibleClick(e.target))return;
     const loadoutCategory=e.target.closest('[data-loadout-category]');if(loadoutCategory){setGearFilter(loadoutCategory.dataset.loadoutCategory);return}
     const gearFilterButton=e.target.closest('[data-gear-filter]');if(gearFilterButton){setGearFilter(gearFilterButton.dataset.gearFilter);return}
     const nav=e.target.closest('[data-nav]');if(nav){navTo(nav.dataset.nav);return}

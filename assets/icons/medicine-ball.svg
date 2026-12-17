@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="rubber" cx=".32" cy=".22" r=".82">
+      <stop stop-color="#77889b"/><stop offset=".37" stop-color="#303b4b"/><stop offset=".82" stop-color="#101621"/><stop offset=".96" stop-color="#070b13"/><stop offset="1" stop-color="#374452"/>
+    </radialGradient>
+    <linearGradient id="blue" x2=".45" y2="1">
+      <stop stop-color="#a9ecff"/><stop offset=".28" stop-color="#20a6ff"/><stop offset=".66" stop-color="#045dac"/><stop offset="1" stop-color="#022752"/>
+    </linearGradient>
+    <pattern id="grip" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <circle cx="3" cy="3" r="2" fill="#000" opacity=".32"/><circle cx="3" cy="2" r="1.5" fill="#fff" opacity=".12"/>
+    </pattern>
+    <clipPath id="rim"><circle cx="120" cy="120" r="114"/></clipPath>
+  </defs>
+  <g clip-path="url(#rim)" transform="rotate(-19 120 120)">
+    <circle cx="120" cy="120" r="114" fill="url(#rubber)"/>
+    <g fill="url(#blue)" stroke="#090e17" stroke-width="4">
+      <path d="M-6 68 Q120 -4 247 68 L242 98 Q120 40 -4 98Z"/>
+      <path d="M-4 145 Q120 205 244 145 L244 175 Q120 245 -4 175Z"/>
+    </g>
+    <path d="M16 54 Q120 0 224 54 M6 106 Q120 53 235 106 M6 136 Q120 192 235 136 M11 180 Q120 245 229 180" fill="none" stroke="#010511" stroke-width="3"/>
+    <path d="M12 60 Q120 4 229 60 M6 110 Q120 57 235 110" fill="none" stroke="#cce6ff" opacity=".36" stroke-width="2"/>
+    <circle cx="120" cy="120" r="114" fill="url(#grip)"/>
+    <path fill="#f3f6ff" transform="translate(69 98) skewX(-10)" d="M9 0H50V13H17V33H50V46H9L2 39V7ZM64 0H105V13H72V33H91V28H82V19H105V39L98 46H64L57 39V7Z"/>
+  </g>
+  <circle cx="120" cy="120" r="114" fill="none" stroke="#9aafc8" stroke-width="2" opacity=".62"/>
+</svg>
