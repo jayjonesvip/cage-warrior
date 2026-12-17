@@ -456,3 +456,47 @@
 #socialTimeline .feed-actions .feed-challenge-action{border-color:#4088c4;color:#e5f6ff;background:#164575}
 #socialTimeline .feed-actions button:disabled{opacity:.48}
 #socialTimeline .feed-actions button:active{background:#23659c}
+
+/* Fight posters share the same artwork in the arena and in exported PNGs.
+   Keep the original score and portraits as the no-canvas fallback. */
+#fightOverlay:has(.poster-ready) .sim-header{border:0;padding:0}
+#fightOverlay:has(.poster-ready) .fight-night-brand{display:flex;align-items:center;gap:14px}
+#fightOverlay:has(.poster-ready) .fight-night-brand img{width:68px;height:37px}
+#fightOverlay:has(.poster-ready) .fight-night-brand b{font:italic 400 clamp(17px,5vw,24px)/1 "Bebas Neue",Impact,sans-serif;letter-spacing:1.6px}
+#fightOverlay .matchup-promo-card:has(.poster-ready){
+  width:min(100%,66dvh,510px);height:min(100%,188vw,900px);padding:0;gap:0;
+  border:1px solid #34475b;border-radius:14px;background:#080e17!important;
+}
+#fightOverlay .title-bout:has(.poster-ready){border-color:#c89e54}
+#fightOverlay .matchup-promo-card:has(.poster-ready) .tape-title-bout{display:none}
+#fightOverlay .matchup-promo-card .poster-ready{
+  display:flex;flex:1 1 0;flex-direction:column;min-height:0;position:relative;padding:0;
+}
+#fightOverlay .poster-ready>:not(.fight-poster-art,.personal-best-stamps){display:none}
+.fight-poster-art{display:block;flex:1 1 0;width:100%;height:0;min-height:0;object-fit:fill}
+#fightOverlay .poster-ready .personal-best-stamps:not([hidden]){margin:0;justify-content:center;padding:4px 6px;gap:4px;flex-wrap:wrap}
+#fightOverlay .matchup-promo-card .matchup-tools{order:1;flex:none;padding:8px 9px 0;border:0;background:transparent}
+#fightOverlay .matchup-promo-card .tape-actions{order:2;flex:none;padding:8px 9px 10px;border:0;background:transparent}
+#fightOverlay .matchup-tools:has([hidden]){grid-template-columns:1fr}
+#fightOverlay .matchup-tools:has(#sharePosterBtn:not([hidden])){grid-template-columns:1fr 1fr 1fr}
+#fightOverlay .matchup-tool{padding:4px;letter-spacing:.02em;font-size:clamp(10px,2.75vw,12px);line-height:1.2}
+#fightOverlay :is(#shareWinBtn,#sharePosterBtn){color:#ffe2a4;border-color:#906b38;background:linear-gradient(#30291f,#18150f)}
+#fightOverlay .matchup-tool:disabled{opacity:.58}
+@media (max-height:620px){
+  #fightOverlay:has(.poster-ready) .sim-shell{padding-block:calc(5px + var(--safe-top)) calc(5px + var(--safe-bottom));gap:5px}
+  #fightOverlay:has(.poster-ready) .fight-night-brand img{height:27px;width:53px}
+  #fightOverlay .matchup-promo-card .matchup-tools{padding:5px 6px 0}
+  #fightOverlay .matchup-promo-card .tape-actions{padding:5px 6px 6px}
+}
+@media (max-height:480px){
+  #fightOverlay .sim-shell:has(.poster-ready){overflow-y:auto}
+  #fightOverlay .sim-stage:has(.poster-ready){min-height:420px}
+  #fightOverlay .matchup-promo-card:has(.poster-ready){width:min(100%,320px)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .poster-ready::before,.poster-ready::after{content:"";position:absolute;z-index:1;pointer-events:none;inset:0}
+  .poster-ready::before{background:radial-gradient(ellipse at 28% 52%,#c9e5ff28,transparent 32%),radial-gradient(ellipse at 85% 49%,#ffe8db19,transparent 28%);animation:posterMist 7s ease-in-out infinite alternate}
+  .poster-ready::after{background:radial-gradient(circle at 8% 30%,#fff,#c2ddff91 2%,transparent 13%),radial-gradient(circle at 89% 38%,#fff,transparent 9%);animation:posterLights 1.5s ease-out both}
+  @keyframes posterMist{from{transform:translateX(-14%);opacity:.2}to{transform:translateX(11%);opacity:.65}}
+  @keyframes posterLights{0%,22%,62%,100%{opacity:0}12%,72%{opacity:.55}}
+}
