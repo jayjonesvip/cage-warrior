@@ -31,7 +31,7 @@ test('pending refresh does not fetch after navigation away',()=>{
 test('fight rankings hide unsynced fighters and restore them after sync in their named tiers',()=>{
  const nodes=new Map(),shown=[],$=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)};
  const waiting={key:'waiting',network:true,statsReady:false,worldRank:2,tier:10,attributeTotal:40},ready={key:'ready',network:true,statsReady:true,worldRank:5,tier:5,attributeTotal:30};
- const ctx={$,LOGIC,highestRosterLevel:()=>20,opponents:[waiting,ready],resetFightListPending:false,visibleFightRankingCount:30,DAILY_FIGHT_LIMIT:12,refreshOpponents(){},renderFirstWinNextFight(){},sessionsLeft:()=>12,currentFighterList:()=>({fighters:[waiting,ready],profile:null,position:0}),combatStatsPending:o=>!o.statsReady,setLimitBadge(){},renderFightLadderRow:o=>{shown.push(o.worldRank);return `<button>${o.key}</button>`}};
+ const ctx={$,LOGIC,desktop:{update(){}},highestRosterLevel:()=>20,opponents:[waiting,ready],resetFightListPending:false,visibleFightRankingCount:30,DAILY_FIGHT_LIMIT:12,refreshOpponents(){},renderFirstWinNextFight(){},sessionsLeft:()=>12,currentFighterList:()=>({fighters:[waiting,ready],profile:null,position:0}),combatStatsPending:o=>!o.statsReady,setLimitBadge(){},renderFightLadderRow:o=>{shown.push(o.worldRank);return `<button>${o.key}</button>`}};
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function renderOpponents('),source.indexOf('  function resetFightListScroll(')),ctx);
  ctx.renderOpponents();assert.deepEqual(shown,[5]);assert.doesNotMatch($('#rosterRows').innerHTML,/>waiting</);assert.match($('#rosterSummary').textContent,/1 FIGHTER$/);
  waiting.statsReady=true;shown.length=0;ctx.renderOpponents();assert.deepEqual(shown,[2,5]);assert.match($('#rosterRows').innerHTML,/>waiting</);assert.match($('#rosterSummary').textContent,/2 FIGHTERS/);
@@ -41,7 +41,7 @@ test('champion precedes Circuit and descending named tiers, including the player
  const labels=new Map(),nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)};
  const fighter=(id,tier,attributeTotal,extra={})=>({key:id,sourceProfileId:id,network:true,tier,attributeTotal,fighterListOrder:({highest:1,strong:2,weak:3,champ:0})[id],...extra});
  const own={id:'self',level:10,attributeTotal:24};
- const ctx={$,LOGIC,highestRosterLevel:()=>20,opponents:[fighter('weak',10,900),fighter('champ',3,30,{isChampion:true}),fighter('strong',10,30),fighter('highest',20,30),{key:'circuit',tier:2}],resetFightListPending:false,visibleFightRankingCount:2,DAILY_FIGHT_LIMIT:12,refreshOpponents(){},renderFirstWinNextFight(){},sessionsLeft:()=>12,currentFighterList:()=>({profile:own,position:5}),combatStatsPending:()=>false,setLimitBadge(){},renderFightLadderRow:(o,fights,position)=>{labels.set(o.key,position);return `<button>${o.key}</button>`},renderPlayerRankingRow:p=>{labels.set('self',p.levelPosition);return '<button>self</button>'}};
+ const ctx={$,LOGIC,desktop:{update(){}},highestRosterLevel:()=>20,opponents:[fighter('weak',10,900),fighter('champ',3,30,{isChampion:true}),fighter('strong',10,30),fighter('highest',20,30),{key:'circuit',tier:2}],resetFightListPending:false,visibleFightRankingCount:2,DAILY_FIGHT_LIMIT:12,refreshOpponents(){},renderFirstWinNextFight(){},sessionsLeft:()=>12,currentFighterList:()=>({profile:own,position:5}),combatStatsPending:()=>false,setLimitBadge(){},renderFightLadderRow:(o,fights,position)=>{labels.set(o.key,position);return `<button>${o.key}</button>`},renderPlayerRankingRow:p=>{labels.set('self',p.levelPosition);return '<button>self</button>'}};
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function renderOpponents('),source.indexOf('  function resetFightListScroll(')),ctx);
  ctx.renderOpponents();
  const html=$('#rosterRows').innerHTML;
@@ -59,7 +59,7 @@ test('champion precedes Circuit and descending named tiers, including the player
 test('search matches before paging, preserves position and combines with matchup filters',()=>{
  const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)};
  const fighters=['Top','First','Rival'].map((name,i)=>({network:true,sourceProfileId:name,networkHandle:name,tier:i===0?20:6,fighterListOrder:i}));
- const ctx={$,LOGIC,opponents:[...fighters,{name:'Circuit',tier:6}],state:{level:6},highestRosterLevel:()=>20,
+ const ctx={$,LOGIC,desktop:{update(){}},opponents:[...fighters,{name:'Circuit',tier:6}],state:{level:6},highestRosterLevel:()=>20,
   resetFightListPending:false,visibleFightRankingCount:1,DAILY_FIGHT_LIMIT:12,refreshOpponents(){},renderFirstWinNextFight(){},
   sessionsLeft:()=>12,currentFighterList:()=>({profile:null,position:0}),combatStatsPending:()=>false,setLimitBadge(){},
   opponentAvailable:o=>o.networkHandle!=='Rival',renderFightLadderRow:(o,_,rank)=>'<button>'+(o.networkHandle||o.name)+' '+rank+'</button>'};
@@ -75,6 +75,8 @@ test('search matches before paging, preserves position and combines with matchup
  assert.deepEqual(show('tier','rival'),['Rival 2']);
  assert.equal($('#noMatchups').hidden,true);
  assert.deepEqual(show('available','rival'),[]);
+ fighters[2].rivalRecord='1–1';
+ assert.deepEqual(show('rivals'),['Rival 2']);
  assert.deepEqual(show('circuit'),['Circuit 0']);
  ctx.sessionsLeft=()=>0;
  assert.deepEqual(show('available'),[]);
