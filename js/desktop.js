@@ -52,7 +52,7 @@
       return o.tendency==='grappler'?'Watch for the takedown. Make them work to close the distance.':'Keep moving after you throw. Don’t give them a clean counter.';
     }
     function coach(o){
-      return `<div class="advice"><img src="assets/icons/coach-vega.png?v=2.7.243" alt=""><div><span class="cap blue">Coach Vega</span><p>${advice(o)}</p></div></div>`;
+      return `<div class="advice"><img src="assets/icons/coach-vega.png?v=2.7.244" alt=""><div><span class="cap blue">Coach Vega</span><p>${advice(o)}</p></div></div>`;
     }
     function home(state,rivals){
       const {daily}=state.careerGoals;

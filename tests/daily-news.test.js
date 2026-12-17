@@ -33,6 +33,35 @@ function harness(client,options={}){
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const profile={id:'player',created_at:new Date(2026,8,5).toISOString()};
+const issue={end:new Date(2026,8,7,9).toISOString(),headline:'The belt stays put',paragraphs:['A new champ.','A winning defense.'],stats:['12 fights','2 new fighters','0 upsets']};
+test('published column replaces the old cached CEO note and respects dismissal',async()=>{
+  const entries=new Map([['cage-daily-news:player:'+profile.created_at+':note',JSON.stringify({version:2,createdAt:Date.parse(issue.end),body:'Old note'})]]);
+  let loads=0;
+  const client={loadDailyNews:async()=>{throw Error('Unexpected fallback')}};
+  const options={entries,readIssue:async()=>{loads++;return issue}};
+  const h=harness(client,options);await h.controller.profile(profile);await tick();
+  assert.equal(h.element.hidden,false);
+  assert.equal(h.element.querySelector('[data-news-headline]').textContent,issue.headline);
+  assert.equal(h.element.querySelector('[data-news-body]').textContent,issue.paragraphs.join('\n\n'));
+  h.element.querySelector('[data-news-continue]').onclick();
+  const next=harness(client,options);await next.controller.profile(profile);await tick();
+  assert.equal(next.element.hidden,true);assert.equal(loads,1);
+});
+test('no future, stale or malformed editions, and offline copy falls back to game totals',async()=>{
+  for(const offset of [-1,86400000])assert.equal(news.publishedNote(issue,new Date(Date.parse(issue.end)+offset)),null);
+  assert.equal(news.publishedNote({...issue,paragraphs:[]},new Date(issue.end)),null);
+  const h=harness({loadDailyNews:async()=>({fights:4})},{readIssue:async()=>{throw Error('Offline')}});
+  await h.controller.profile(profile);await tick();
+  assert.match(h.element.querySelector('[data-news-body]').textContent,/4 fights/);
+});
+test('Danny gets aliases, the published column restores handles and rejects unsupported counts',async()=>{
+  const {prepare,render}=await import('../scripts/edition.mjs');
+  const plan=prepare({end:issue.end,newFighters:2,upsets:1,fights:12,titles:[{action:'defense',fighter:'Champ'}],biggest:{winner:'Winner',opponent:'Other',gap:8}});
+  assert.doesNotMatch(JSON.stringify(plan.facts),/Champ|Winner|Other/);
+  const copy={headline:'[F1] makes the rankings interesting',paragraphs:['[F1] beat [F2] across an 8-place gap.','[F3] kept the belt in a busy stretch.']};
+  assert.match(render({...plan,copy}).paragraphs[0],/Winner beat Other/);
+  for(const headline of ['There were 39 bouts','The legend [F99]','<img src="test">'])assert.throws(()=>render({...plan,copy:{...copy,headline}}));
+});
 test('same fight count does not merge separate results; conflicts stay queued without blocking others',async()=>{
   const saved=[],warnings=[];const h=harness({loadDailyNews:async()=>({}),recordNewsResult:async result=>{if(result.resultId==='first')throw Error('Conflicting fight result ID');saved.push(result.resultId)}},{onSyncError:error=>warnings.push(error.message)});
   await h.controller.profile(profile);

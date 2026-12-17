@@ -27,11 +27,43 @@
     if(results.length)lines.push(`There ${defenses+upsets===1?'was':'were'} ${results.join(' and ')}.`);
     return lines.length?`Fighters, here’s the past 24 hours. ${lines.join(' ')} Make your next fight count.`:'Fighters, it’s been a quiet 24 hours. Scout your next opponent and make the next card count.';
   }
-  function create({element,client,storage,tips=[],random=Math.random,now=()=>new Date(),schedule=setTimeout,cancel=clearTimeout,canShow=()=>true,onDismiss=()=>{},onSyncError=()=>{}}){
+  function publishedNote(issue,now){
+    const end=new Date(issue?.end),age=now-end;
+    if(!(age>=0&&age<86400000)||typeof issue.headline!=='string'||!issue.headline.trim()||
+      !Array.isArray(issue.paragraphs)||issue.paragraphs.length<2||!issue.paragraphs.every(p=>typeof p==='string'&&p.trim())||!Array.isArray(issue.stats))return null;
+    const date=end.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',timeZone:'America/New_York'}).toUpperCase();
+    return {version:3,createdAt:end.getTime(),headline:issue.headline,body:issue.paragraphs.join('\n\n'),tip:issue.stats.join(' · '),date:'24H THROUGH '+date+' ET',published:true};
+  }
+  function reader(){
+    let pending,expires=0;
+    return async function readIssue(){
+      if(!pending||Date.now()>expires){
+        expires=Date.now()+300000;
+        pending=fetch('daily-cage.json',{cache:'no-store',signal:AbortSignal.timeout(4500)})
+          .then(r=>r.ok?r.json():null).catch(()=>null);
+      }
+      return pending;
+    };
+  }
+  function create({element,client,storage,readIssue=element.ownerDocument?reader():null,tips=[],random=Math.random,now=()=>new Date(),schedule=setTimeout,cancel=clearTimeout,canShow=()=>true,onDismiss=()=>{},onSyncError=()=>{}}){
     let profile=null,home=false,loading=false,attempt='',visible=false,wakeTimer=null,returnFocus=null;const dismissed=new Map();
     const read=(key,fallback)=>{try{return JSON.parse(storage.getItem(key))??fallback}catch{return fallback}};
     const write=(key,value)=>{try{storage.setItem(key,JSON.stringify(value));return true}catch{return false}};
     const key=()=>`cage-daily-news:${profile.id}:${profile.created_at}`;
+    const landing=element.ownerDocument?.getElementById('cageColumn');
+    let opened=0;
+    if(landing&&readIssue){
+      readIssue().then(issue=>{
+        const note=publishedNote(issue,now());
+        if(!note)return;
+        landing.querySelector('[data-column-headline]').textContent=note.headline;
+        landing.querySelector('[data-column-copy]').textContent=note.body;
+        landing.querySelector('[data-column-stats]').textContent=note.tip;
+        landing.querySelector('[data-column-date]').textContent=note.date;
+        landing.hidden=false;
+        landing.addEventListener('toggle',()=>{if(landing.open)opened=note.createdAt});
+      }).catch(()=>{ /* An edition is optional on the landing page. */ });
+    }
     const hide=()=>{visible=false;element.hidden=true;element.classList?.remove('open');element.setAttribute('aria-hidden','true')};
     const stopWake=()=>{if(wakeTimer!==null)cancel(wakeTimer);wakeTimer=null};
     function wakeAfter(delay){stopWake();wakeTimer=schedule(()=>{wakeTimer=null;void load()},Math.max(1,delay));wakeTimer?.unref?.()}
@@ -51,8 +83,14 @@
     });
     function draw(note){
       if(!canShow()){wakeAfter(1000);return}
+      if(note.published&&opened===note.createdAt){
+        const at=now().getTime();dismissed.set(key(),at);write(key()+':dismissed',at);wakeAfter(86400000);return;
+      }
+      element.querySelector('[data-news-headline]').textContent=note.headline;
+      element.querySelector('[data-news-label]').textContent=note.published?'THE SCORECARD':'PRO TIP';
       element.querySelector('[data-news-body]').textContent=note.body;element.querySelector('[data-news-tip]').textContent=note.tip;element.querySelector('[data-news-date]').textContent=note.date;
-      returnFocus=element.ownerDocument?.activeElement;visible=true;element.hidden=false;element.classList?.add('open');element.setAttribute('aria-hidden','false');element.querySelector('[data-news-continue]').focus?.();
+      returnFocus=element.ownerDocument?.activeElement;visible=true;element.hidden=false;element.classList?.add('open');element.setAttribute('aria-hidden','false');element.querySelector('[data-news-close]').focus?.({preventScroll:true});
+      element.querySelector('.daily-news-dialog').scrollTop=0;
     }
     async function load(){
       if(!home||!profile||loading)return;
@@ -63,15 +101,19 @@
       if(!eligible(profile.created_at,dismissedAt,now())){if(dismissedAt)wakeAfter(86400000-(now().getTime()-dismissedAt));return}
       if(!canShow()){wakeAfter(1000);return}
       const cached=read(owner+':note',null);
-      if(cached?.version===2&&now().getTime()-cached.createdAt<86400000){draw(cached);return}
+      if(cached?.version===3&&now().getTime()-cached.createdAt<86400000){draw(cached);return}
       if(attempt===owner+current.key)return;
       attempt=owner+current.key;loading=true;
       try{
+        const issue=readIssue?await readIssue().catch(()=>null):null;
+        const column=publishedNote(issue,now());
+        if(!home||owner!==key()||current.key!==edition(now()).key){attempt='';return}
+        if(column){write(owner+':note',column);draw(column);return}
         const data=await client.loadDailyNews({p_start:current.start,p_end:current.end});
         if(!home||owner!==key()||current.key!==edition(now()).key){attempt='';return}
         const pool=tips.filter(tip=>typeof tip==='string'&&tip.trim());
         const tip=pool[Math.min(pool.length-1,Math.max(0,Math.floor(random()*pool.length)))]||'Scout your next opponent. Build your fight plan.';
-        const note={version:2,createdAt:now().getTime(),body:roundup(data),tip,date:current.label.toUpperCase()+' · PAST 24 HOURS'};
+        const note={version:3,createdAt:now().getTime(),headline:'From ringside',body:roundup(data),tip,date:current.label.toUpperCase()+' · PAST 24 HOURS'};
         write(owner+':note',note);draw(note);
       }catch{attempt='';/* Network failures do not consume the daily note. */}
       finally{loading=false}
@@ -95,5 +137,5 @@
       record(result){if(!profile){onSyncError(new Error('Fighter profile has not synced'));return}const outbox=key()+':results',queue=read(outbox,[]);if(!queue.some(item=>resultKey(item)===resultKey(result)))write(outbox,[...queue,{...result,career:profile.created_at}])}
     };
   }
-  return {dayKey,edition,eligible,roundup,create};
+  return {dayKey,edition,eligible,roundup,publishedNote,create};
 });

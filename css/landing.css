@@ -39,6 +39,14 @@ body.landing-active #app{visibility:hidden;pointer-events:none}
 .landing-card summary::-webkit-details-marker{display:none}
 .landing-card summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid #94abc1;border-width:0 2px 2px 0;margin:0 6px 4px}
 .landing-card details[open] summary:after{transform:rotate(225deg);margin-block:4px 0}
+#cageColumn[hidden]{display:none!important}
+#cageColumn summary{gap:13px;padding:14px 0}
+#cageColumn summary img{border-radius:50%;border:1px solid #d2a85b}
+#cageColumn summary span{flex:1;overflow-wrap:anywhere}
+#cageColumn summary b{font:700 17px/1.2 system-ui;letter-spacing:-.02em}
+#cageColumn small,#cageColumn [data-column-stats]{display:block;color:#fcd479;font:700 11px/1.5 system-ui;letter-spacing:.07em;margin-bottom:4px}
+#cageColumn [data-column-copy]{white-space:pre-line;line-height:1.6;overflow-wrap:anywhere}
+#cageColumn [data-column-date],#cageColumn .column-credit{color:#a5b5c9;font-size:12px;margin:10px 0 16px}
 .landing-world{display:grid;gap:18px;padding:6px 0 18px;overflow-wrap:anywhere}
 .landing-world small{display:block;letter-spacing:.08em;color:var(--sky);font-weight:700}
 .landing-champion small{color:#fcd479}
