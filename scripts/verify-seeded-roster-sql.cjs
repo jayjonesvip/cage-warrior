@@ -43,5 +43,27 @@ const read=name=>fs.readFileSync(path.join(__dirname,'../supabase/migrations',na
  const available=(await db.query('select * from public.get_cage_seed_fighter_roster()')).rows;
  assert.equal(available.length,42);assert.equal(available.filter(row=>Number(row.fighter_avatar.slice(-2))>=51).length,14);
  console.log('43 seeded fighters validated; repeat application preserves records and inactive status, player-name collisions roll back, and the roster RPC exposes the new fighters.');
+ await db.exec(read('20260908170000_expand_fighter_avatars_to_70.sql'));
+ const expanded=read('20261216233000_expand_fighter_avatars_to_100.sql');
+ await db.exec("insert into cage_profiles(id,handle,fighter_avatar) values(auth.uid(),'MyFighter','fighter-49')");
+ await db.exec(expanded);
+ const updated=(await db.query('select * from cage_seed_fighters order by id')).rows;
+ assert.equal(new Set(updated.map(row=>row.fighter_avatar)).size,43);
+ assert.equal(updated.filter((row,i)=>row.fighter_avatar!==played[i].fighter_avatar).length,22);
+ assert.deepEqual(updated.map((row,i)=>({...row,fighter_avatar:played[i].fighter_avatar})),played);
+ assert.equal((await db.query('select fighter_avatar from cage_profiles where id=auth.uid()')).rows[0].fighter_avatar,'fighter-49');
+ await db.exec(expanded);
+ assert.deepEqual((await db.query('select * from cage_seed_fighters order by id')).rows,updated);
+ await db.exec('delete from cage_profiles');
+ const claim=avatar=>db.query("select fighter_avatar from public.claim_cage_identity(array['TestFighter'],'miami','striker',$1,1,1,0)",[avatar]);
+ const sync=avatar=>db.query("select fighter_avatar from public.sync_cage_profile(1,1,0,$1)",[avatar]);
+ for(const invalid of ['fighter-00','fighter-1','fighter-010','fighter-101','fighter-1000'])await assert.rejects(claim(invalid),/Invalid fighter avatar/);
+ assert.equal((await claim('fighter-100')).rows[0].fighter_avatar,'fighter-100');
+ for(let i=1;i<=100;i++){
+   const id='fighter-'+String(i).padStart(2,'0');
+   assert.equal((await sync(id)).rows[0].fighter_avatar,id);
+ }
+ await assert.rejects(sync('fighter-101'),/Invalid fighter avatar/);
+ console.log('100 portraits accepted, 43 unique seeded faces, player and rematch data preserved.');
  await db.close();
 })().catch(error=>{console.error(error);process.exitCode=1});
