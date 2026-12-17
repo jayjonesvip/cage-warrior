@@ -65,5 +65,36 @@ const read=name=>fs.readFileSync(path.join(__dirname,'../supabase/migrations',na
  }
  await assert.rejects(sync('fighter-101'),/Invalid fighter avatar/);
  console.log('100 portraits accepted, 43 unique seeded faces, player and rematch data preserved.');
+ const lateCareer=read('20261216234500_add_late_career_fighters.sql');
+ const allSeeds=async()=> (await db.query('select * from cage_seed_fighters order by id')).rows;
+ // The last name collides, so a failure must also roll back the first eleven inserts.
+ for(const [setup,cleanup] of [
+   ["insert into cage_name_registry values('summitviseden',auth.uid(),now())","delete from cage_name_registry where name='summitviseden'"],
+   ["update cage_profiles set handle='SUMMITVISEDEN'","update cage_profiles set handle='TestFighter'"]
+ ]){
+   await db.exec(setup);
+   await assert.rejects(db.exec(lateCareer),/Reserved player name/);
+   await db.exec('rollback');
+   assert.deepEqual(await allSeeds(),updated);
+   await db.exec(cleanup);
+ }
+ const players=async()=> (await db.query('select * from cage_profiles order by id')).rows;
+ const playersBefore=await players();
+ await db.exec(lateCareer);
+ const complete=await allSeeds();
+ assert.equal(complete.length,55);
+ assert.equal(new Set(complete.map(r=>r.fighter_avatar)).size,55);
+ const originalSet=new Set(updated.map(r=>r.id));
+ assert.deepEqual(complete.filter(r=>originalSet.has(r.id)),updated);
+ const visible=(await db.query('select * from public.get_cage_seed_fighter_roster()')).rows;
+ assert.equal(visible.length,54); // One previous fighter was deliberately deactivated above.
+ assert.equal(visible.filter(r=>!originalSet.has(r.id)).length,12);
+ assert.equal(visible.filter(r=>r.level===16).length,3);
+ await db.exec("update cage_seed_fighters set active=false,wins=wins+1,ranking_history='[{\"won\":true}]' where handle='RiptideHNL'");
+ const afterFight=await allSeeds();
+ await db.exec(lateCareer);
+ assert.deepEqual(await allSeeds(),afterFight);
+ assert.deepEqual(await players(),playersBefore);
+ console.log('55 distinct portraits, all 12 additions visible, atomic collision rollback and non-destructive rerun verified.');
  await db.close();
 })().catch(error=>{console.error(error);process.exitCode=1});

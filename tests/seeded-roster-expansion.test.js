@@ -17,3 +17,47 @@ test('additional seeded roster supplies fifteen unique balanced fighters using a
   assert.ok(row.history.every(bout=>bout.quality_points>=30&&bout.quality_points<=40&&bout.opponent_rank_at_booking===null));
  }
 });
+
+const lateSql=read('supabase/migrations/20261216234500_add_late_career_fighters.sql');
+const lateRows=[...lateSql.matchAll(/\('([^']+)'::uuid,'([^']+)','([^']+)','([^']+)','([^']+)',([\d,]+)\)/g)].map(match=>{
+  const [,id,handle,city,archetype,fighter_avatar,values]=match;
+  const [level,wins,losses,bp,bs,bc,be,power,speed,chin,cardio]=values.split(',').map(Number);
+  return {id,handle,city,archetype,fighter_avatar,level,wins,losses,base:[bp,bs,bc,be],power,speed,chin,cardio,seeded:true};
+});
+const logic=require('../js/game-logic.js');
+
+test('levels 16-21 each gain a striker and grappler with distinct portraits and earned stats',()=>{
+  const definitions=read('js/definitions.js');
+  const avatars=vm.runInNewContext(definitions.slice(definitions.indexOf('const fighterAvatars = ['),definitions.indexOf('const auraFightSkins'))+';fighterAvatars');
+  assert.equal(lateRows.length,12);
+  for(const key of ['id','handle','fighter_avatar'])assert.equal(new Set(lateRows.map(r=>r[key].toLowerCase())).size,12);
+  assert.equal(lateRows.filter(r=>Number(r.fighter_avatar.slice(8))>=71).length,8);
+  let previousMax=0;
+  for(let level=16;level<=21;level++){
+    const pair=lateRows.filter(r=>r.level===level);
+    assert.deepEqual(pair.map(r=>r.archetype).sort(),['grappler','striker']);
+    for(const r of pair){
+      assert.match(r.handle,/^[A-Za-z][A-Za-z0-9_]{2,31}$/);
+      const avatar=avatars.find(a=>a.id===r.fighter_avatar);
+      assert.deepEqual(r.base,Object.values(avatar.stats));
+      const stats=logic.validCombatStats(r);
+      assert.ok(stats&&Object.values(stats).every((v,i)=>v>=r.base[i]));
+      const total=logic.fighterAttributeTotal(r);
+      assert.ok(total>previousMax&&total-20<=r.wins);
+      assert.equal(r.power+r.speed>r.chin+r.cardio,r.archetype==='striker');
+    }
+    previousMax=Math.max(...pair.map(logic.fighterAttributeTotal));
+  }
+});
+
+test('a level 21 ceiling moves the Elite boundary without changing Circuit or XP rules',()=>{
+  const fighters=logic.orderFighters(lateRows);
+  const tierHighestLevel=fighters[0].level;
+  assert.equal(tierHighestLevel,21);
+  assert.deepEqual(logic.fighterTierBands(tierHighestLevel).map(t=>[t.minLevel,t.maxLevel]),[[1,4],[5,8],[9,12],[13,16],[17,21]]);
+  assert.equal(logic.victoryAttributePointReward(16,17,{tierHighestLevel}),2);
+  assert.equal(logic.victoryAttributePointReward(17,16,{tierHighestLevel}),0);
+  assert.equal(logic.victoryAttributePointReward(21,17,{tierHighestLevel}),1);
+  assert.equal(logic.victoryAttributePointReward(21,17,{tierHighestLevel,circuit:true}),0);
+  assert.equal(logic.fightXp({playerLevel:21,opponentLevel:17,won:true,tierHighestLevel}).xp,0);
+});
