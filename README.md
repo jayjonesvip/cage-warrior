@@ -127,11 +127,11 @@ The current sponsor is shown on the fighter profile with progress toward the nex
 
 Sponsor status follows the current audience. If a fighter falls below the active milestone, the deal ends and the fighter drops to the highest sponsor tier their current follower total still qualifies for. The dropped sponsor announces the split in the Cage Feed. Previously earned sponsors remain in career history, and crossing their milestone again restores the partnership with a return Feed post and sponsor announcement.
 
-## Sharing wins
+## Sharing fight posters
 
-Victories include a **Share Win** action. Share text uses the actual opponent, finish, round, updated record, win streak, championship result, and `https://cagegrind.com` when available.
+The poster captures both fighters at booking. A title fight takes priority over a tied third meeting, a Feed callout, a rematch, a debut, an underdog matchup or a streak. Against the Odds requires an opponent with at least 15% more total combat attributes and a gap of at least four points. Unstoppable? begins at five straight wins. The result spotlights the winner, updates the record and shows the finish. Stoppages use the round clock as displayed during the fight. Championship victories can be shared once the title service confirms the result.
 
-The game uses the Web Share API where supported, then falls back to the Clipboard API. If both are unavailable, it opens a selectable text field. Sharing is non-fatal and never interferes with saving or claiming the fight result.
+**Share Poster** and **Share Win** produce a 1080 × 1350 PNG with the Cage Grind logo and CageGrind.com. The game prepares it locally and opens the device share sheet on request or downloads the file in browsers without file sharing. Cancelling the share sheet does nothing. If image rendering is unavailable, the game retains the original matchup layout and text-based win sharing with clipboard and manual copy fallbacks. Sharing is optional and never spends energy or changes the outcome.
 
 ## Championships and the fighter roster
 
