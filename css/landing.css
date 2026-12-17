@@ -34,6 +34,8 @@ body.landing-active #app{visibility:hidden;pointer-events:none}
 .landing-page[data-mode=returning] #landingTitleAccent{font:700 clamp(20px,6vw,34px)/1.15 system-ui;letter-spacing:-.035em;overflow-wrap:anywhere;margin-top:6px}
 .landing-card details{margin:0;padding:0;border:0;border-top:1px solid var(--rule);background:none;border-radius:0}
 .landing-card details summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;min-height:52px;padding:0 2px;color:#dce6f0;background:none;font:600 14px/1.2 system-ui}
+.landing-card details>p{margin:0 0 16px;color:#cad7e4}
+.landing-card details>p a{color:var(--sky);text-underline-offset:3px}
 .landing-card summary::-webkit-details-marker{display:none}
 .landing-card summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid #94abc1;border-width:0 2px 2px 0;margin:0 6px 4px}
 .landing-card details[open] summary:after{transform:rotate(225deg);margin-block:4px 0}

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0d1117" />
 <meta name="color-scheme" content="dark" />
-<meta name="description" content="Build an MMA fighter from unknown rookie to world champion in Cage Grind, a free tactical browser game with fights, rivals, gear, sponsors, and persistent saves." />
+<meta name="description" content="Create your fighter in Cage Grind, a free MMA career simulator. Call the shots between rounds or use Quick Sim and chase the world title in your browser." />
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta name="application-name" content="Cage Grind" />
 <meta name="apple-mobile-web-app-title" content="Cage Grind" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="app-version" content="2.7.237" />
+<meta name="app-version" content="2.7.238" />
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LMT6RLVT5L"></script>
 <script>
@@ -24,8 +24,8 @@
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="Cage Grind" />
-<meta property="og:title" content="Cage Grind: Free MMA Career Browser Game" />
-<meta property="og:description" content="Build your fighter, set the fight plan, chase titles, collect gear, and turn a nobody into a main-event star." />
+<meta property="og:title" content="Cage Grind | Free MMA Browser Game &amp; Career Simulator" />
+<meta property="og:description" content="Create your fighter in Cage Grind, a free MMA career simulator. Call the shots between rounds or use Quick Sim and chase the world title in your browser." />
 <meta property="og:url" content="https://cagegrind.com/" />
 <meta property="og:image" content="https://cagegrind.com/assets/cage-grind-social-card.png" />
 <meta property="og:image:width" content="1200" />
@@ -33,28 +33,28 @@
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:alt" content="Cage Grind: Build the fighter. Live the career." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Cage Grind: Free MMA Career Browser Game" />
-<meta name="twitter:description" content="Build your fighter, set the fight plan, chase titles, and turn a nobody into a main-event star." />
+<meta name="twitter:title" content="Cage Grind | Free MMA Browser Game &amp; Career Simulator" />
+<meta name="twitter:description" content="Create your fighter in Cage Grind, a free MMA career simulator. Call the shots between rounds or use Quick Sim and chase the world title in your browser." />
 <meta name="twitter:image" content="https://cagegrind.com/assets/cage-grind-social-card.png" />
 <meta name="twitter:image:alt" content="Cage Grind: Build the fighter. Live the career." />
-<title>Cage Grind: Free MMA Career Browser Game</title>
+<title>Cage Grind | Free MMA Browser Game &amp; Career Simulator</title>
 <link rel="canonical" href="https://cagegrind.com/" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app-icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/app-icon-180.png" />
-<link rel="stylesheet" href="css/styles.css?v=2.7.237">
-<link rel="stylesheet" href="css/shared.css?v=2.7.237">
-<link rel="stylesheet" href="css/github-steel.css?v=2.7.237">
+<link rel="stylesheet" href="css/styles.css?v=2.7.238">
+<link rel="stylesheet" href="css/shared.css?v=2.7.238">
+<link rel="stylesheet" href="css/github-steel.css?v=2.7.238">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "additionalType": "https://schema.org/VideoGame",
+  "@type": ["VideoGame", "WebApplication"],
+  "isPartOf": {"@id": "https://cagegrind.com/#website"},
   "@id": "https://cagegrind.com/#game",
   "name": "Cage Grind",
   "url": "https://cagegrind.com/",
   "image": "https://cagegrind.com/assets/cage-grind-social-card.png",
-  "description": "Build an MMA fighter from unknown rookie to world champion in a free tactical career browser game.",
+  "description": "Create your fighter in Cage Grind, a free MMA career simulator. Call the shots between rounds or use Quick Sim and chase the world title in your browser.",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Sports game",
   "operatingSystem": "Any modern web browser",
@@ -76,17 +76,26 @@
   "@id": "https://cagegrind.com/#website",
   "url": "https://cagegrind.com/",
   "name": "Cage Grind",
+  "about": {"@id": "https://cagegrind.com/#game"},
   "alternateName": "Cage Grind MMA Career Game",
   "inLanguage": "en-US"
 }
 </script>
-<link rel="stylesheet" href="css/career.css?v=2.7.237">
-<link rel="stylesheet" href="css/onboarding.css?v=2.7.237">
-<link rel="stylesheet" href="css/landing.css?v=2.7.237">
-<link rel="stylesheet" href="css/screens.css?v=2.7.237">
+<link rel="stylesheet" href="css/career.css?v=2.7.238">
+<link rel="stylesheet" href="css/onboarding.css?v=2.7.238">
+<link rel="stylesheet" href="css/landing.css?v=2.7.238">
+<link rel="stylesheet" href="css/screens.css?v=2.7.238">
 </head>
 <body class="landing-active">
-<noscript>Enable JavaScript to play Cage Grind.</noscript>
+<noscript>
+  <section class="landing-page" aria-label="Cage Grind">
+    <div class="landing-card">
+      <strong>Cage Grind</strong>
+      <p>Build a fighter and compete for the world title in this free online MMA career game. Enable JavaScript to play in your browser.</p>
+      <nav class="landing-links"><a href="how-to-play.html">How to play</a><a href="fighter-builds.html">Fighter builds</a></nav>
+    </div>
+  </section>
+</noscript>
 <section class="landing-page" id="landingPage" aria-labelledby="landingTitle" hidden>
   <main class="landing-card">
     <header class="landing-mast">
@@ -94,30 +103,37 @@
       <a href="how-to-play.html">How to play</a>
     </header>
     <div class="landing-hero">
-      <img class="landing-fighter" id="landingPortrait" data-default-portrait="assets/avatars/fighter-avatar-66.png?v=2.7.237" alt="" fetchpriority="high">
+      <img class="landing-fighter" id="landingPortrait" data-default-portrait="assets/avatars/fighter-avatar-66.png?v=2.7.238" alt="" fetchpriority="high">
       <div class="landing-hero-copy">
-        <p id="landingEyebrow">MMA CAREER</p>
+        <p id="landingEyebrow">FREE MMA GAME</p>
         <h1 id="landingTitle"><span id="landingTitleLead">FIGHT FIRST.</span> <span id="landingTitleAccent">EARN YOUR NAME.</span></h1>
       </div>
     </div>
-    <p class="landing-description" id="landingDescription">Win your tryout. Sign your first contract.</p>
+    <p class="landing-description" id="landingDescription">Win your tryout. Fight for a world title. Play in your browser with no download.</p>
     <button class="landing-enter" id="landingEnterBtn" type="button">
       <span id="landingAction">ENTER THE CAGE →</span>
-      <span id="landingFirstPack" hidden><img src="assets/cage-grind-drop-pack.png?v=2.7.237" alt="" width="25" height="32">First win unlocks a Victory Pack</span>
+      <span id="landingFirstPack" hidden><img src="assets/cage-grind-drop-pack.png?v=2.7.238" alt="" width="25" height="32">First win unlocks a Victory Pack</span>
     </button>
-    <div class="landing-details" id="landingDetails" aria-label="Career summary">
+    <div class="landing-details" id="landingDetails" data-nosnippet aria-label="Career summary">
       <span id="landingDetailOne"></span><i aria-hidden="true"></i>
       <span id="landingDetailTwo"></span><i aria-hidden="true"></i>
       <span id="landingDetailThree"></span>
     </div>
-    <details class="landing-hall" id="landingHall" hidden><summary>Hall of Fame</summary><div id="landingHallCards"></div></details>
+    <details class="landing-hall" id="landingHall" hidden><summary>Hall of Fame</summary><div id="landingHallCards" data-nosnippet></div></details>
     <details class="landing-updates"><summary>World champion &amp; Cage Feed</summary>
-    <section class="landing-world" aria-label="From the shared cage">
+    <section class="landing-world" data-nosnippet aria-label="From the shared cage">
       <div class="landing-champion" id="landingChampion"><small>WORLD CHAMPION</small><b id="landingChampionName">CHECKING THE CHAMPION…</b><span id="landingChampionMeta">The belt is waiting for its next challenger.</span></div>
       <div class="landing-activity"><small>RECENT CAGE ACTIVITY</small><p id="landingActivityBody">Checking the latest cage activity…</p><span id="landingActivityMeta">FROM THE CAGE FEED</span></div>
     </section>
     </details>
+    <details>
+      <summary>What is Cage Grind?</summary>
+      <p>Cage Grind is a free MMA browser game where you take one fighter from a short-notice tryout to a shot at the world title. Win your debut to earn your name. After five fights, CageReporter gives you a nickname based on how you fought.</p>
+      <p>In this MMA career simulator you can make calls during the fight, listen to Coach Vega between rounds or let Quick Sim play out your plan. Both modes earn the same rewards.</p>
+      <p><a href="fighter-builds.html">Compare fighter builds</a> or <a href="how-to-play.html#fight-plan">learn how fight plans work</a>.</p>
+    </details>
     <nav class="landing-links" aria-label="Cage Grind and related projects">
+      <a class="landing-origin" href="fighter-builds.html">Fighter builds</a>
       <a class="landing-origin" href="https://facebook.com/CageGrind" target="_blank" rel="noopener noreferrer" aria-label="Cage Grind on Facebook (opens in a new tab)">Facebook</a>
       <a class="landing-origin" href="privacy.html">Privacy</a>
       <a class="landing-origin" href="origins.html">Our story</a>
@@ -127,7 +143,7 @@
   </main>
 </section>
 
-<div id="app" class="career-setup" aria-hidden="true">
+<div id="app" class="career-setup" aria-hidden="true" data-nosnippet>
   <div class="app-scroll">
   <header class="topbar">
     <img class="logo" src="assets/cage-grind-logo.png" alt="Cage Grind">
@@ -227,7 +243,7 @@
 
       <section class="card build-card identity-setup" id="tryoutCard" hidden>
         <div class="debut-heading"><small>OPEN TRYOUT &nbsp; / &nbsp; 02</small><h2>Tonight’s opening bout</h2></div>
-        <div class="debut-versus"><img id="debutPortrait" alt="Your fighter"><b>VS</b><img src="assets/opponents/vaso-jose.png?v=2.7.237" alt="VasoJoseMX"></div>
+        <div class="debut-versus"><img id="debutPortrait" alt="Your fighter"><b>VS</b><img src="assets/opponents/vaso-jose.png?v=2.7.238" alt="VasoJoseMX"></div>
         <div class="debut-pair"><b>Rookie</b><b>VasoJoseMX</b></div>
         <div id="debutOffer">
           <div class="debut-message"><small>UNKNOWN NUMBER</small><p>“My guy just pulled out. I hear you’ve got potential. You want a shot at a contract?”</p></div>
@@ -322,7 +338,7 @@
         <div class="card-title"><span class="page-title-copy"><b id="trainingTitle">Improve your fighter</b></span><span id="pointBalance" role="status"></span></div>
         <div class="page-scroll" id="trainingScroll">
           <section class="coach-note" aria-label="Training advice">
-            <img src="assets/icons/coach-vega.png?v=2.7.237" alt="">
+            <img src="assets/icons/coach-vega.png?v=2.7.238" alt="">
             <div><small>COACH VEGA</small><p id="coachAdvice"></p></div>
           </section>
           <section id="fightPrep" hidden aria-label="Suggested fight plan">
@@ -378,7 +394,7 @@
         <div class="page-scroll open-gym-scroll">
           <div class="page-subhead-section">
           <div class="page-subhead"><b>SCOUT A FIGHTER</b><span>FIGHTER ROSTER</span></div>
-          <div class="spar-scout-selection"><img class="gym-coach" src="assets/icons/coach-vega.png?v=2.7.237" alt="Coach Vega"><b id="sparSelectedSummary">Choose a fighter by level and record</b><small id="sparSelectedMeta">No official fight. No career impact.</small><button class="spar-fighter-picker" id="sparFighterPicker" type="button" aria-haspopup="dialog" aria-controls="sparScoutModal">Choose a fighter</button></div>
+          <div class="spar-scout-selection"><img class="gym-coach" src="assets/icons/coach-vega.png?v=2.7.238" alt="Coach Vega"><b id="sparSelectedSummary">Choose a fighter by level and record</b><small id="sparSelectedMeta">No official fight. No career impact.</small><button class="spar-fighter-picker" id="sparFighterPicker" type="button" aria-haspopup="dialog" aria-controls="sparScoutModal">Choose a fighter</button></div>
           </div>
           <div class="page-subhead-section" id="gymPlan">
           <div class="page-subhead"><b>FIGHT PLAN</b><span id="sparPlanStatus">SELECT A SCOUT TO SET YOUR PLAN</span></div>
@@ -405,7 +421,7 @@
 
     <section class="screen" data-screen="gear">
       <section class="card daily-drop-card career-after-setup" id="gearDropOffer" hidden aria-live="polite" aria-labelledby="gearDropTitle">
-        <img class="daily-drop-pack" src="assets/cage-grind-drop-pack.png?v=2.7.237" alt="" aria-hidden="true">
+        <img class="daily-drop-pack" src="assets/cage-grind-drop-pack.png?v=2.7.238" alt="" aria-hidden="true">
         <div class="daily-drop-copy"><small id="gearDropEyebrow">ONE FREE PACK EVERY DAY</small><h2 id="gearDropTitle">DAILY DROP</h2><p id="gearDropDescription">Guaranteed collectible</p></div>
         <button class="daily" id="dailyBtn" type="button"><span id="dailyBtnLabel">Claim pack</span></button>
       </section>
@@ -426,11 +442,11 @@
   </div>
 
   <nav class="bottomnav" hidden>
-    <button class="navbtn active" data-nav="home"><span class="ni"><img src="assets/icons/nav-home.png?v=2.7.237" alt="" aria-hidden="true"></span>Home</button>
-    <button class="navbtn" data-nav="fight"><span class="ni"><img src="assets/icons/nav-fight.png?v=2.7.237" alt="" aria-hidden="true"></span>Fight</button>
-    <button class="navbtn" data-nav="gym"><span class="nav-icon-wrap"><span class="ni"><img src="assets/icons/nav-train.png?v=2.7.237" alt="" aria-hidden="true"></span><span id="trainBadge" aria-hidden="true" hidden></span></span>Train</button>
-    <button class="navbtn" data-nav="gear"><span class="ni"><img src="assets/icons/nav-gear.png?v=2.7.237" alt="" aria-hidden="true"></span>Gear</button>
-    <button class="navbtn" data-nav="feed"><span class="nav-icon-wrap"><span class="ni"><img src="assets/icons/nav-feed.png?v=2.7.237" alt="" aria-hidden="true"></span><span class="nav-badge" id="feedNavBadge" hidden>0</span></span>Feed</button>
+    <button class="navbtn active" data-nav="home"><span class="ni"><img src="assets/icons/nav-home.png?v=2.7.238" alt="" aria-hidden="true"></span>Home</button>
+    <button class="navbtn" data-nav="fight"><span class="ni"><img src="assets/icons/nav-fight.png?v=2.7.238" alt="" aria-hidden="true"></span>Fight</button>
+    <button class="navbtn" data-nav="gym"><span class="nav-icon-wrap"><span class="ni"><img src="assets/icons/nav-train.png?v=2.7.238" alt="" aria-hidden="true"></span><span id="trainBadge" aria-hidden="true" hidden></span></span>Train</button>
+    <button class="navbtn" data-nav="gear"><span class="ni"><img src="assets/icons/nav-gear.png?v=2.7.238" alt="" aria-hidden="true"></span>Gear</button>
+    <button class="navbtn" data-nav="feed"><span class="nav-icon-wrap"><span class="ni"><img src="assets/icons/nav-feed.png?v=2.7.238" alt="" aria-hidden="true"></span><span class="nav-badge" id="feedNavBadge" hidden>0</span></span>Feed</button>
   </nav>
 
   <dialog id="signingNews" aria-labelledby="signingTitle">
@@ -505,7 +521,7 @@
 
   <div class="modal-overlay ceo-office-modal" id="ceoOfficeModal" aria-hidden="true">
     <div class="gig-modal ceo-office-dialog" role="dialog" aria-modal="true" aria-labelledby="ceoOfficeTitle" aria-describedby="ceoOfficeMessage">
-      <div class="ceo-office-photo"><img src="assets/cage-grind-ceo.jpg?v=2.7.237" alt="Cage Grind CEO seated in his office"></div>
+      <div class="ceo-office-photo"><img src="assets/cage-grind-ceo.jpg?v=2.7.238" alt="Cage Grind CEO seated in his office"></div>
       <div class="ceo-office-copy"><span>FROM THE CEO'S OFFICE · VERIFIED</span><h2 id="ceoOfficeTitle">THE CEO IS WATCHING</h2><p id="ceoOfficeMessage"></p></div>
       <div class="modal-actions single-action"><button class="modal-run" id="ceoOfficeClose" type="button">BACK TO THE GRIND</button></div>
     </div>
@@ -557,7 +573,7 @@
 
   <div id="dailyCageNews" class="modal-overlay" aria-hidden="true" hidden>
     <section class="gig-modal daily-news-dialog" role="dialog" aria-modal="true" aria-labelledby="dailyCageTitle" aria-describedby="dailyCageBody">
-      <header><img class="daily-news-ceo" src="assets/cage-grind-ceo.jpg?v=2.7.237" alt="Cage Grind CEO"><div><h2 id="dailyCageTitle">A note from the CEO</h2><small>THE DAILY CAGE</small><small data-news-date></small></div><button type="button" data-news-close aria-label="Dismiss today's CEO note">×</button></header>
+      <header><img class="daily-news-ceo" src="assets/cage-grind-ceo.jpg?v=2.7.238" alt="Cage Grind CEO"><div><h2 id="dailyCageTitle">A note from the CEO</h2><small>THE DAILY CAGE</small><small data-news-date></small></div><button type="button" data-news-close aria-label="Dismiss today's CEO note">×</button></header>
       <div class="daily-news-body"><p id="dailyCageBody" data-news-body></p><aside class="daily-news-tip"><b>PRO TIP</b><p data-news-tip></p></aside><div class="modal-actions single-action"><button type="button" class="modal-run" data-news-continue>BACK TO MY CAREER</button></div></div>
     </section>
   </div>
@@ -584,7 +600,7 @@
           <div class="opponent-profile-stats fighter-attribute-legend" id="opponentProfileStats" aria-label="Fighter stats"></div>
           <div id="rivalPreview" class="rival-preview" hidden></div>
           <details class="opponent-profile-skin home-fight-skin"><summary class="opponent-profile-section-heading">Fight kit</summary><div id="opponentProfileSkin" aria-label="Opponent Fight Skin"></div></details>
-          <div class="tape-agent-read even" id="tapeAgentRead" role="status"><img class="tape-agent-avatar" src="assets/contact-agent-carl.png?v=2.7.237" alt="Agent Carl"><small>AGENT'S READ</small><div><b id="tapeAgentHeadline">RIGHT-SIZED FIGHT</b><span id="tapeAgentMessage">A good test of your skills.</span></div></div>
+          <div class="tape-agent-read even" id="tapeAgentRead" role="status"><img class="tape-agent-avatar" src="assets/contact-agent-carl.png?v=2.7.238" alt="Agent Carl"><small>AGENT'S READ</small><div><b id="tapeAgentHeadline">RIGHT-SIZED FIGHT</b><span id="tapeAgentMessage">A good test of your skills.</span></div></div>
           <p class="opponent-profile-bout-summary"><span id="opponentProfileRewards"></span><span id="opponentProfileClearance" role="status"></span></p>
           <div class="opponent-profile-actions"><button class="tape-action" id="opponentProfileBack" type="button">GO BACK</button><button class="tape-action fight" id="opponentProfileFight" type="button">START FIGHT</button></div>
         </section>
@@ -670,7 +686,7 @@
 
       <div class="sim-stage hidden" id="planStage">
         <div class="fight-plan-locker-room">
-          <img class="fight-plan-locker-art" src="assets/focus-locker-room.jpg?v=2.7.237" alt="Fight-night locker room prepared for the fighter">
+          <img class="fight-plan-locker-art" src="assets/focus-locker-room.jpg?v=2.7.238" alt="Fight-night locker room prepared for the fighter">
           <div class="focus-locker-label"><span>LOCKER ROOM</span></div>
           <div class="fight-plan-card">
             <div class="page-scroll" role="region" aria-label="Fight plan options" tabindex="0">
@@ -723,7 +739,7 @@
   <div class="modal-overlay drop-claim-modal" id="dropClaimModal" aria-hidden="true">
     <section class="drop-claim-dialog" role="dialog" aria-modal="true" aria-labelledby="dropClaimTitle" aria-describedby="dropClaimMessage">
       <header class="drop-claim-copy"><small id="dropClaimEyebrow">SEALED CAGE GRIND PACK</small><h2 id="dropClaimTitle">DROP READY</h2><p id="dropClaimMessage">Reveal your collectible.</p></header>
-      <div class="drop-claim-stage" id="dropClaimStage"><img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.237" alt="Sealed Cage Grind collectible pack"></div>
+      <div class="drop-claim-stage" id="dropClaimStage"><img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.238" alt="Sealed Cage Grind collectible pack"></div>
       <div class="drop-claim-rewards" id="dropClaimRewards" hidden></div>
       <button class="drop-claim-action" id="dropRevealBtn" type="button">REVEAL DROP</button>
       <button class="drop-claim-action close" id="dropCloseBtn" type="button" hidden>CLOSE</button>
@@ -742,7 +758,7 @@
     <section class="result-stage result-rewards-stage" id="resultRewardsStage" aria-label="Fight rewards" hidden>
       <h3 class="result-rewards-title" id="resultRewardsTitle">REWARDS EARNED</h3>
       <div class="championship-result-status" id="championshipResultStatus" hidden role="status" aria-live="polite"></div>
-      <div class="ceo-result-spotlight" id="ceoResultSpotlight" hidden><img src="assets/cage-grind-ceo.jpg?v=2.7.237" alt="Cage Grind CEO in his office"><div><small>FROM THE CEO'S OFFICE · VERIFIED</small><b>WELCOME TO THE SUMMIT</b><span id="ceoResultMessage"></span></div></div>
+      <div class="ceo-result-spotlight" id="ceoResultSpotlight" hidden><img src="assets/cage-grind-ceo.jpg?v=2.7.238" alt="Cage Grind CEO in his office"><div><small>FROM THE CEO'S OFFICE · VERIFIED</small><b>WELCOME TO THE SUMMIT</b><span id="ceoResultMessage"></span></div></div>
       <div class="rewards"><div class="rewardbox"><b id="rewardPrimary">+1</b><small id="rewardPrimaryLabel">Attribute Point</small></div><div class="rewardbox"><b id="rewardFans">+0</b><small id="rewardFansLabel">Followers</small></div><div class="rewardbox"><b id="rewardXp">+0</b><small id="rewardXpLabel">XP</small></div></div>
       <div class="result-bonuses" id="resultBonuses" hidden></div>
       <section class="daily-heat-result" id="dailyHeatResult" aria-label="Daily Heat progress"><header><span><small>🔥 DAILY HEAT</small><b id="dailyHeatResultTitle">QUALIFYING WIN STREAK</b></span><strong id="dailyHeatResultCount">0/5</strong></header><div class="daily-heat-result-pips" id="dailyHeatResultPips" aria-hidden="true"></div><footer id="dailyHeatResultDetail">WIN AT YOUR LEVEL OR HIGHER · +3 FIGHTS AT 5</footer></section>
@@ -766,7 +782,7 @@
   </div></div>
 </div>
 
-<div class="modal-overlay" id="sponsorAnnouncementModal" aria-hidden="true">
+<div class="modal-overlay" id="sponsorAnnouncementModal" aria-hidden="true" data-nosnippet>
   <section class="gig-modal sponsor-announcement-dialog" role="dialog" aria-modal="true" aria-labelledby="sponsorAnnouncementTitle">
     <span class="loadout-dialog-kicker">FOLLOWER MILESTONE REACHED</span>
     <img id="sponsorAnnouncementLogo" src="" alt="" aria-hidden="true">
@@ -777,7 +793,7 @@
   </section>
 </div>
 
-<div class="modal-overlay" id="shareFallbackModal" aria-hidden="true">
+<div class="modal-overlay" id="shareFallbackModal" aria-hidden="true" data-nosnippet>
   <section class="gig-modal share-fallback-dialog" role="dialog" aria-modal="true" aria-labelledby="shareFallbackTitle">
     <span class="loadout-dialog-kicker" id="shareFallbackKicker">SHARE YOUR RESULT</span>
     <h2 id="shareFallbackTitle">COPY YOUR WIN</h2>
@@ -787,25 +803,25 @@
   </section>
 </div>
 
-<script src="js/fight-rules.js?v=2.7.237"></script>
-<script src="js/game-logic.js?v=2.7.237"></script>
-<script src="js/shared-ui.js?v=2.7.237"></script>
-<script src="js/strings.js?v=2.7.237"></script>
-<script src="js/analytics.js?v=2.7.237"></script>
-<script src="js/supabase-client.js?v=2.7.237"></script>
-<script src="js/cage-social.js?v=2.7.237"></script>
-<script src="js/landing.js?v=2.7.237"></script>
-<script src="js/fight-plan.js?v=2.7.237"></script>
-<script src="js/walkout-music.js?v=2.7.237"></script>
-<script src="js/definitions.js?v=2.7.237"></script>
-<script src="js/fight-history.js?v=2.7.237"></script>
-<script src="js/career-feedback.js?v=2.7.237"></script>
-<script src="js/pilot-sponsor.js?v=2.7.237"></script>
-<script src="js/daily-news.js?v=2.7.237"></script>
-<script src="js/career-goals.js?v=2.7.237"></script>
-<script src="js/career-view.js?v=2.7.237"></script>
-<script src="js/onboarding.js?v=2.7.237"></script>
-<script src="js/game.js?v=2.7.237"></script>
-<script src="js/pwa.js?v=2.7.237"></script>
+<script src="js/fight-rules.js?v=2.7.238"></script>
+<script src="js/game-logic.js?v=2.7.238"></script>
+<script src="js/shared-ui.js?v=2.7.238"></script>
+<script src="js/strings.js?v=2.7.238"></script>
+<script src="js/analytics.js?v=2.7.238"></script>
+<script src="js/supabase-client.js?v=2.7.238"></script>
+<script src="js/cage-social.js?v=2.7.238"></script>
+<script src="js/landing.js?v=2.7.238"></script>
+<script src="js/fight-plan.js?v=2.7.238"></script>
+<script src="js/walkout-music.js?v=2.7.238"></script>
+<script src="js/definitions.js?v=2.7.238"></script>
+<script src="js/fight-history.js?v=2.7.238"></script>
+<script src="js/career-feedback.js?v=2.7.238"></script>
+<script src="js/pilot-sponsor.js?v=2.7.238"></script>
+<script src="js/daily-news.js?v=2.7.238"></script>
+<script src="js/career-goals.js?v=2.7.238"></script>
+<script src="js/career-view.js?v=2.7.238"></script>
+<script src="js/onboarding.js?v=2.7.238"></script>
+<script src="js/game.js?v=2.7.238"></script>
+<script src="js/pwa.js?v=2.7.238"></script>
 </body>
 </html>
