@@ -3,7 +3,7 @@ const source=fs.readFileSync(path.join(__dirname,'../js/game.js'),'utf8');
 function harness(){
  const nodes=new Map(),stages=[],history=[],events=[];
  const $=id=>{if(!nodes.has(id)){const classes=new Set();nodes.set(id,{disabled:false,textContent:'',classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},setAttribute(){},focus(){}})}return nodes.get(id)};
- const ctx={$,fight:null,combatLocked:false,fightBooking:false,state:{health:100,energy:100},DAILY_FIGHT_LIMIT:10,MINIMUM_FIGHT_HEALTH:20,FIGHT_ENERGY_COST:10,MINIMUM_ACTION_ENERGY_EXCLUSIVE:0,HISTORY_KEY:'test',history:{state:null},combatStatsPending:()=>false,opponentRematchRemaining:()=>0,rematchTimeLabel:()=>'24H 0M',opponentAvailable:()=>true,sessionsLeft:()=>10,hasActionEnergy:()=>true,closeTapeStats(){},closeTapeBreakdown(){},clearFightTimers(){},createFight:o=>({o,rounds:[]}),trackEvent:name=>events.push(name),showFightStage:s=>stages.push(s),fillTape:()=>{$('#opponentProfileFight').disabled=ctx.fightBooking},writeHistory:(...args)=>history.push(args),sfx:{tap(){}},toast(){},initAudio(){},saveState(){},updateUI(){},connectSharedSocial:async()=>true,SHARED_FEED:{},fighterSessionMessage:e=>e.message,LOGIC:{bookFight(state,key,cost){state.energy-=cost;state.pendingFight={key,cost};return {ok:true,energySpent:cost}}}};
+ const ctx={$,desktop:{active:()=>false},fight:null,combatLocked:false,fightBooking:false,state:{health:100,energy:100},DAILY_FIGHT_LIMIT:10,MINIMUM_FIGHT_HEALTH:20,FIGHT_ENERGY_COST:10,MINIMUM_ACTION_ENERGY_EXCLUSIVE:0,HISTORY_KEY:'test',history:{state:null},combatStatsPending:()=>false,opponentRematchRemaining:()=>0,rematchTimeLabel:()=>'24H 0M',opponentAvailable:()=>true,sessionsLeft:()=>10,hasActionEnergy:()=>true,closeTapeStats(){},closeTapeBreakdown(){},clearFightTimers(){},createFight:o=>({o,rounds:[]}),trackEvent:name=>events.push(name),showFightStage:s=>stages.push(s),fillTape:()=>{$('#opponentProfileFight').disabled=ctx.fightBooking},writeHistory:(...args)=>history.push(args),sfx:{tap(){}},toast(){},initAudio(){},saveState(){},updateUI(){},connectSharedSocial:async()=>true,SHARED_FEED:{},fighterSessionMessage:e=>e.message,LOGIC:{bookFight(state,key,cost){state.energy-=cost;state.pendingFight={key,cost};return {ok:true,energySpent:cost}}}};
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function openTaleOfTape('),source.indexOf('  function forfeitFight(')),ctx);
  return {ctx,$,stages,history,events};
 }
@@ -24,6 +24,14 @@ test('Start Fight books once, retains callout context, and opens the committed p
  const h=harness();h.ctx.openTaleOfTape({key:'rookie',name:'Rookie'},{fromFeed:true,feedChallengePostId:'shared-12'});
  await h.ctx.commitFight();assert.equal(h.stages.at(-1),'tapeStage');assert.equal(h.ctx.combatLocked,true);assert.equal(h.ctx.state.energy,90);assert.equal(h.ctx.fight.feedChallengePostId,'shared-12');
  h.ctx.closeFightPreview(true);assert.ok(h.ctx.fight);await h.ctx.commitFight();assert.equal(h.ctx.state.energy,90);assert.equal(h.events.filter(x=>x==='fight_started').length,1);
+});
+test('desktop booking begins planning once and retains the incoming challenge',async()=>{
+ const h=harness();h.ctx.desktop.active=()=>true;h.ctx.beginFightPlan=()=>h.stages.push('planStage');
+ h.ctx.openTaleOfTape({key:'ranked',name:'Opponent'},{fromFeed:true,feedChallengePostId:'shared-12'});
+ await h.ctx.commitFight();await h.ctx.commitFight();
+ assert.deepEqual(h.stages,['opponentProfileModal','planStage']);
+ assert.equal(h.ctx.fight.feedChallengePostId,'shared-12');
+ assert.equal(h.ctx.state.energy,90);assert.equal(h.ctx.combatLocked,true);
 });
 test('pending title booking blocks duplicate clicks and dismissal; failure restores profile controls',async()=>{
  const h=harness();let reject;h.ctx.SHARED_FEED.beginChampionshipBout=()=>new Promise((resolve,no)=>{reject=no});h.ctx.openTaleOfTape({key:'title',name:'Champion',globalChampionship:true});

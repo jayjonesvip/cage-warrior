@@ -1,0 +1,390 @@
+
+/* The outer header uses the game’s own navigation, badges and recovery timers. */
+#app:not(.career-setup) {
+  --desk-height:clamp(66px,9vh,82px);
+  --desk-gap:clamp(14px,2.25vh,22px);
+  --desk-side:max(3.5%,(100% - 1320px)/2);
+  --display:"Bebas Neue",Impact,sans-serif;
+  --label:"Barlow Condensed",sans-serif;
+  background:radial-gradient(ellipse at 38% 0,#10213c6e,transparent 68%),#080d16;
+}
+#app:not(.career-setup) .topbar {
+  height:var(--desk-height);min-height:0;padding:0 var(--desk-side);
+  background:#0c1420;border-bottom:1px solid #253348;box-shadow:none;
+}
+#app:not(.career-setup) .logo{width:105px;height:60px;flex-basis:105px;object-fit:contain}
+#app:not(.career-setup) .topbar :is(.identity,.career-progress-summary),
+#app:not(.career-setup) .hud-attributes-row,#app:not(.career-setup) .resource-hud-sentinel{display:none}
+#desktopAvatar{width:44px;height:44px;object-fit:cover;border-radius:50%;background:#19375b;border:1px solid #60b8ff;margin-left:auto}
+#app:not(.career-setup) .resource-hud {
+  position:absolute;left:auto;right:calc(var(--desk-side) + 60px);top:0;width:clamp(310px,27vw,380px);
+  height:var(--desk-height);margin:0;display:flex;justify-content:center;padding:0;border:none;background:none;box-shadow:none;
+}
+#app .resource-hud .hud-condition-row{width:100%;height:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#app .resource-hud .hud-resource{height:auto;gap:6px;align-content:center}
+#app .resource-hud .hud-resource :is(span,b){font:700 13px/1.2 var(--label);letter-spacing:.55px;--game-text-size:13px}
+#app .resource-hud :is(.hud-meter,.energy-battery){height:6px}
+#app:not(.career-setup) .bottomnav{
+  top:0;left:calc(var(--desk-side) + 136px);width:auto;bottom:auto;right:auto;display:flex;
+  flex-direction:row;gap:3px;padding:0;height:var(--desk-height);background:none;box-shadow:none;border:0;
+}
+#app .bottomnav .navbtn{
+  display:flex;flex-flow:row nowrap;align-items:center;justify-content:center;gap:9px;
+  height:100%;width:auto;padding:0 clamp(12px,1.3vw,22px);background:transparent;border:0;border-radius:0;
+  font:700 17px var(--label);--game-text-size:17px;letter-spacing:1.2px;text-transform:uppercase;
+}
+#app .bottomnav .navbtn:hover,#app .bottomnav .navbtn.active{background:linear-gradient(0deg,#1768ad4d,transparent);color:white}
+#app .bottomnav .navbtn.active{box-shadow:inset 0 -3px #54c5ff}
+#app .bottomnav .navbtn .ni{width:26px;height:26px}
+#app .bottomnav .navbtn :is(#trainBadge,#feedNavBadge){top:-11px;right:-7px}
+#app:not(.career-setup) .main{width:100%;margin:0}
+#app:not(.career-setup) .screen.active{padding:var(--desk-gap) var(--desk-side);gap:var(--desk-gap)}
+#app:not(.career-setup) .gear-loadout-dock{left:0}
+#app:not(.career-setup) #careerGameContent{
+  display:flex;flex-direction:column;gap:0;padding:0;border:0;background:transparent;margin:0;
+}
+#app:not(.career-setup) #careerGameContent .home-career-scroll{
+  display:flex;flex-flow:column nowrap;padding:0 5px 16px 0;gap:14px;overflow-y:auto;scrollbar-width:thin;
+}
+#app:not(.career-setup) #careerGameContent .home-career-scroll>*{flex:none;width:100%;margin:0}
+#app:not(.career-setup) #careerGameContent .hero,#app.career-setup [data-desktop-only]{display:none!important}
+#app:not(.career-setup) #careerGameContent #desktopHome{order:-1}
+#app:not(.career-setup) #careerGameContent #careerHub{max-width:none}
+#app:not(.career-setup) #careerGameContent .home-coach-footer{flex:none}
+@media(max-width:1199px){
+  #app .bottomnav .navbtn{padding-inline:9px;gap:6px}
+  #app:not(.career-setup) .bottomnav{left:calc(var(--desk-side) + 112px)}
+}
+
+/* Standalone cards share typography and spacing across the four views. */
+.desk{
+  color:#f5f8ff;--blue:#54c5ff;--green:#66e4ad;--gold:#ffc560;--muted:#a4b4c9;--border:#253348;--edge:14px;
+  font:15px/1.45 "Segoe UI",Arial,sans-serif;min-width:0;text-align:left;letter-spacing:normal;
+}
+.desk button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0;text-align:inherit;border-radius:0;min-height:0;box-shadow:none;text-transform:none}
+.desk button:hover{filter:brightness(1.2)}
+.desk button:disabled{opacity:.6;cursor:default}
+.desk :is(h1,h2,h3,p){margin:0}
+.desk .stack,.desk.stack{display:grid;gap:18px}
+.desk .panel,.desk.panel{background:linear-gradient(140deg,#132033,#0d1624 74%);border:1px solid var(--border);border-radius:14px;overflow:hidden;min-width:0}
+.desk small,.desk .muted{color:var(--muted)}
+.desk small{font-size:13px}
+.desk .flex,.desk .spread,.desk .btn,.desk .link,.desk .cap,.desk .tag{display:flex;align-items:center;gap:10px}
+.desk .spread{justify-content:space-between}
+.desk .cap,.desk .tag,.desk .btn,.desk .link{font:700 16px/1.1 "Barlow Condensed";letter-spacing:.75px;text-transform:uppercase}
+.desk .cap{font-size:14px;letter-spacing:1.6px;color:var(--muted)}
+.desk .tag{display:inline-flex;gap:5px;padding:4px 8px;font-size:13px;letter-spacing:1px;border-radius:5px;background:#233448;color:#c6d6eb}
+.desk .blue,.desk .link{color:var(--blue)}
+.desk .green{color:var(--green)}
+.desk .gold{color:var(--gold)}
+.desk .red{color:#ff897c}
+.desk .link{font-size:15px;gap:5px}
+.desk .btn{justify-content:center;min-height:46px;padding:0 19px;gap:12px;font-size:17px;border-radius:8px;background:#19283c;border:1px solid #334660;white-space:nowrap}
+.desk .primary{background:linear-gradient(170deg,#228cff,#1561e8);border-color:#449cff;box-shadow:0 4px 18px #0062fc22,inset 0 1px 0 #ffffff24;color:white}
+.desk .wide{width:100%}
+.desk .pad{padding:22px 24px}
+.desk .head{margin-bottom:17px}
+.desk .bar{display:flex;position:relative;height:6px;border-radius:6px;overflow:hidden;background:#27364c;margin-top:8px}
+.desk .bar i{display:block;height:100%;background:var(--bar,var(--blue));border-radius:inherit}
+.desk .avatar{display:inline-block;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,var(--hue,#2c5581),#121c2a);border:1px solid #34465e;border-radius:10px;width:52px;height:52px;flex:none}
+.desk .avatar img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform-origin:50% 22%;transform:scale(1.26)}
+.desk .grid{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(350px,1fr);gap:20px}
+.desk .banner{position:relative;isolation:isolate;height:361px;background:#101e34;box-shadow:inset 0 1px #405a7f55;border-color:#2b4561}
+.desk .banner:before,.desk .rival:before,.desk .scout:before,.desk .account:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#09111efc 3%,#0b192ded 37%,#0b468b69 86%),url("../assets/to-the-cage-walkout.png?v=2.7.243") center 42%/cover;opacity:.95}
+.desk .banner:after,.desk .scout:after,.desk .rival:after,.desk .account:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 54%,#24aeff53 54%,#338dff26 66%,transparent 66%,transparent 67%,#76cfff6b 67%,#2c83fe35 67.5%,transparent 67.5%),radial-gradient(ellipse at 82% 53%,#117dd49c,transparent 44%)}
+.desk .heroart{position:absolute;height:101%;width:52%;right:-2%;bottom:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 20px #0b101990);mask-image:linear-gradient(#000 74%,transparent 100%)}
+.desk .heroContent{position:relative;padding:30px 32px}
+.desk .banner .eyebrow{font:700 15px "Barlow Condensed";letter-spacing:2px;color:var(--blue);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.desk .eyebrow:before{content:"";width:25px;height:3px;background:var(--blue);transform:skew(-18deg)}
+.desk .banner h1{font-size:clamp(74px,6.7vw,100px);line-height:.94;transform:skew(-7deg);margin:14px 0 2px;text-shadow:1px 3px 0 #082143}
+.desk .nick{font:24px "Bebas Neue";letter-spacing:2.5px;color:var(--gold)}
+.desk .heroNums{margin:21px 0 19px;display:flex;gap:23px}
+.desk .heroNums>div+div{border-left:1px solid #42536a;padding-left:23px}
+.desk .heroNums b{font:34px/1.05 "Bebas Neue";display:block}
+.desk .heroNums .cap{font-size:13px;margin-top:3px}
+.desk .banner .btn{min-width:186px;height:48px}
+.desk .rival,.desk .scout,.desk .account{position:relative;isolation:isolate}
+.desk .rival{height:361px;display:flex;flex-direction:column}
+.desk .rival:before,.desk .scout:before{background:linear-gradient(180deg,#1a1d2de0,transparent 56%,#0d1725 82%),radial-gradient(ellipse at 85% 33%,var(--hue,#6f3530),#0f1929 66%)}
+.desk .rival:after,.desk .scout:after,.desk .account:after{background:repeating-linear-gradient(118deg,transparent 0 18px,#ffdbc50d 18px 19px),repeating-linear-gradient(-118deg,transparent 0 18px,#ffdbc50d 18px 19px);mask-image:linear-gradient(90deg,transparent,#000)}
+.desk .rival .character,.desk .scout .character{position:absolute;right:-8%;height:224px;bottom:0;width:64%;object-fit:contain;object-position:center bottom;mask-image:linear-gradient(black 68%,transparent);z-index:-1}
+.desk .rival .character{top:22px;bottom:auto;height:245px}
+.desk .rival h2{font-size:clamp(33px,3vw,46px);margin:18px 0 6px}
+.desk .rival .bottom{margin:auto -24px -22px;padding:15px 24px 21px;background:#0d1725;border-top:1px solid #ffffff10}
+.desk .rival p{font:italic 16px/1.45 "Segoe UI",Arial;max-width:92%;margin-bottom:15px;color:#d5dfeb}
+.desk .series{margin-top:20px;display:inline-flex;border-left:3px solid #ffc15d;background:#67472852;padding:6px 11px;color:#ffcd80;font:700 15px "Barlow Condensed";letter-spacing:.65px}
+.desk .lower{margin-top:20px}
+.desk .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.desk .stats .bar{height:7px}
+.desk .stats .cap{color:#c2cfe1}
+.desk .stat{font:26px/1 "Bebas Neue"}
+.desk .goals{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.desk .goals .panel{padding:19px 22px}
+.desk .quest,.desk .recent{min-height:58px;border-top:1px solid var(--border);font-size:14px}
+.desk .quest>div{flex:1}
+.desk .quest .cap{font-size:13px}
+.desk .recent .avatar{height:39px;width:39px;border-radius:8px}
+.desk .recent b{font-size:14px}
+.desk .recent .tag{background:#134034;color:var(--green)}
+.desk .sidefeed{display:flex;flex-direction:column}
+.desk .sidefeed .post{flex:1}
+.desk .post{padding:17px 0;display:flex;align-items:flex-start;gap:13px;border-top:1px solid var(--border)}
+.desk .post>div{flex:1;min-width:0}
+.desk .post p{font-size:15px;color:#c3d0df;margin-top:5px;line-height:1.48}
+.desk .post time{font-size:12px;color:#8b9eb7;margin-left:auto;white-space:nowrap}
+.desk .post .flex{gap:8px}
+.desk .post .avatar{width:41px;height:41px}
+.desk .sidefeed .head{margin-bottom:0}
+.desk .sidefeed .post:last-child{padding-bottom:0}
+.desk .scout{height:211px;padding:24px}
+.desk .scout h2{font-size:clamp(34px,3.25vw,50px);margin:24px 0 4px}
+.desk .scout .character{height:210px;width:59%;right:-7%}
+.desk .scout .series{margin-top:14px}
+.desk .compare{padding:20px 25px 24px}
+.desk .compare .cap{letter-spacing:1px}
+.desk .duel{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;text-align:center;gap:10px;font:700 16px "Barlow Condensed";letter-spacing:1px}
+.desk .stat-number{display:flex;align-items:center;gap:10px;font:22px "Bebas Neue"}
+.desk .stat-number .bar{flex:1;margin:0;height:7px}
+.desk .stat-number:first-child .bar{justify-content:flex-end}
+.desk .statrows{display:grid;gap:12px;margin:12px 0 16px}
+.desk .advice{display:flex;align-items:center;background:#1b2b3e;overflow:hidden;padding:12px 15px 12px 0;gap:12px;border-radius:10px;min-height:90px;position:relative}
+.desk .advice img{width:80px;position:absolute;bottom:0;left:4px}
+.desk .advice>div{padding-left:95px}
+.desk .advice p{color:#dae4f1;font-size:14px;margin-top:4px}
+.desk .payout{margin:20px 0;font:700 17px "Barlow Condensed";letter-spacing:.3px}
+.desk .payout span{display:flex;gap:8px;align-items:center}
+.desk .account{height:142px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.desk .account h2{font-size:36px;margin:9px 0 2px}
+.desk .account img{position:absolute;width:58%;height:106%;bottom:-5px;right:-6%;object-fit:contain;object-position:center bottom;mask-image:linear-gradient(#000 70%,transparent);z-index:-1}
+.desk .nemesis{text-align:left;border-top:1px solid var(--border);padding:15px 0}
+.desk .nemesis:last-child{padding-bottom:2px}
+.desk .nemesis .avatar{width:45px;height:45px}
+.desk .count{font-size:14px;color:#c5d2e4;padding:9px 0;border-top:1px solid var(--border)}
+.desk .category{margin:20px 0 4px}
+.desk .category>div+div{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.desk .category>div span{font-size:13px;background:#20334a;padding:5px 8px;border-radius:5px}
+.desk h1,.desk h2{font:400 28px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.7px;color:#f5f8ff}
+.desk .banner h1{width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk :is(.account,.rival,.scout) h2{width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk .series{text-transform:uppercase}
+.desk .rival small,.desk .scout small{color:#c5d5e9}
+.desk .rival p,.desk .post p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.desk .post p{-webkit-line-clamp:3}
+.desk .initials{display:grid;place-items:center;color:white;font-weight:bold}
+.desk .recent .tag{margin-left:auto;white-space:nowrap}
+.desk .recent .loss{background:#582a38;color:#ffaca2}
+.desk .recent b,.desk .nemesis span,.desk .post b,.desk .compare strong{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.desk .nemesis span{flex:1}
+.desk .nemesis b{display:block;text-overflow:ellipsis;overflow:hidden}
+.desk .nemesis .avatar{flex:none}
+.desk .compare .link{flex:none}
+.desk .payout{margin:14px 0 6px}
+.desk .cost{margin:6px 0 12px;font-size:13px;color:#c0cfe4}
+.desk .quest,.desk .recent{min-height:52px}
+.desk .sidefeed .post{padding:12px 0}
+.desk .stats .cap{letter-spacing:1px}
+.desk .post .avatar{border-radius:50%}
+.desk .post .avatar img{object-fit:cover;transform:none}
+.desk .account img{height:100%;bottom:0}
+.desk .account .gold{max-width:65%;font-size:14px}
+#desktopHome{padding-bottom:4px}
+#desktopDirectory{background:#101b2b;border:1px solid #3d5270;border-radius:16px;padding:26px;width:530px;margin:auto;max-height:78vh;overflow:auto}
+#desktopDirectory::backdrop{background:#020611c9;backdrop-filter:blur(5px)}
+
+/* Roster and scouting stay side by side while the ranking list scrolls independently. */
+#app:not(.career-setup) .screen.active[data-screen=fight]{
+  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(390px,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:0;
+}
+#fightResetClock{grid-column:1/-1}
+#app .screen .fight-ladder{grid-row:2;min-width:0;width:100%;margin:0;max-width:none}
+#desktopScout{grid-row:2;overflow:auto;scrollbar-width:thin}
+#app .fight-ladder .roster-tools{display:flex;align-items:center;padding:12px;gap:10px}
+#app .fight-ladder #rosterScope{display:none}
+#app .fight-ladder .fighter-post-search{margin-left:auto;min-width:120px;flex:1}
+#desktopFilters{display:flex;gap:4px}
+#desktopFilters button,#app .feed-header-filters button{
+  font:700 15px var(--label);--game-text-size:15px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;
+  padding:10px 12px;background:none;color:#a7b7cc;border:0;border-radius:7px;cursor:pointer;
+}
+#desktopFilters button:is(:hover,[aria-pressed=true]),#app .feed-header-filters button.active{background:#254568;color:white;box-shadow:inset 0 0 0 1px #39719f}
+#app #rosterRows .fight-ranking-row{min-height:74px;cursor:pointer}
+#app #rosterRows .fight-ranking-row:hover{background:#1a2b3e}
+#app #rosterRows .fight-ranking-row.selected{background:linear-gradient(92deg,#184471,#102844);box-shadow:inset 4px 0 #54c5ff}
+#app #rosterRows .fight-rank-identity b{--game-text-size:15px}
+#app .screen .fight-ladder>.card-title .page-title-copy>b,#app .screen .feed-card-header .page-title-copy>b{font:400 34px/1 var(--display);--game-text-size:34px;letter-spacing:1px}
+#app .fight-ladder .fight-ladder-heading{display:flex;gap:14px;align-items:center;flex-direction:row}
+#app .fight-ladder .fight-ladder-columns{background:#1b293c}
+
+/* Keep the original timeline, challenge actions, badges and posting allowance. */
+#app .screen.active .feed-page-card{
+  display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2.15fr) minmax(240px,1fr);
+  grid-template-rows:auto 142px auto 20px auto minmax(0,1fr);column-gap:var(--desk-gap);
+  border:0;background:none;margin:0;overflow:auto;width:100%;max-width:none;align-items:stretch;
+}
+#app .screen .feed-page-card>.feed-card-header{display:contents}
+#app .feed-card-header .page-title-copy{grid-area:1/1;align-self:center;margin:6px 0 20px}
+#app .feed-card-header .feed-header-filters{grid-area:1/2/2/4;justify-self:end;align-self:center;margin:0 0 14px;width:auto}
+#app .feed-header-filters>span{display:none}
+#desktopAccount{grid-area:2/1;background:#142338;border-radius:14px 14px 0 0;overflow:hidden}
+#app .feed-card-header .feed-network-summary{
+  grid-area:3/1;display:grid;grid-template-columns:1fr 1fr;margin:0;width:100%;padding:18px 0;
+  background:#101a2a;border:1px solid #253348;border-radius:0 0 14px 14px;align-self:start;
+}
+#app .feed-network-summary>div{display:flex;flex-direction:column-reverse;align-items:center;gap:4px}
+#app .feed-network-summary>div[role=button]{cursor:pointer;color:#54c5ff}
+#app .feed-network-summary b{font:400 32px/1 var(--display);--game-text-size:32px}
+#app .feed-network-summary small{font:700 13px var(--label);letter-spacing:1.1px;--game-text-size:13px}
+#feedFollowingCount:after{content:" ›";color:#54c5ff}
+#app .feed-page-card .feed-action-dock{
+  grid-area:5/1;display:block;width:100%;padding:20px;height:auto;max-height:none;
+  background:#101a2a;border:1px solid #253348;border-radius:14px;align-self:start;
+}
+#app .feed-action-dock .feed-action-status{display:grid;text-align:left;gap:8px;justify-content:start;margin-bottom:15px}
+#app .feed-action-dock .feed-action-status b{font:400 26px var(--display);--game-text-size:26px}
+#app .feed-action-dock .feed-action-divider{display:none}
+#app .feed-action-dock .feed-action-grid{display:block}
+#app .feed-action-dock button{width:100%}
+#desktopNetwork{grid-area:2/3/7;align-self:start}
+#desktopNetwork .link{margin-top:14px}
+#app .feed-page-card #socialTimeline{grid-area:2/2/7;min-height:330px;background:#101a2a;border:1px solid #253348;border-radius:14px;padding:0 22px;overflow:auto}
+#app #socialTimeline .feed-post{padding:21px 0;gap:14px;border-radius:0}
+#app #socialTimeline .feed-post-copy p{--game-text-size:16px;line-height:1.5}
+#app #socialTimeline .feed-post-head b{--game-text-size:16px}
+
+/* Once booked, the poster and locker room share the same fight overlay. */
+#fightOverlay .sim-shell:has(#planStage:not(.hidden)){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto minmax(0,1fr);
+  gap:16px 24px;width:min(92vw,1190px);max-width:none;height:min(96dvh,870px);margin:auto;padding:0;
+}
+#fightOverlay .sim-shell:has(#planStage:not(.hidden)) .sim-header{grid-column:1/-1;height:72px;min-height:0;padding:0}
+#fightOverlay .sim-shell:has(#planStage:not(.hidden)) .fight-night-brand{display:flex;flex-direction:row;justify-content:center;gap:16px}
+#fightOverlay .sim-shell:has(#planStage:not(.hidden)) .fight-night-brand img{height:46px;width:90px}
+#fightOverlay .sim-shell:has(#planStage:not(.hidden)) #tapeStage,
+#fightOverlay #planStage:not(.hidden){display:flex!important;position:relative;inset:auto;width:100%;height:100%;min-height:0;max-height:none;grid-row:2;padding:0}
+#fightOverlay .sim-shell:has(#planStage:not(.hidden)) #tapeStage .tape-actions{display:none}
+#fightOverlay #tapeStage .matchup-promo-card{width:100%;max-width:none;height:100%;max-height:none}
+#fightOverlay #planStage .fight-plan-locker-room{background:#101a2a;width:100%;height:100%;max-width:none;display:flex;padding:0;border:1px solid #253348;border-radius:14px}
+#planStage .fight-plan-locker-art,#planStage .focus-locker-label{display:none}
+#fightOverlay #planStage .fight-plan-card{position:static;display:flex;flex-flow:column nowrap;flex:1;max-width:none;max-height:none;height:100%;margin:0;padding:0;background:none;border:0;box-shadow:none}
+#fightOverlay #planStage .page-scroll{padding:20px 26px;display:flex;flex-flow:column nowrap;gap:12px;overflow:auto;flex:1;min-height:0}
+#fightOverlay #planStage .page-scroll>*{flex:none;margin:0}
+#fightOverlay #planStage h2{text-align:left;font:400 36px/1 "Bebas Neue";--game-text-size:36px;letter-spacing:1px}
+#fightOverlay #fightPlanHint:not(.active-plan-goal){display:none}
+#fightOverlay #planStage .fight-plan-settings{display:grid;gap:12px}
+#fightOverlay #planStage .fight-plan-setting{margin:0;padding:0;border:0}
+#fightOverlay #planStage legend{text-align:left;color:#a4b4c9;letter-spacing:1px;padding:0 0 6px}
+#fightOverlay #planStage .fight-plan-toggle{gap:12px;display:grid;grid-template-columns:1fr 1fr}
+#fightOverlay #planStage .fight-plan-toggle button{padding:11px 15px;height:auto;min-height:65px;text-align:left;border-radius:9px;background:#111d2f;border:1px solid #2b3c52;font:700 20px "Barlow Condensed";--game-text-size:20px;align-items:start}
+#fightOverlay #planStage .fight-plan-toggle button[aria-pressed=true]{background:linear-gradient(110deg,#183d66,#122b46);border-color:#57b7fd}
+#fightOverlay #planStage .fight-plan-toggle small{display:block;margin-top:3px;--game-text-size:13px}
+#fightOverlay #planStage .bout-modes{grid-template-columns:1.7fr 1fr;padding:12px 26px 20px}
+#fightOverlay #planStage .bout-modes button{--game-text-size:17px;text-transform:uppercase}
+@media(max-height:850px){
+  .desk .banner,.desk .rival{height:312px}
+  .desk .heroContent{padding:18px 26px}
+  .desk .banner h1{font-size:76px}
+  .desk .heroNums{margin:16px 0}
+  .desk .rival .character{height:210px;top:6px}
+  .desk .rival .bottom{padding-block:10px 15px}
+  .desk .rival p{margin-bottom:10px;font-size:14px}
+  .desk .rival h2{font-size:34px;margin-top:12px}
+  .desk .lower{margin-top:15px}
+  .desk .lower .pad,.desk .goals .panel{padding:14px 18px}
+  .desk .quest,.desk .recent{min-height:45px}
+  .desk .post p{font-size:14px;-webkit-line-clamp:2}
+  .desk .scout{height:162px;padding:16px 21px}
+  .desk .scout h2{font-size:36px;margin:12px 0 4px}
+  .desk .scout .character{height:161px}
+  .desk .compare{padding:16px 20px}
+  .desk .statrows{gap:8px}
+  .desk .advice{min-height:75px;padding-block:9px}
+  #fightOverlay #planStage .page-scroll{padding:14px 20px;gap:9px}
+  #fightOverlay #planStage .fight-plan-toggle button{min-height:56px;padding:7px 12px}
+  #fightOverlay #planStage .fight-plan-settings{gap:9px}
+}
+
+/* Align the desktop sizes with the existing HUD and modal tokens. */
+#app:not(.career-setup) :is(.resource-hud,.screen[data-screen="feed"],.screen[data-screen="fight"]){
+  --type-heading:24px;--type-subheading:15px;--type-normal:14px;--type-small:12px;
+}
+#app .screen .feed-action-dock .feed-action-status b{--game-text-size:25px}
+#app .screen .feed-network-summary small,#app .resource-hud .hud-resource>span{--game-text-size:13px}
+#app .screen .feed-header-filters button,#app .screen #desktopFilters button{--game-text-size:15px}
+#app #socialTimeline .feed-post{padding:20px;background:transparent}
+#app #socialTimeline .feed-post.mentioned-post{background:linear-gradient(95deg,#ffc24512,transparent 88%)}
+#app .feed-page-card #socialTimeline{padding:0}
+#app #rosterRows .fight-ranking-row .fight-rank-identity small{display:flex;max-width:100%;gap:5px;white-space:nowrap;overflow:hidden}
+#app #rosterRows .fight-rank-identity .match-label{font-weight:400;--game-text-size:11px}
+#desktopScout{overflow-x:hidden}
+.desk .scout{overflow:hidden}
+.desk .duel,.desk .stat-number{text-shadow:none;color:white}
+.desk .rival .character{right:-5%}
+.desk .banner .sponsor-mark{width:74px;height:48px;vertical-align:middle;object-fit:contain}
+.desk .banner .flex{gap:24px}
+#fightOverlay #planStage .fight-plan-card{
+  --modal-subheading:19px;--modal-body:14px;--modal-small:13px;--modal-title:36px;
+  background:#101a2a;box-shadow:none
+}
+#fightOverlay #planStage .fight-plan-toggle button:after{top:10px;right:10px}
+#fightOverlay #planStage .fight-plan-toggle small{font-family:"Segoe UI",sans-serif;line-height:1.3;font-weight:400}
+#fightOverlay #planStage .bout-modes button{font:700 18px "Barlow Condensed"!important}
+#fightOverlay #planStage .bout-modes small{display:none}
+#fightOverlay #planStage .fight-plan-summary b{--modal-text-size:16px}
+#fightOverlay #planStage .fight-plan-summary strong{--modal-text-size:13px}
+#fightOverlay #planStage .fight-plan-card:after{display:none}
+@media(max-width:1220px){
+  #desktopFilters button{padding-inline:7px}
+  .desk .goals .panel{padding-inline:14px}
+  .desk .head h2{font-size:25px}
+  .desk .rival h2{font-size:32px}
+  .desk .rival .character{right:-10%}
+  #desktopNetwork .panel{padding-inline:16px}
+}
+
+#app .screen .page-card>.feed-card-header .page-title-copy>b{--game-text-size:38px;text-transform:uppercase}
+#app .screen .feed-card-header .feed-network-summary>div>small{font-size:14px!important;letter-spacing:1px}
+#app .screen .feed-card-header .feed-network-summary #feedFollowingCount{color:#54c5ff}
+#app #desktopKeys{display:block;--game-text-size:12px;color:#a4b4c9;background:#101a2a;padding:9px 15px}
+#app #desktopHome .lower .pad{padding-block:16px}
+#app #desktopHome .head{margin-bottom:10px}
+#app #desktopHome .sidefeed .head{margin-bottom:0}
+#app #desktopHome .lower .quest,#app #desktopHome .lower .recent{min-height:48px}
+#app #desktopHome .lower .goals .panel{padding-block:14px}
+#app #desktopHome .post p{-webkit-line-clamp:2}
+#app #desktopHome .post{padding-block:9px}
+#app .desk .heroContent{padding-block:25px}
+#app .desk .banner h1{line-height:1;letter-spacing:0}
+#app .desk .stats .bar{margin-top:5px}
+#app #desktopHome .sidefeed .post:last-child{padding-bottom:0}
+#app .desk .scout h2,#app .desk .rival h2{max-width:65%}
+#app .desk .quest .cap{white-space:nowrap}
+#app .desk .quest>div{font-size:14px}
+#app .desk .compare{display:flex;flex-direction:column;justify-content:space-evenly;min-height:calc(100% - 211px)}
+@media(max-height:850px){
+  #app .desk .heroContent{padding-block:16px}
+  #app .desk .compare{min-height:calc(100% - 162px)}
+  #app .desk .banner,#app .desk .rival{height:clamp(270px,37vh,308px)}
+  #app #desktopHome .lower .quest,#app #desktopHome .lower .recent{min-height:42px}
+  #app #desktopHome .lower .pad{padding-block:12px}
+  #app #desktopHome .lower .goals .panel{padding-block:11px}
+  #app #desktopHome .head{margin-bottom:6px}
+  #app .desk .banner h1{margin-top:6px;font-size:clamp(60px,9vh,78px)}
+  #app .desk .rival .series{margin-top:12px}
+  #app .desk .rival .character{height:185px}
+  #app .desk .heroNums{margin:10px 0}
+  #app .desk .post{padding-block:7px}
+  #app .desk .post p{margin-top:2px;line-height:1.35}
+  #app #desktopHome .goals{gap:16px}
+  #app #desktopHome .stack{gap:14px}
+  #app #desktopHome .sidefeed .post{padding-block:7px}
+}
+
+
+@media(max-height:780px){
+  #app:not(.career-setup) #careerGameContent .home-coach-footer{min-height:32px}
+  #app .desk .rival .series{margin-top:5px}
+  #app #desktopHome .lower .pad{padding-block:9px}
+  #fightOverlay .sim-shell:has(#planStage:not(.hidden)){gap:8px 20px}
+  #fightOverlay .sim-shell:has(#planStage:not(.hidden)) .sim-header{height:56px}
+  #fightOverlay #planStage .bout-modes{padding:8px 20px 12px}
+}
