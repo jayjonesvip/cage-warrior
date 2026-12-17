@@ -33,7 +33,7 @@
       if(activityUnavailable){body.textContent='Cage feed updates are unavailable right now.';meta.textContent='FEED UPDATE OFFLINE';return}
       if(!post){body.textContent=activityLoaded?'No posts in the last 24 hours. Your story could be next.':'Checking the latest cage activity…';meta.textContent='FROM THE CAGE FEED';return}
       const minutes=Math.floor((Date.now()-Date.parse(post.created_at))/60000),age=minutes<1?'JUST NOW':minutes<60?`${minutes} MIN AGO`:`${Math.floor(minutes/60)} HR AGO`,text=post.body.trim().replace(/\s+/g,' ');
-      body.textContent=text.length>180?text.slice(0,177)+'…':text;meta.textContent=`@${String(post.author_handle).replace(/^@/,'')} · ${age}`;
+      body.textContent=text.length>180?text.slice(0,177)+'…':text;meta.textContent=`${post.post_kind==='cpu'?'CPU · ':''}@${String(post.author_handle).replace(/^@/,'')} · ${age}`;
     }
     function render(){
       const state=getState();mode=logic.careerLandingMode(state);const returning=mode==='returning',building=mode==='building',champion=returning&&sharedUi.isCurrentChampion(getChampionship(),state),page=$('#landingPage');page.dataset.mode=mode;

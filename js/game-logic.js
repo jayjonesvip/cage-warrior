@@ -821,5 +821,48 @@
     }
   }
 
-return {assignCircuitPortraits,firstWinCircuitOpponent,sameFighterTier,fighterTierBands,fighterCompetitiveTier,matchupOdds,orderFighters,fighterAttributeTotal,validCombatStats,normalizeFightPlan,combatPlanRound,claimDailyHeatAura,higherRankedOpponent,rewardMatchup,careerHighlights,sparImprovement,clamp,localDateKey,millisecondsUntilNextLocalDay,formatCountdown,validFighterAllocation,rollFighterAllocation,fighterArchetypeFromStats,isBlankCareer,careerLandingMode,landingChampionshipProof,normalizeRankingHistory,appendRankingResult,rankingFightSnapshot,rankingDebug,rankingFightEntry,rankingComponents,rankFighters,rankedFightTitleMode,parseStoredState,selectStoredState,shouldBackupRaw,shouldPersistCareer,clearCareerStorage,normalizeCoreState,dailyCountersFor,applyDailyFightStreak,spendEnergy,applyLevelUpResources,passiveRecovery,followersPerHour,passiveFollowerGrowth,fightFollowerReward,recoveryTimeRemaining,victoryAttributePointReward,awardVictoryAttributePoint,firstContractPending,firstContractUnlockEligible,lowerLevelFollowerPenalty,matchupAdvice,assignAttributePoint,sponsorProgress,fightWinShareText,resourceIsCritical,fightEnergyCost,bookFight,startingFightCondition,healthTierName,rockedChance,rockedRecoveryChance,knockoutFinishChance,submissionFinishChance,liveFightHealthDamage,finalFightHealthLoss,legacyXpRequirement,xpRequirement,rescaleXpProgress,opponentXpTier,auraTitle,auraGrowthMultiplier,scaledAuraGain,lowerLevelAuraPenalty,auraFightChange,nextOpponentXpStage,fightDropEligible,fightXp,loadoutCategoryLimit,fightScore,playerTrailing,auraComebackEdge,opponentState,opponentGroup,opponentAvailable,championshipCareerRank,championshipExperience,championshipSettlementPresentation,networkOpponentRatings,generatedOpponentBaseRating,capOpponentRatings,fightPlanAssessment,cardioImbalanceFatigue,socialInteractionReward,normalizeFighterIdentity,displayFighterIdentity,buildFighterIdentity,randomFighterIdentity,nextVictoryPackProgress,victoryPackReady,victoryPackWinEligible,undiscoveredCollectibles,normalizeGearDrop};
+  // Title results already have an authoritative announcement from Supabase.
+  function ringsideWorthy(bout,{win,streak,priorStreak,priorMeeting,meetings,lowerTier}){
+    if(!bout||bout.forfeited||bout.o?.globalChampionship)return false;
+    if(bout.feedChallengePostId)return true;
+    if(lowerTier)return false;
+    return Boolean((win&&bout.upset)||(bout.finishRound===1&&['KO','TKO'].includes(bout.method))||
+      (win&&[3,5,10].includes(streak))||(!win&&priorStreak>=5)||
+      (win&&priorMeeting&&!priorMeeting.won&&priorMeeting.method!=='FORFEIT')||meetings===3);
+  }
+
+  // The input is newest first. Use soft slots within a day of the freshest
+  // remaining post, so a scarce category never revives a week-old story.
+  function mixCageFeed(posts,viewerId){
+    const slots=['player','cpu','reporter','cpu','player','official','cpu','player','cpu','milestone',
+      'player','cpu','reporter','cpu','player','official','cpu','player','cpu','reporter'];
+    const pending=posts.map(post=>{
+      const group=['debut','promotion','retirement'].includes(post.activity)?'milestone':post.cpu?'cpu':
+        post.tone==='media'?'reporter':['ceo','sponsor'].includes(post.tone)?'official':'player';
+      return {post,group,time:Date.parse(post.createdAt)||0,
+        auto:group==='player'?'':String(post.handle||post.author||group).toLowerCase()};
+    });
+    const output=[];
+    let last='',slot=0;
+    while(pending.length&&output.length<50){
+      const earliest=pending[0].time-86400000;
+      const available=pending.filter(row=>row.time>=earliest&&(!row.auto||row.auto!==last));
+      if(!available.length){
+        // Leave a single headline when only the desk has posted recently.
+        if(pending.every(row=>row.auto===last))break;
+        pending.shift();
+        continue;
+      }
+      const wanted=slots[slot%slots.length];
+      const direct=output.length===0&&viewerId&&available.find(({post})=>post.kind==='callout'&&post.targetProfileId===viewerId);
+      const next=direct||available.find(row=>row.group===wanted)||available.find(row=>row.group==='player')||available[0];
+      if(!direct)slot++;
+      output.push(next.post);
+      pending.splice(pending.indexOf(next),1);
+      last=next.auto;
+    }
+    return output;
+  }
+
+return {ringsideWorthy,mixCageFeed,assignCircuitPortraits,firstWinCircuitOpponent,sameFighterTier,fighterTierBands,fighterCompetitiveTier,matchupOdds,orderFighters,fighterAttributeTotal,validCombatStats,normalizeFightPlan,combatPlanRound,claimDailyHeatAura,higherRankedOpponent,rewardMatchup,careerHighlights,sparImprovement,clamp,localDateKey,millisecondsUntilNextLocalDay,formatCountdown,validFighterAllocation,rollFighterAllocation,fighterArchetypeFromStats,isBlankCareer,careerLandingMode,landingChampionshipProof,normalizeRankingHistory,appendRankingResult,rankingFightSnapshot,rankingDebug,rankingFightEntry,rankingComponents,rankFighters,rankedFightTitleMode,parseStoredState,selectStoredState,shouldBackupRaw,shouldPersistCareer,clearCareerStorage,normalizeCoreState,dailyCountersFor,applyDailyFightStreak,spendEnergy,applyLevelUpResources,passiveRecovery,followersPerHour,passiveFollowerGrowth,fightFollowerReward,recoveryTimeRemaining,victoryAttributePointReward,awardVictoryAttributePoint,firstContractPending,firstContractUnlockEligible,lowerLevelFollowerPenalty,matchupAdvice,assignAttributePoint,sponsorProgress,fightWinShareText,resourceIsCritical,fightEnergyCost,bookFight,startingFightCondition,healthTierName,rockedChance,rockedRecoveryChance,knockoutFinishChance,submissionFinishChance,liveFightHealthDamage,finalFightHealthLoss,legacyXpRequirement,xpRequirement,rescaleXpProgress,opponentXpTier,auraTitle,auraGrowthMultiplier,scaledAuraGain,lowerLevelAuraPenalty,auraFightChange,nextOpponentXpStage,fightDropEligible,fightXp,loadoutCategoryLimit,fightScore,playerTrailing,auraComebackEdge,opponentState,opponentGroup,opponentAvailable,championshipCareerRank,championshipExperience,championshipSettlementPresentation,networkOpponentRatings,generatedOpponentBaseRating,capOpponentRatings,fightPlanAssessment,cardioImbalanceFatigue,socialInteractionReward,normalizeFighterIdentity,displayFighterIdentity,buildFighterIdentity,randomFighterIdentity,nextVictoryPackProgress,victoryPackReady,victoryPackWinEligible,undiscoveredCollectibles,normalizeGearDrop};
 });

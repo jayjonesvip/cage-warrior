@@ -149,8 +149,8 @@ opponentNames: {
 
   social: {
     profiles: {
-      media: {author:'CageReporter',handle:'@CageReporter',tone:'media',avatar:'assets/cage-reporter.jpg?v=2.7.240',verified:true,bio:'Cage Grind’s official fight desk. Publishes contract signings and official fight results.'},
-      ceo: {author:'Cage Grind CEO',handle:'@CageGrindCEO',tone:'ceo',avatar:'assets/cage-grind-ceo.jpg?v=2.7.240',verified:true,bio:'Founder and CEO of Cage Grind. Builds the cards, signs the title fights, and decides which performances deserve the biggest stage.'},
+      media: {author:'CageReporter',handle:'@CageReporter',tone:'media',avatar:'assets/cage-reporter.jpg?v=2.7.241',verified:true,bio:'Cage Grind’s official fight desk. Publishes contract signings and official fight results.'},
+      ceo: {author:'Cage Grind CEO',handle:'@CageGrindCEO',tone:'ceo',avatar:'assets/cage-grind-ceo.jpg?v=2.7.241',verified:true,bio:'Founder and CEO of Cage Grind. Builds the cards, signs the title fights, and decides which performances deserve the biggest stage.'},
       promoter: {author:'Mack Vale',handle:'@MackMakesFights',tone:'promoter'},
       gym: {author:'Iron District Gym',handle:'@IronDistrict',tone:'gym'},
       rival: {author:'Fight Night Rival',handle:'@NoEasyRounds',tone:'rival'}
@@ -417,6 +417,32 @@ opponentNames: {
     {profile:'fan', text:'Losses happen. Still here, still following, and waiting for the comeback.'}
   ]
 },
+replies: {
+  rivalry: [
+    'I remember it too, @{handle}. You know where to find me.',
+    '@{handle}, I was wondering how long it would take you to ask.',
+    'We both know the crowd wants another one, @{handle}.',
+    'I’ve been watching your tape too, @{handle}. Different fight this time.'
+  ],
+  callout: [
+    'I see my name in your post, @{handle}. Let’s see it on a contract.',
+    '@{handle}, my coach just sent me this with six question marks.',
+    'You’ve got my attention, @{handle}. Better bring your best.'
+  ],
+  reaction: [
+    'Good scrap, @{handle}. My ribs remember every second.',
+    'Fair enough, @{handle}. I’m already thinking about the next one.',
+    '@{handle}, my corner and yours should get hazard pay.'
+  ],
+  debut: [
+    'Welcome to the cage, @{handle}. Hope you packed a mouthguard.',
+    'Good to see a new face, @{handle}. See you in there.'
+  ],
+  promotion: [
+    'Congrats on the climb, @{handle}. Let’s find out how you handle the new competition.',
+    'You earned the step up, @{handle}. Enjoy it while it’s quiet.'
+  ]
+},
 interactions: {
   callout: {
     label: 'CALL THEM OUT',
@@ -438,8 +464,12 @@ interactions: {
     ]
   },
   respect: {
-    label: 'SHOW RESPECT',
+    label: 'RESPOND',
     messages: [
+      '@{handle}, you’ve got my attention. Let’s see what the matchmakers say.',
+      'I see you, @{handle}. My corner has already pulled up the tape.',
+      '@{handle}, my coach just sent me this with six question marks.',
+      'You know where to find me, @{handle}. Bring your best.',
       '@{handle}, respect from one fighter to another. Keep climbing.',
       'Different gyms, same hard road. Real respect to @{handle}.',
       'You can chase the same belt and still respect the work. Salute, @{handle}.',

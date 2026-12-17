@@ -139,7 +139,13 @@
     async function beginCageChampionshipChallenge(opponentId=null){return rpc('begin_cage_championship_challenge',{p_opponent_id:opponentId||null})}
     async function settleCageChampionshipChallenge(values){return authenticatedRequest('/functions/v1/settle-cage-championship',{method:'POST',body:values})}
 
-    async function selectCageFeed(limit){
+    async function selectCageFeed(limit,live=false){
+      if(live){
+        try{return await rpc('get_cage_live_feed',{p_limit:limit})}
+        catch(error){
+          if(!/get_cage_live_feed|PGRST202|schema cache/i.test(String(error?.message||error)))throw error;
+        }
+      }
       return authenticatedRequest(`/rest/v1/cage_feed_posts?select=id,author_id,author_handle,post_kind,body,target_profile_id,target_handle,sponsor_id,created_at&order=created_at.desc&limit=${limit}`);
     }
 

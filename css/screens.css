@@ -447,3 +447,12 @@
   #liveStage .bout-decision h3{margin-top:4px}
   #liveStage .bout-decision p{line-height:1.3}
 }
+
+/* Cage Feed: identify the source and keep actions beside the relevant post. */
+#socialTimeline .feed-post-head .feed-cpu{flex:none;padding:2px 6px;border:1px solid #3c637e;border-radius:5px;line-height:1.25;font-weight:800;color:#9ddcff;background:#102739}
+#socialTimeline .feed-post-copy p{overflow-wrap:anywhere}
+#socialTimeline .feed-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#socialTimeline .feed-actions button{flex:1 1 auto;width:auto;min-height:40px;margin:0;padding:7px 9px;border:1px solid #425b73;border-radius:8px;background:#192a3c;color:#dceedf;font:800 11px/1.2 system-ui,sans-serif;text-align:center;justify-content:center}
+#socialTimeline .feed-actions .feed-challenge-action{border-color:#4088c4;color:#e5f6ff;background:#164575}
+#socialTimeline .feed-actions button:disabled{opacity:.48}
+#socialTimeline .feed-actions button:active{background:#23659c}
