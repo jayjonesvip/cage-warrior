@@ -514,7 +514,7 @@
   #liveStage .live-score{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:8px 12px 10px;
     background:linear-gradient(100deg,#04599c99,#07101ef5 42%,#080e1bf5 58%,#982e2499),
-      url("../assets/to-the-cage-walkout.png?v=2.7.245") center/cover
+      url("../assets/to-the-cage-walkout.png?v=2.7.246") center/cover
   }
   #liveStage .live-card .live-fighter img{
     height:var(--portrait);width:calc(100% - 35px);object-position:center bottom;
