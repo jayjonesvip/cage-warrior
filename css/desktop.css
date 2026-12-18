@@ -389,3 +389,95 @@
   #fightOverlay .sim-shell:has(#planStage:not(.hidden)) .sim-header{height:56px}
   #fightOverlay #planStage .bout-modes{padding:8px 20px 12px}
 }
+
+/* Desktop fight broadcast. Keep the clock, condition and momentum in view while decisions replace the breakdown. */
+#fightOverlay .sim-shell:has(#liveStage:not(.hidden)){width:min(96vw,1250px);margin:auto}
+#liveStage .live-card:has(#roundExchanges){
+  --blue-corner:#68caff;--red-corner:#ff8877;
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(395px,1fr);
+  grid-template-rows:clamp(160px,24dvh,230px) auto minmax(0,1fr);
+  background:#0c1523;border-color:#30435e;
+}
+#liveStage .live-score{
+  grid-area:1/1/2/-1;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);
+  padding:0;gap:0;height:100%;overflow:hidden;
+  background:linear-gradient(100deg,#005cb596,#081423f7 37%,#050d18 50%,#150f1bf5 63%,#b137258c),
+    url("../assets/to-the-cage-walkout.png?v=2.7.245") center 40%/cover;
+}
+#liveStage .live-title{
+  grid-area:1/1/2/-1;place-self:center;display:flex;flex-direction:column;width:150px;
+  padding:0 0 24px;background:none;gap:4px;z-index:1;border:0;box-shadow:none
+}
+#liveStage .live-title #boutLabel{font:700 14px "Barlow Condensed";color:var(--ring);letter-spacing:2px}
+#liveStage #liveRound{font:700 18px "Barlow Condensed";letter-spacing:1px;color:white}
+#liveStage #liveClock{font:600 clamp(38px,6dvh,58px)/1.12 Oswald,sans-serif;letter-spacing:1px}
+#liveStage #liveMode{align-self:center;transform:translateY(clamp(55px,8.5dvh,78px));color:#dae8fc;letter-spacing:2px}
+#liveStage #liveMode:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5e57;margin-right:7px;box-shadow:0 0 8px #ff5e5799}
+#liveStage .live-fighter{
+  --corner:var(--blue-corner);height:100%;min-height:0;position:relative;
+  display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 2% 0 42%;
+}
+#liveStage .live-fighter.right{--corner:var(--red-corner);padding:0 42% 0 2%}
+#liveStage .live-fighter img{
+  position:absolute;bottom:0;left:0;height:100%;width:39%;object-fit:contain;object-position:center bottom;
+  mask-image:linear-gradient(black 78%,transparent);filter:drop-shadow(0 0 16px #02091480);
+}
+#liveStage .live-fighter.right img{left:auto;right:0;transform:scaleX(-1)}
+#liveStage .live-fighter b{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:white;font:400 clamp(29px,2.8vw,42px)/1.08 "Bebas Neue";letter-spacing:.6px}
+#liveStage .live-fighter .live-opp-style{color:var(--corner);font:700 16px "Barlow Condensed";letter-spacing:1.5px}
+#liveStage .live-fighter small{color:#d1dceb;font:700 14px "Barlow Condensed";letter-spacing:1px;margin-top:10px}
+#liveStage .live-fighter .condition{background:#263449;border:0;height:9px;margin:2px 0}
+#liveStage .live-fighter .condition i{background:var(--corner);border-radius:inherit}
+#liveStage .bout-pulse{grid-row:2;padding:10px 24px 15px;background:#0c1625;border-bottom:1px solid #29394e}
+#liveStage #momentumLabel{font:700 15px "Barlow Condensed";letter-spacing:1.5px;text-transform:uppercase}
+#liveStage .momentum-track{height:5px}
+#liveStage .live-card:has(#roundExchanges) #actionFeed{
+  grid-area:3/1/4/2;opacity:1;background:#09111e;padding:0 20px 15px;scrollbar-width:thin;scrollbar-color:#30445b transparent;
+}
+#liveStage #actionFeed:before{
+  content:"Play by play";display:block;position:sticky;top:0;z-index:1;background:#09111e;
+  padding:16px 0 12px;font:400 26px "Bebas Neue";letter-spacing:1px;color:white;
+}
+#liveStage #actionFeed .action-line:not(.round-divider,.unofficial-score){
+  --edge:#94acc7;display:block;margin:0;padding:13px 14px 13px 70px;border:0;border-top:1px solid #213045;
+  border-radius:0;background:none;color:#c2cfde;font:500 15px/1.42 "Segoe UI",sans-serif;overflow-wrap:anywhere;
+}
+#liveStage #actionFeed .action-line[data-fight-side=player]{--edge:var(--blue-corner)}
+#liveStage #actionFeed .action-line[data-fight-side=opp]{--edge:var(--red-corner)}
+#liveStage #actionFeed .action-line:is(.big,.ko,.rocked){--edge:#ffd171;color:#ffda91;font-weight:700}
+#liveStage #actionFeed .action-line .stamp{top:13px;left:12px;right:auto;opacity:1;color:var(--edge);font:700 17px "Barlow Condensed"}
+#liveStage #actionFeed .event-icon{display:none}
+#liveStage #actionFeed .action-line:last-child:not(.round-divider,.unofficial-score){
+  margin-top:4px;background:linear-gradient(100deg,color-mix(in srgb,var(--edge) 17%,#0c1727),#111e30);
+  box-shadow:inset 4px 0 var(--edge);border-radius:7px;color:white;font-size:17px;font-weight:650;
+}
+#liveStage #actionFeed .round-divider{font-size:12px;color:#94acc7}
+#liveStage #actionFeed .unofficial-score .stamp{display:none}
+#liveStage #roundExchanges,#liveStage .live-card>#cornerChoice:not(:empty){
+  grid-area:3/2/4/3;min-width:0;overflow-y:auto;border:0;border-left:1px solid #314159;
+  background:linear-gradient(135deg,#16263b,#0d1726);box-shadow:none
+}
+#liveStage .live-card:has(#cornerChoice:not(:empty)) #roundExchanges{display:none}
+#liveStage #roundExchanges:empty{display:none}
+#liveStage .live-card:has(#roundExchanges:empty):has(#cornerChoice:empty) #actionFeed{grid-column:1/-1}
+#roundExchanges{padding:20px 24px}
+#roundExchanges h3,#liveStage .bout-decision h3{font:400 30px/1.1 "Bebas Neue";letter-spacing:.8px;margin:0 0 14px}
+#roundExchanges .duel{grid-template-columns:1fr 100px 1fr;text-transform:uppercase;padding:clamp(8px,1.75vh,20px) 0;border-bottom:1px solid #26394f}
+#roundExchanges .stat-number{font-size:28px}
+#liveStage .bout-decision{padding:20px 22px}
+#liveStage .call-kicker{margin-bottom:12px;color:var(--ring);letter-spacing:1px}
+#liveStage .bout-decision h3{margin-bottom:4px}
+#liveStage .bout-call{min-height:62px;border-color:#364e69;background:#162942;padding:11px 15px}
+#liveStage .bout-call b{font:700 18px "Barlow Condensed";letter-spacing:.6px}
+#liveStage .bout-call em{font:700 17px "Barlow Condensed"}
+#liveStage .bout-call.recommended{background:#123835;border-color:#5dd7ad}
+#liveStage .bout-call:is(:hover,:focus-visible){background:#204569;border-color:#6cd0ff}
+@media(max-height:800px){
+  #fightOverlay .sim-shell:has(#liveStage:not(.hidden)){padding-block:10px;gap:8px}
+  #fightOverlay .sim-shell:has(#liveStage:not(.hidden)) .fight-night-brand{display:flex;flex-direction:row;align-items:center;gap:15px}
+  #fightOverlay .sim-shell:has(#liveStage:not(.hidden)) .fight-night-brand img{height:40px;width:86px}
+  #liveStage .bout-decision{padding:12px 16px}
+  #liveStage .bout-call{min-height:50px;padding:7px 12px}
+  #liveStage .corner-vega img{max-width:68px}
+  #liveStage .bout-pulse{padding-block:7px 10px}
+}

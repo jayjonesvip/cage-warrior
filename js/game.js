@@ -1708,7 +1708,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
           aStats.damage+=damage;if(side==='player')sim.oppCondition=clamp(sim.oppCondition-damage,0,100);else sim.playerCondition=clamp(sim.playerCondition-damage,0,100);
         }
         const clock=fightClock(ex,exchanges);let text=commentaryFor(type,A,D,landed),className=side==='player'?'you':'opp';if(kd){text=`DOWN! ${A.name} drops ${D.name}! The crowd detonates.`;className='big'}
-        sim.timeline.push({type:'action',round,clock,text,className,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,big:kd,landed,side,healthDamage:side==='opp'?LOGIC.liveFightHealthDamage({landed,knockdown:kd}):0});
+        sim.timeline.push({type:'action',move:type,round,clock,text,className,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,big:kd,landed,side,healthDamage:side==='opp'?LOGIC.liveFightHealthDamage({landed,knockdown:kd}):0});
         if(landed&&type==='takedown'&&attackingStyle==='grappler'){
           const targetCondition=side==='player'?sim.oppCondition:sim.playerCondition,subChance=LOGIC.submissionFinishChance({speed:A.speed,opponentSpeed:D.speed,cardio:A.cardio,opponentCardio:D.cardio,targetCondition,signature:(side==='player'?playerStyle:opponentStyle)==='grappler',rocked:defenderRocked});
           if(Math.random()<subChance){const submissionMove=selectSubmissionFinish();sim.winner=side;sim.method='SUBMISSION';sim.submissionMove=submissionMove;sim.finishRound=round;sim.finishClock=clock;stopped=true;sim.timeline.push({type:'submission',round,clock,text:`TAP! ${A.name} ${submissionMove.call}! ${D.name} has nowhere to go!`,className:'ko',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,big:true,healthDamage:side==='opp'?LOGIC.liveFightHealthDamage({finish:'SUBMISSION'}):0})}
@@ -1987,7 +1987,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     // Script only the first-career showcase; keep its timeline and scorecard consistent.
     const style=state.fighterStyle||'striker',player=emptyFightStats(),opp=emptyFightStats();
     sim.planAssessment=LOGIC.combatPlanRound({fighter:sim.player,opponent:sim.opp,plan:sim.gamePlan,style,opponentStyle:'striker',round:1}).assessment;
-    sim.plans.push(style);sim.lastPlan=style;sim.timeline.push({type:'roundStart',round:1,clock:'5:00'});
+    sim.plans.push(style);sim.lastPlan=style;sim.timeline.push({type:'roundStart',round:1,clock:'5:00',scripted:true});
     const lines=[`${sim.player.name} takes the center and establishes the range.`,`${sim.opp.name} reaches with a jab. ${sim.player.name} slips outside.`,style==='grappler'?`${sim.player.name} takes Vaso down and settles into top position.`:`${sim.player.name} backs Vaso toward the fence with a sharp combination.`,`${sim.player.name} keeps the pressure controlled and lands clean shots.`,`${sim.opp.name} shells up under the unanswered punches.`];
     lines.forEach((text,index)=>{const landed=index!==1,damage=landed?18:0;const stats=landed?player:opp;stats.attempted++;if(landed){stats.landed++;stats.damage+=damage;sim.oppCondition=Math.max(0,sim.oppCondition-damage)}if(style==='grappler'&&index===2){player.takedowns++;player.control+=20}sim.timeline.push({type:'action',round:1,clock:['4:42','4:18','3:51','3:25','3:02'][index],text,className:landed?'player':'opp',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,landed,side:landed?'player':'opp',healthDamage:0})});
     sim.rounds.push({round:1,plan:style,player,opp,scoreP:10,scoreO:9});addFightStats(sim.totals.player,player);addFightStats(sim.totals.opp,opp);
@@ -2193,6 +2193,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     updateBroadcast({type:'roundStart',round:1});
   }
   function updateBroadcast(item){
+    desktop.broadcast(item);
     const swings=fight.recentExchanges,bar=$('#momentumBar'),label=$('#momentumLabel');
     if(item.type==='roundStart'){
       fight.momentumSide=0;swings.length=0;

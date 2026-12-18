@@ -24,6 +24,23 @@
     return {accounts,extra,total:seen.size-1+extra};
   }
 
+  // Count only the exchanges already shown. Quick Sim computes the whole fight up front.
+  function recordExchange(round,item){
+    if(item.type==='roundStart'){
+      const empty=()=>({attempts:0,landed:0,takedowns:0,knockdowns:0});
+      return {player:empty(),opp:empty(),scripted:item.scripted};
+    }
+    if(item.type!=='action'||!item.move||!round?.[item.side])return round;
+    const side=round[item.side];
+    side.attempts++;
+    if(item.landed){
+      side.landed++;
+      if(item.move==='takedown')side.takedowns++;
+      if(item.big)side.knockdowns++;
+    }
+    return round;
+  }
+
   function create(options){
     const {$,$$,esc,read,roster,portrait,stat,available,rewards,nav,preview,book,filter,energyCost}=options;
     const media=root.matchMedia('(min-width: 1100px)');
@@ -233,6 +250,20 @@
         row.scrollIntoView({block:'nearest'});
       }
     }
+    let exchanges;
+    function showExchanges(){
+      const box=$('#roundExchanges');
+      if(!box||!exchanges)return;
+      const {player,opp}=exchanges;
+      if(exchanges.scripted){box.replaceChildren();return}
+      const metrics=[['Landed','landed'],['Attempts','attempts'],['Takedowns','takedowns'],['Knockdowns','knockdowns']];
+      box.innerHTML='<h3>Round exchanges</h3><div class="spread cap"><span class="blue">You</span><span class="red">Opponent</span></div>'+
+        metrics.map(([label,key])=>{
+          const max=Math.max(player[key],opp[key],1);
+          return `<div class="duel"><div class="stat-number">${player[key]}${bar(player[key],max)}</div>
+            ${label}<div class="stat-number">${bar(opp[key],max,'#ff8173')}${opp[key]}</div></div>`;
+        }).join('');
+    }
     function mount(){
       if(!media.matches){
         if($('#desktopDirectory')?.open)$('#desktopDirectory').close();
@@ -255,6 +286,8 @@
       add('.feed-page-card','<section data-desktop-only class="desk" id="desktopAccount"></section><aside data-desktop-only id="desktopNetwork" class="desk stack"></aside>');
       add('body','<dialog class="desk" data-desktop-only id="desktopDirectory" aria-label="Following"></dialog>');
       add('#fightPlanHint','<div data-desktop-only class="desk" id="desktopCorner"></div>','afterend');
+      add('#actionFeed','<aside data-desktop-only class="desk" id="roundExchanges"></aside>','afterend');
+      showExchanges();
       following.dataset.desk='directory';
       following.setAttribute('role','button');
       following.tabIndex=0;
@@ -279,6 +312,11 @@
     });
     return {
       active,update,scout,
+      broadcast(item){
+        if(item.type!=='roundStart'&&!item.move)return;
+        exchanges=recordExchange(exchanges,item);
+        if(media.matches)showExchanges();
+      },
       social(items,accounts){
         posts=items;network=accounts;
         if(active()&&options.screen()==='feed')feed(read(),options.rivals());
@@ -292,6 +330,6 @@
       corner(o){if(active())$('#desktopCorner').innerHTML=coach(o)}
     };
   }
-  if(typeof module==='object')module.exports={create,directory};
+  if(typeof module==='object')module.exports={create,directory,recordExchange};
   else root.CAGE_DESKTOP={create,directory};
 })(globalThis);
