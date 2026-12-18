@@ -1,4 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
 const {ringsideWorthy,mixCageFeed}=require('../js/game-logic.js');
 const {createClient}=require('../js/cage-social.js');
 const {SESSION_KEY}=require('../js/supabase-client.js');
@@ -45,6 +46,31 @@ test('a wall of headlines collapses, direct callouts rise and players keep their
   assert.ok(!mixed.some((p,i)=>p.handle===mixed[i-1]?.handle));
   const old={...players[0],createdAt:new Date(now-3*86400000).toISOString()};
   assert.deepEqual(mixCageFeed([...pile,old]),[pile[0],old]);
+});
+function timelineFor(local,shared){
+  const source=fs.readFileSync(require.resolve('../js/game.js'),'utf8');
+  const context={LOGIC:{mixCageFeed},state:{name:'Rookie',socialProfileId:'me'},sharedSocialPosts:shared};
+  vm.runInNewContext(source.slice(source.indexOf('  function socialPostTime('),source.indexOf('  function mapSharedPost(')),context);
+  const {timeline,mentions}=context.cageFeedTimeline(local,!!shared);
+  return {timeline:[...timeline],mentions:[...mentions]};
+}
+test('Cage Feed keeps shared and local posts newest first despite author slots and older direct callouts',()=>{
+  const latest={...story('reporter',60),text:'New name for @Rookie'};
+  const official={...story('official',3600),text:'Title defense'};
+  const older={...story('reporter',14400),text:'Signed @Rookie'};
+  const callout={...story('cpu',54000),text:'Rematch?',kind:'callout',targetProfileId:'me'};
+  const {timeline,mentions}=timelineFor([older,latest],[callout,official]);
+  assert.deepEqual(timeline,[latest,official,older,callout]);
+  assert.deepEqual(mentions,[latest,older,callout]);
+});
+test('offline timelines keep ties stable, undated posts last and saved posts untouched',()=>{
+  const first={...story('player',1),createdAt:now,text:'@Rookie'};
+  const second={...story('cpu',2),createdAt:new Date(now).toISOString(),targetProfileId:'me',kind:'callout'};
+  const legacy={...story('player',3),createdAt:null,text:'@Rookie'};
+  const saved=Object.freeze([legacy,first,second]);
+  const {timeline,mentions}=timelineFor(saved);
+  assert.deepEqual(timeline,[first,second,legacy]);
+  assert.deepEqual(mentions,[first,second,legacy]);
 });
 test('the live feed uses authenticated RPC, with a read-only fallback during rollout',async()=>{
   const session={access_token:'test',refresh_token:'r',expires_at:5000,user:{id:'11111111-1111-4111-8111-111111111111'}};
