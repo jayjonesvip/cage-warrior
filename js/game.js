@@ -2977,6 +2977,11 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   setInterval(updateRematchClocks,1000);
 
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)updatePassiveRecovery(true)});
+  // Rotation changes how much of the timeline fits above a pending decision.
+  window.addEventListener('resize',()=>{
+    if(!$('#liveStage:not(.hidden) .decision-active'))return;
+    const feed=$('#actionFeed');feed.scrollTop=feed.scrollHeight;
+  });
   window.addEventListener('pageshow',()=>updatePassiveRecovery(true));
   window.addEventListener('popstate',handleHistoryNavigation);
   window.addEventListener('beforeunload',saveState);
