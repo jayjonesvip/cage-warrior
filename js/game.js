@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.245';
+  const ICON_ASSET_VERSION = '2.7.246';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -593,7 +593,6 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
   const sfx={
     tap(){tone(180,.04,'square',.018,55)},
     coin(){tone(520,.06,'triangle',.03,260);setTimeout(()=>tone(760,.07,'triangle',.025,220),55)},
-    hit(){tone(85,.07,'sine',.06,-25)},
     crit(){noise(.12,.09);tone(150,.12,'sawtooth',.05,-90)},
     win(){[392,523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.18,'square',.04,70),i*85))},
     lose(){tone(180,.3,'sawtooth',.04,-130)},
@@ -1989,7 +1988,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     sim.planAssessment=LOGIC.combatPlanRound({fighter:sim.player,opponent:sim.opp,plan:sim.gamePlan,style,opponentStyle:'striker',round:1}).assessment;
     sim.plans.push(style);sim.lastPlan=style;sim.timeline.push({type:'roundStart',round:1,clock:'5:00',scripted:true});
     const lines=[`${sim.player.name} takes the center and establishes the range.`,`${sim.opp.name} reaches with a jab. ${sim.player.name} slips outside.`,style==='grappler'?`${sim.player.name} takes Vaso down and settles into top position.`:`${sim.player.name} backs Vaso toward the fence with a sharp combination.`,`${sim.player.name} keeps the pressure controlled and lands clean shots.`,`${sim.opp.name} shells up under the unanswered punches.`];
-    lines.forEach((text,index)=>{const landed=index!==1,damage=landed?18:0;const stats=landed?player:opp;stats.attempted++;if(landed){stats.landed++;stats.damage+=damage;sim.oppCondition=Math.max(0,sim.oppCondition-damage)}if(style==='grappler'&&index===2){player.takedowns++;player.control+=20}sim.timeline.push({type:'action',round:1,clock:['4:42','4:18','3:51','3:25','3:02'][index],text,className:landed?'player':'opp',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,landed,side:landed?'player':'opp',healthDamage:0})});
+    lines.forEach((text,index)=>{const landed=index!==1,damage=landed?18:0;const stats=landed?player:opp;stats.attempted++;if(landed){stats.landed++;stats.damage+=damage;sim.oppCondition=Math.max(0,sim.oppCondition-damage)}if(style==='grappler'&&index===2){player.takedowns++;player.control+=20}sim.timeline.push({type:'action',sound:[null,'miss',style==='grappler'?'takedown':'cross','hook','jab'][index],round:1,clock:['4:42','4:18','3:51','3:25','3:02'][index],text,className:landed?'player':'opp',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,landed,side:landed?'player':'opp',healthDamage:0})});
     sim.rounds.push({round:1,plan:style,player,opp,scoreP:10,scoreO:9});addFightStats(sim.totals.player,player);addFightStats(sim.totals.opp,opp);
     sim.winner='player';sim.method='TKO';sim.finishRound=1;sim.finishClock='2:58';sim.finalDecisionPending=false;
     sim.timeline.push({type:'ko',round:1,clock:'2:58',text:`THE REFEREE STEPS IN! ${sim.player.name} wins the opening showcase!`,className:'ko',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,healthDamage:0});
@@ -2107,7 +2106,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     if(success&&choice.id==='shell')fight.rocked.player=0;
     trackEvent('fight_moment_selected',{round_number:item.round,moment_id:item.moment,choice_id:choice.id,outcome:success?'success':'failure',player_archetype:state.fighterStyle});
     const chips=fightMomentEffectChips(effect),result=success?'Worked':'Countered';
-    const event={type:'action',clock:item.clock,text:choice.label+' · '+result+' · '+chips.join(' · '),className:success?'big':'opp',
+    const event={type:'action',sound:takedown?'takedown':damage||selfDamage?'hook':null,clock:item.clock,text:choice.label+' · '+result+' · '+chips.join(' · '),className:success?'big':'opp',
       playerCondition:fight.playerCondition,oppCondition:fight.oppCondition,side:success?'player':'opp',landed:Boolean(damage||selfDamage||control||oppControl),
       healthDamage:selfDamage?LOGIC.liveFightHealthDamage({landed:true}):0};
     appendFightLine(event);updateBroadcast(event);
@@ -2149,7 +2148,8 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     const feed=$('#actionFeed'),eventClass=String(item.className||'').trim(),divider=eventClass==='round-divider',summary=eventClass==='unofficial-score',consequential=!divider&&!summary&&/(^|\s)(opp|big|ko|rocked|plan-edge|plan-even|plan-exposed)(\s|$)/.test(eventClass),duplicateEligible=!divider&&!summary&&!consequential&&item.type==='action',previous=feed.lastElementChild,sameAsPrevious=duplicateEligible&&previous?.classList.contains('action-line')&&previous.dataset.fightText===String(item.text||'')&&previous.dataset.fightSide===String(item.side||'')&&previous.dataset.fightClass===eventClass;
     if(sameAsPrevious){const count=Math.max(1,Number(previous.dataset.repeatCount)||1)+1;previous.dataset.repeatCount=String(count);let tally=previous.querySelector('.action-repeat');if(!tally){tally=document.createElement('span');tally.className='action-repeat';previous.appendChild(tally)}tally.textContent=`×${count}`}else{const line=document.createElement('div');line.className=`action-line ${eventClass}${consequential?' consequential':''}`;line.dataset.fightText=String(item.text||'');line.dataset.fightSide=String(item.side||'');line.dataset.fightClass=eventClass;line.dataset.repeatCount='1';line.innerHTML=`<span class="stamp">${item.clock||''}</span>${consequential?'<span class="event-icon" aria-hidden="true">&#9888;&#65038;</span>':''}${item.text}`;feed.appendChild(line)}feed.scrollTop=feed.scrollHeight;
     if(item.playerCondition!=null){const p=Math.round(item.playerCondition),o=Math.round(item.oppCondition);$('#livePlayerCondition').style.width=p+'%';$('#liveOppCondition').style.width=o+'%';$('#livePlayerConditionText').textContent=p+'% CONDITION';$('#liveOppConditionText').textContent=o+'% CONDITION'}
-    if(item.big||item.type==='ko'){sfx.crit();shake(true)}else if(item.type==='action'&&item.landed){sfx.hit()}else{tone(170,.025,'square',.012,25)}
+    if(item.big||item.type==='ko')shake(true);
+    try{window.CAGE_FIGHT_AUDIO?.play(audioCtx,item,fight?.mode!=='live')}catch(error){console.warn('Fight audio unavailable.',error)}
   }
 
   function showFightEventToast(item){
@@ -2594,7 +2594,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.245" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.246" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2739,7 +2739,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     sim.totals.player={...stats};
     sim.method='SUBMISSION';sim.submissionMove={name:'Rear Naked Choke'};sim.oppCondition=88;
     const lines=['Rookie takes the center.','Vaso misses a jab.','Rookie scores a takedown.','Rookie takes the back.','Vaso tries to escape.'];
-    sim.timeline.slice(1,-1).forEach((item,i)=>Object.assign(item,{text:lines[i],landed:i===0,oppCondition:88}));
+    sim.timeline.slice(1,-1).forEach((item,i)=>Object.assign(item,{text:lines[i],sound:[null,'miss','takedown',null,null][i],landed:i===0,oppCondition:88}));
     Object.assign(sim.timeline.at(-1),{type:'submission',className:'ko',oppCondition:88,text:'VASO TAPS! Rookie wins by submission!'});
   }
   function finishTryout(){
