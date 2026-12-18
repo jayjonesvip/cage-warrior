@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {directory}=require('../js/desktop.js');
+const {directory,recordExchange}=require('../js/desktop.js');
 
 const feed={
   ownId:'1',ownName:'Hammer',activeCount:2,
@@ -31,4 +31,17 @@ test('unloaded human accounts are reported separately and CPU profiles do not di
   assert.equal(result.total,16);
   assert.equal(result.accounts.Fighters.length,2);
   assert.equal(directory({...feed,activeCount:0}).total,6);
+});
+
+test('broadcast counts revealed exchanges only and resets each round',()=>{
+  let round=recordExchange(null,{type:'roundStart'});
+  const action={type:'action',side:'player',landed:true};
+  recordExchange(round,action);
+  recordExchange(round,{...action,move:'takedown'});
+  recordExchange(round,{...action,move:'kick',landed:false});
+  recordExchange(round,{...action,side:'opp',move:'hook',big:true});
+  assert.deepEqual(round.player,{attempts:2,landed:1,takedowns:1,knockdowns:0});
+  assert.deepEqual(round.opp,{attempts:1,landed:1,takedowns:0,knockdowns:1});
+  round=recordExchange(round,{type:'roundStart'});
+  assert.equal(round.player.attempts+round.opp.attempts,0);
 });

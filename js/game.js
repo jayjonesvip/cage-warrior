@@ -35,7 +35,7 @@ const dailyNews=globalThis.CAGE_DAILY_NEWS.create({element:$('#dailyCageNews'),t
   function selectSubmissionFinish(random=Math.random){return SUBMISSION_FINISHES[Math.min(SUBMISSION_FINISHES.length-1,Math.floor(random()*SUBMISSION_FINISHES.length))]}
   function fightMethodLabel(result){return result?.method==='SUBMISSION'&&result.submissionMove?`SUBMISSION (${result.submissionMove.name})`:result?.method||'DECISION'}
   const ICON_ASSET_PATH = 'assets/icons/';
-  const ICON_ASSET_VERSION = '2.7.244';
+  const ICON_ASSET_VERSION = '2.7.245';
   function gameIcon(name,fallback,extension='png'){return `<span class="game-icon" data-game-icon="${name}" aria-hidden="true"><span class="icon-fallback">${fallback}</span><img class="icon-asset" src="${ICON_ASSET_PATH}${name}.${extension}?v=${ICON_ASSET_VERSION}" alt="" onload="this.parentElement.classList.add('asset-ready')" onerror="this.remove()"></span>`}
   function hydrateStaticIcons(){document.querySelectorAll('[data-icon-name]').forEach(el=>{if(el.dataset.iconHydrated)return;const fallback=el.dataset.iconFallback||el.textContent;el.innerHTML=gameIcon(el.dataset.iconName,fallback);el.dataset.iconHydrated='true'})}
   const SAVE_KEY = 'cage-warrior-save-v1';
@@ -964,8 +964,14 @@ $,logic:LOGIC,getState:()=>state,getRank:()=>rankName(),getPortrait:()=>currentA
   function socialHandle(name){return `@${String(name).toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,18)||'cagefighter'}`}
   function makeSocialPost(entry){const profile=socialProfile(entry.profile,entry.sponsorId),author=entry.author||profile.author,handle=entry.handle||profile.handle||socialHandle(author),id=++state.socialSerial,seed=hashSeed(`${id}|${entry.text}|${state.socialCycle}`);return {id,cycle:state.socialCycle,createdAt:new Date().toISOString(),author,handle,tone:profile.tone,kind:String(entry.kind||''),text:String(entry.text),likes:5+seed%Math.max(18,36+state.level*12),reposts:seed%Math.max(4,7+state.level*3),avatarAsset:profile.avatar||'',verified:profile.verified===true,themeAccent:profile.themeAccent||'',sponsorId:entry.sponsorId||'',targetProfileId:entry.targetProfileId||''}}
   function addSocialPosts(entries){const posts=entries.map(makeSocialPost);state.socialFeed=[...posts,...state.socialFeed].slice(0,30)}
-  function socialPostTime(post){const time=Date.parse(post?.createdAt||'');return Number.isFinite(time)?time:0}
+  function socialPostTime(post){const time=typeof post?.createdAt==='number'?post.createdAt:Date.parse(post?.createdAt||'');return Number.isFinite(time)?time:0}
   function mergedSocialPosts(localPosts,remotePosts){const remoteTextCounts=new Map();for(const post of remotePosts){const text=String(post?.text||'');remoteTextCounts.set(text,(remoteTextCounts.get(text)||0)+1)}const localOnly=localPosts.filter(post=>{const text=String(post?.text||''),matches=remoteTextCounts.get(text)||0;if(!matches)return true;remoteTextCounts.set(text,matches-1);return false});return [...localOnly,...remotePosts].sort((a,b)=>socialPostTime(b)-socialPostTime(a))}
+  function cageFeedTimeline(localPosts,sharedReady){
+    const posts=sharedReady?mergedSocialPosts(localPosts,sharedSocialPosts):localPosts.slice().sort((a,b)=>socialPostTime(b)-socialPostTime(a));
+    // The mix decides which posts appear. Keep the original chronological order, including ties.
+    const selected=new Set(LOGIC.mixCageFeed(posts,state.socialProfileId));
+    return {timeline:posts.filter(post=>selected.has(post)),mentions:posts.filter(feedPostMentionsPlayer)};
+  }
   function ensureSocialFeed(){return !!state.socialAccountCreated}
 function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power','speed','chin','cardio'].map(key=>[key,effectiveStat(key)])),defendingPlan:LOGIC.normalizeFightPlan(state.fightPlanPreference),fightSkinAura:Math.floor(effectiveAura()),city:state.fighterCity,archetype:state.fighterStyle,fighterAvatar:state.fighterAvatar,level:state.level,wins:state.wins,losses:state.losses,draws:state.draws||0,attributeTotal:Object.values(state.stats).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0),rankingHistory:state.rankingHistory}}
   function feedPostMentionsPlayer(post){const targetProfileId=String(post?.targetProfileId||post?.target_profile_id||'');if(targetProfileId&&targetProfileId===state.socialProfileId)return true;const ownHandle=String(state.name||'').toLowerCase();return !!ownHandle&&String(post?.text||post?.body||'').split(/(@[A-Za-z][A-Za-z0-9_]{2,31})/g).some(part=>part[0]==='@'&&part.slice(1).toLowerCase()===ownHandle)}
@@ -1226,10 +1232,13 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
     return socialHandles.size+knownRankedCount;
   }
   function renderSocial(){
-    const accountReady=ensureSocialFeed(),sharedReady=sharedSocialStatus==='ready',localPosts=state.socialFeed||[],posts=sharedReady?mergedSocialPosts(localPosts,sharedSocialPosts):localPosts,mentions=posts.filter(feedPostMentionsPlayer);if(accountReady&&currentScreen==='feed'&&feedFilter==='mentions'){state.socialLastMentionSerial=Math.max(state.socialLastMentionSerial,...state.socialFeed.filter(feedPostMentionsPlayer).map(post=>Number(post.id)||0));state.socialLastRemoteMentionPostId=Math.max(state.socialLastRemoteMentionPostId,...sharedSocialPosts.filter(feedPostMentionsPlayer).map(post=>Number(String(post.id).replace('shared-',''))||0));saveState()}const unread=mentions.filter(post=>post.shared?Number(String(post.id).replace('shared-',''))>state.socialLastRemoteMentionPostId:Number(post.id)>state.socialLastMentionSerial).length,navBadge=$('#feedNavBadge');navBadge.hidden=unread<1;navBadge.textContent=unread>99?'99+':String(unread);navBadge.setAttribute('aria-label',`${unread} unread Cage Feed mention${unread===1?'':'s'}`);
+    const accountReady=ensureSocialFeed(),sharedReady=sharedSocialStatus==='ready';
+    const {timeline,mentions}=cageFeedTimeline(state.socialFeed||[],sharedReady);
+    if(accountReady&&currentScreen==='feed'&&feedFilter==='mentions'){state.socialLastMentionSerial=Math.max(state.socialLastMentionSerial,...state.socialFeed.filter(feedPostMentionsPlayer).map(post=>Number(post.id)||0));state.socialLastRemoteMentionPostId=Math.max(state.socialLastRemoteMentionPostId,...sharedSocialPosts.filter(feedPostMentionsPlayer).map(post=>Number(String(post.id).replace('shared-',''))||0));saveState()}const unread=mentions.filter(post=>post.shared?Number(String(post.id).replace('shared-',''))>state.socialLastRemoteMentionPostId:Number(post.id)>state.socialLastMentionSerial).length,navBadge=$('#feedNavBadge');navBadge.hidden=unread<1;navBadge.textContent=unread>99?'99+':String(unread);navBadge.setAttribute('aria-label',`${unread} unread Cage Feed mention${unread===1?'':'s'}`);
     $('#feedFollowersCount').textContent=fmt(state.fans);$('#feedFollowingCount').textContent=fmt(feedFollowingTotal());
-    const visiblePosts=feedFilter==='mentions'?mentions:LOGIC.mixCageFeed(posts,state.socialProfileId);$('#feedMentionCount').textContent=String(mentions.length);$('#feedPostAllowance').textContent=`${sharedSocialInteractionsRemaining} OF 5 POSTS LEFT`;$$('[data-feed-intent]').forEach(button=>button.disabled=!sharedReady||sharedSocialInteractionsRemaining<1);for(const filter of ['all','mentions']){const button=$(`#feedFilter${filter==='all'?'All':'Mentions'}`),active=feedFilter===filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))}$('#socialTimeline').innerHTML=visiblePosts.length?visiblePosts.map(renderFeedPost).join(''):`<div class="feed-preview-empty">${feedFilter==='mentions'?'No mentions yet.':'No posts yet.'}</div>`;
-    if(desktop.active()&&['home','feed'].includes(currentScreen))desktop.social(feedFilter==='mentions'?LOGIC.mixCageFeed(posts,state.socialProfileId):visiblePosts,CAGE_DESKTOP.directory({
+    const visiblePosts=feedFilter==='mentions'?mentions:timeline;
+    $('#feedMentionCount').textContent=String(mentions.length);$('#feedPostAllowance').textContent=`${sharedSocialInteractionsRemaining} OF 5 POSTS LEFT`;$$('[data-feed-intent]').forEach(button=>button.disabled=!sharedReady||sharedSocialInteractionsRemaining<1);for(const filter of ['all','mentions']){const button=$(`#feedFilter${filter==='all'?'All':'Mentions'}`),active=feedFilter===filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))}$('#socialTimeline').innerHTML=visiblePosts.length?visiblePosts.map(renderFeedPost).join(''):`<div class="feed-preview-empty">${feedFilter==='mentions'?'No mentions yet.':'No posts yet.'}</div>`;
+    if(desktop.active()&&['home','feed'].includes(currentScreen))desktop.social(timeline,CAGE_DESKTOP.directory({
       profiles:STRINGS.social.profiles,usernames:STRINGS.social.usernames,
       sponsors:endorsementDefs.map(s=>sponsorFeedProfile(s.id)?.handle),fighters:rankingProfiles(),
       ownId:state.socialProfileId||'local-player',ownName:state.name,activeCount:state.socialFollowingCount
@@ -1699,7 +1708,7 @@ function sharedProfilePayload(){return {combatStats:Object.fromEntries(['power',
           aStats.damage+=damage;if(side==='player')sim.oppCondition=clamp(sim.oppCondition-damage,0,100);else sim.playerCondition=clamp(sim.playerCondition-damage,0,100);
         }
         const clock=fightClock(ex,exchanges);let text=commentaryFor(type,A,D,landed),className=side==='player'?'you':'opp';if(kd){text=`DOWN! ${A.name} drops ${D.name}! The crowd detonates.`;className='big'}
-        sim.timeline.push({type:'action',round,clock,text,className,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,big:kd,landed,side,healthDamage:side==='opp'?LOGIC.liveFightHealthDamage({landed,knockdown:kd}):0});
+        sim.timeline.push({type:'action',move:type,round,clock,text,className,playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,big:kd,landed,side,healthDamage:side==='opp'?LOGIC.liveFightHealthDamage({landed,knockdown:kd}):0});
         if(landed&&type==='takedown'&&attackingStyle==='grappler'){
           const targetCondition=side==='player'?sim.oppCondition:sim.playerCondition,subChance=LOGIC.submissionFinishChance({speed:A.speed,opponentSpeed:D.speed,cardio:A.cardio,opponentCardio:D.cardio,targetCondition,signature:(side==='player'?playerStyle:opponentStyle)==='grappler',rocked:defenderRocked});
           if(Math.random()<subChance){const submissionMove=selectSubmissionFinish();sim.winner=side;sim.method='SUBMISSION';sim.submissionMove=submissionMove;sim.finishRound=round;sim.finishClock=clock;stopped=true;sim.timeline.push({type:'submission',round,clock,text:`TAP! ${A.name} ${submissionMove.call}! ${D.name} has nowhere to go!`,className:'ko',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,big:true,healthDamage:side==='opp'?LOGIC.liveFightHealthDamage({finish:'SUBMISSION'}):0})}
@@ -1978,7 +1987,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     // Script only the first-career showcase; keep its timeline and scorecard consistent.
     const style=state.fighterStyle||'striker',player=emptyFightStats(),opp=emptyFightStats();
     sim.planAssessment=LOGIC.combatPlanRound({fighter:sim.player,opponent:sim.opp,plan:sim.gamePlan,style,opponentStyle:'striker',round:1}).assessment;
-    sim.plans.push(style);sim.lastPlan=style;sim.timeline.push({type:'roundStart',round:1,clock:'5:00'});
+    sim.plans.push(style);sim.lastPlan=style;sim.timeline.push({type:'roundStart',round:1,clock:'5:00',scripted:true});
     const lines=[`${sim.player.name} takes the center and establishes the range.`,`${sim.opp.name} reaches with a jab. ${sim.player.name} slips outside.`,style==='grappler'?`${sim.player.name} takes Vaso down and settles into top position.`:`${sim.player.name} backs Vaso toward the fence with a sharp combination.`,`${sim.player.name} keeps the pressure controlled and lands clean shots.`,`${sim.opp.name} shells up under the unanswered punches.`];
     lines.forEach((text,index)=>{const landed=index!==1,damage=landed?18:0;const stats=landed?player:opp;stats.attempted++;if(landed){stats.landed++;stats.damage+=damage;sim.oppCondition=Math.max(0,sim.oppCondition-damage)}if(style==='grappler'&&index===2){player.takedowns++;player.control+=20}sim.timeline.push({type:'action',round:1,clock:['4:42','4:18','3:51','3:25','3:02'][index],text,className:landed?'player':'opp',playerCondition:sim.playerCondition,oppCondition:sim.oppCondition,landed,side:landed?'player':'opp',healthDamage:0})});
     sim.rounds.push({round:1,plan:style,player,opp,scoreP:10,scoreO:9});addFightStats(sim.totals.player,player);addFightStats(sim.totals.opp,opp);
@@ -2184,6 +2193,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
     updateBroadcast({type:'roundStart',round:1});
   }
   function updateBroadcast(item){
+    desktop.broadcast(item);
     const swings=fight.recentExchanges,bar=$('#momentumBar'),label=$('#momentumLabel');
     if(item.type==='roundStart'){
       fight.momentumSide=0;swings.length=0;
@@ -2584,7 +2594,7 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   function showPostFightFollowup(){if(postFightPresentationBusy())return false;if(showPendingSponsor())return true;if(levelUpSummary){showLevelUp(levelUpSummary);return true}if(offerFirstContractOpponent())return true;if(showPendingReferralDrop())return true;return showPendingTitleLoss()||showPendingCeoOffice()||showPendingPostFightText()}
 
   function openDropClaim(drop,context={}){
-    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.244" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
+    if(!drop)return false;pendingResultDrop=drop;pendingDropContext=context;resultDropRevealed=false;const modal=$('#dropClaimModal');$('#dropClaimEyebrow').textContent=context.eyebrow||'SEALED CAGE GRIND PACK';$('#dropClaimTitle').textContent=context.title||'VICTORY PACK';$('#dropClaimMessage').textContent=context.message||'You earned a sealed Victory Pack.';const rewards=$('#dropClaimRewards'),rewardItems=Array.isArray(context.rewards)?context.rewards:[];rewards.hidden=!rewardItems.length;rewards.innerHTML=rewardItems.map(reward=>`<span>${escapeHtml(reward)}</span>`).join('');$('#dropClaimStage').innerHTML='<img class="drop-claim-pack" src="assets/cage-grind-drop-pack.png?v=2.7.245" alt="Sealed Cage Grind collectible pack">';$('#dropRevealBtn').hidden=false;$('#dropRevealBtn').disabled=false;$('#dropCloseBtn').hidden=true;modal.classList.add('open');modal.setAttribute('aria-hidden','false');requestAnimationFrame(()=>$('#dropRevealBtn').focus());sfx.win();return true
   }
   function revealDropClaim(){
     if(!pendingResultDrop||resultDropRevealed)return false;
@@ -2967,6 +2977,11 @@ let championshipBout=null;if(o.globalChampionship){$('#opponentProfileFight').te
   setInterval(updateRematchClocks,1000);
 
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)updatePassiveRecovery(true)});
+  // Rotation changes how much of the timeline fits above a pending decision.
+  window.addEventListener('resize',()=>{
+    if(!$('#liveStage:not(.hidden) .decision-active'))return;
+    const feed=$('#actionFeed');feed.scrollTop=feed.scrollHeight;
+  });
   window.addEventListener('pageshow',()=>updatePassiveRecovery(true));
   window.addEventListener('popstate',handleHistoryNavigation);
   window.addEventListener('beforeunload',saveState);
