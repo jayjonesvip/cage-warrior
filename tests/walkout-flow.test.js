@@ -4,7 +4,11 @@ function harness(enabled){
   const nodes=new Map(),jobs=[],calls=[];
   const $=key=>{if(!nodes.has(key))nodes.set(key,{style:{setProperty(key,value){this[key]=value}},classList:{add(){},remove(){}},setAttribute(){},focus(){}});return nodes.get(key)};
   const context={$, $$:()=>[],fight:{},walkoutPending:false,walkoutMusic:{enabled,supported:true,setScene:scene=>calls.push(scene),stop:()=>calls.push('stop')},renderLockerMusic(){},effectiveAura:()=>60,scheduleFight:(fn,ms)=>jobs.push({fn,ms}),fightPlanFeature:{confirm:()=>calls.push('fight')}};
-  vm.createContext(context);vm.runInContext(source.slice(source.indexOf('  function walkoutCrowdMessage('),source.indexOf('  function offerRookieShowcase(')),context);
+  context.LOGIC=require('../js/game-logic.js');
+  const definitions=fs.readFileSync(path.join(__dirname,'../js/definitions.js'),'utf8');
+  vm.createContext(context);
+  vm.runInContext(definitions.match(/const auraFightSkins = \[[\s\S]*?\];/)[0]+source.match(/function currentAuraFightSkin\(\).*$/m)[0],context);
+  vm.runInContext(source.slice(source.indexOf('  function walkoutCrowdMessage('),source.indexOf('  function offerRookieShowcase(')),context);
   return {context,jobs,calls,$};
 }
 test('silent and musical entrances both wait three seconds and prevent double starts',()=>{
@@ -26,4 +30,14 @@ test('opening showcase has one 1.5-second beat and stops music before combat',()
  assert.equal(h.$('#walkoutTitle').textContent,'YOUR FIRST WALKOUT');assert.equal(h.$('#walkoutModal').style['--walkout-duration'],'1500ms');
  h.jobs[0].fn();assert.equal(h.calls.at(-1),'stop');assert.ok(!h.calls.includes('fight'));
  h.jobs[1].fn();assert.equal(h.calls.at(-1),'fight');assert.equal(h.context.walkoutPending,false);
+});
+
+test('walkout uses the current kit again after an Aura tier change',()=>{
+  const h=harness(false);
+  for(const [aura,accent] of [[0,'#a7b0bd'],[40,'#63ddff'],[60,'#c49aff'],[80,'#ffb84f'],[99,'#ffdc78']]){
+    h.context.walkoutPending=false;
+    h.context.effectiveAura=()=>aura;
+    h.context.confirmFightPlan();
+    assert.equal(h.$('#walkoutModal').style['--walkout-kit'],accent);
+  }
 });
