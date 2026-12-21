@@ -37,10 +37,10 @@
     }
     function render(){
       const state=getState();mode=logic.careerLandingMode(state);const returning=mode==='returning',building=mode==='building',champion=returning&&sharedUi.isCurrentChampion(getChampionship(),state),page=$('#landingPage');page.dataset.mode=mode;
-      $('#landingEyebrow').textContent=champion?'THE CHAMP IS BACK':returning?'CAREER':building?'SAVED DRAFT':'FREE MMA GAME';
+      $('#landingEyebrow').textContent=champion?'THE CHAMP IS BACK':returning?'CAREER':building?'SAVED DRAFT':'FREE ONLINE MMA CAREER SIMULATOR';
       $('#landingTitleLead').textContent=returning?'WELCOME BACK,':building?'FINISH YOUR':'FIGHT FIRST.';
       const titleAccent=$('#landingTitleAccent');titleAccent.textContent=returning?state.name:building?'FIGHTER BUILD.':'EARN YOUR NAME.';
-      $('#landingDescription').textContent=returning?'':building?'Your choices are saved.':'Win your tryout. Fight for a world title. Play in your browser with no download.';
+      $('#landingDescription').textContent=returning?'':building?'Your choices are saved.':'Build your fighter, train with Coach Vega and make live fight decisions on the road to a world title.';
       $('#landingAction').textContent=returning?'CONTINUE CAREER →':building?'CONTINUE YOUR BUILD →':'ENTER THE CAGE →';
       if(returning){
         $('#landingDetailOne').textContent=`LEVEL ${state.level}`;

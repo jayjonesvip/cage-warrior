@@ -64,3 +64,7 @@ body.landing-active #app{visibility:hidden;pointer-events:none}
 }
 @media(max-height:680px){.landing-hero{min-height:210px;margin-top:6px}.landing-logo{width:93px}#landingTitle{font-size:min(11vw,48px)}}
 @media(prefers-reduced-motion:reduce){.landing-page{transition:none}}
+
+.landing-free{display:none}
+.landing-page[data-mode=new] .landing-free{display:block;margin:9px auto 14px;text-align:center;color:#b9cde3;font:600 clamp(11px,2.85vw,13px)/1.4 system-ui}
+.landing-page[data-mode=new] #landingEyebrow{max-width:23ch;letter-spacing:.09em}

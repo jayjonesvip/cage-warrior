@@ -25,3 +25,21 @@ caption{text-align:left;padding-bottom:8px}
 th,td{padding:8px 1px;border-bottom:1px solid #263d54}
 th{color:#94daff}
 th:first-child{text-align:left}
+
+/* Public guides */
+@font-face{font-family:Bebas;src:url("../assets/fonts/BebasNeue-Regular.ttf?v=2.7.247") format("truetype");font-display:swap}
+.discovery{min-height:100vh;background:radial-gradient(ellipse at top,#102844,transparent 680px),#050a12}
+.discovery header{padding:14px 0 20px}
+.discovery h1,.discovery h2{font:400 clamp(40px,7vw,64px)/1.06 Bebas,Impact,sans-serif;letter-spacing:.025em}
+.discovery h2{font-size:30px}
+.discovery header p{line-height:1.45;color:#c1d3e7;max-width:65ch}
+.discovery h1{margin:16px 0 8px}
+.discovery main nav{margin:18px 0 20px}
+.discovery section{background:#0d1827}
+.discovery ol{padding-left:24px}
+.discovery li::marker{color:#80d6f5}
+.discovery :focus-visible{outline:3px solid #ffcf65;outline-offset:2px}
+@media(max-width:620px){
+  .discovery header,.discovery main,.discovery footer{width:calc(100% - 24px)}
+  .discovery header p{font-size:14px}
+}
