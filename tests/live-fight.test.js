@@ -20,8 +20,11 @@ function arena(mode='live',seed=1){
     vm.runInContext(source.slice(a,b),ctx);
   }
   vm.runInContext(defs.slice(defs.indexOf('const fightMomentDefs'))+'\nglobalThis.moments=fightMomentDefs;',ctx);
-  Object.assign(ctx,require('../js/fight-engine.js').create({...ctx,getState:()=>ctx.state,random:ctx.Math.random}));
+  extract('emptyFightStats','scheduleFight');
+  extract('fightClock','commentaryFor');
+  extract('planFamiliarity','matchupEdge');
   extract('fightFocusModifier','responsePlanId');
+  extract('plannedTechnique','renderTapeBreakdown');
   extract('cornerAdvice','applyLiveFightHealthDamage');
   extract('haymakerChance','resetBloodSportBurst');
   Object.assign(ctx,{showDecision(){},pulseFightCondition(){},jobs,calls,events,escapeHtml:s=>s});

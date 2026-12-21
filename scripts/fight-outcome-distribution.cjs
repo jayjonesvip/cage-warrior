@@ -4,15 +4,19 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,name),'utf8');
 const count=Number(process.argv[2]||10000),out=path.resolve(process.argv[3]||path.join(root,'output/fight-distribution'));
 assert(Number.isInteger(count)&&count>=100&&count<=1000000,'Use 100–1,000,000 fights per scenario');
-const source=read('js/fight-engine.js'),rulesSource=read('js/fight-rules.js'),logicSource=read('js/game-logic.js'),rulesDocument=read('fight-rules.json');
+const source=read('js/game.js'),rulesSource=read('js/fight-rules.js'),logicSource=read('js/game-logic.js'),rulesDocument=read('fight-rules.json');
 const initialSeed=Number(process.argv[4]||20260908);assert(Number.isInteger(initialSeed)&&initialSeed>=0&&initialSeed<=4294967295,'Use a 32-bit unsigned seed');let seed=initialSeed;const math=Object.create(Math);math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const random=(a,b)=>a+math.random()*(b-a),pick=items=>items[Math.floor(math.random()*items.length)];
-const ctx={Math:math,state:{fighterStyle:'striker'},planDefs:[{id:'striker',name:'Striker'},{id:'grappler',name:'Grappler'}],
+const ctx={Math:math,state:{fighterStyle:'striker'},planDefs:[{id:'striker',name:'Striker'},{id:'grappler',name:'Grappler'}],rand:random,rint:(a,b)=>Math.floor(random(a,b+1)),fightPlanFeedback:()=>'',
  // Cosmetic helpers retain their production random-draw count; prose is discarded.
  commentaryFor:()=>{math.random();return ''},selectSubmissionFinish:()=>{math.random();return {name:'Submission',call:'gets the tap'}}};
 vm.createContext(ctx);vm.runInContext(rulesSource,ctx);ctx.CAGE_FIGHT_RULES.current=ctx.CAGE_FIGHT_RULES.normalize(JSON.parse(rulesDocument));
-vm.runInContext(logicSource,ctx);ctx.LOGIC=ctx.CAGE_LOGIC;ctx.fightRule=(key,fallback)=>ctx.CAGE_FIGHT_RULES.number(key,fallback);ctx.FIGHT_ROUNDS=ctx.fightRule('fightStructure.scheduledRounds',3);
-Object.assign(ctx,require('../js/fight-engine.js').create({...ctx,getState:()=>ctx.state,random:ctx.Math.random}));
+vm.runInContext(logicSource,ctx);ctx.LOGIC=ctx.CAGE_LOGIC;ctx.clamp=ctx.LOGIC.clamp;ctx.fightRule=(key,fallback)=>ctx.CAGE_FIGHT_RULES.number(key,fallback);ctx.FIGHT_ROUNDS=ctx.fightRule('fightStructure.scheduledRounds',3);
+function extract(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert(a>=0&&b>a,`Simulation source boundaries changed: ${start}`);vm.runInContext(source.slice(a,b),ctx)}
+extract('  function emptyFightStats(','  function scheduleFight(');
+extract('  function fightClock(','  function commentaryFor(');
+extract('  function planFamiliarity(','  function matchupEdge(');
+extract('  function plannedTechnique(','  function renderTapeBreakdown(');
 const styles=['striker','grappler'],plans=[];
 for(const pace of ['slow','fast'])for(const offense of ['conservative','aggressive'])for(const tactics of ['stick','adapt'])plans.push({pace,offense,tactics});
 const defaultPlan={pace:'slow',offense:'conservative',tactics:'stick'},aggressivePlan={pace:'fast',offense:'aggressive',tactics:'stick'};
