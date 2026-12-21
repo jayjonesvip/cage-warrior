@@ -126,13 +126,11 @@
       ctx.save();ctx.translate(mid,artTop+Math.max(0,artHeight-ih)*.86);
       if(flip)ctx.scale(-1,1);
       if(!lit){ctx.globalAlpha=.42;ctx.filter='grayscale(90%)'}
-      // Fade the inside shoulder where the two cutouts meet.
+      // Keep the foreground silhouette opaque where the fighters overlap. Fade only into the billing below.
       const layer=document.createElement('canvas');layer.width=Math.ceil(iw*3);layer.height=Math.ceil(ih*3);
       const brush=layer.getContext('2d');
       brush.drawImage(img,0,0,layer.width,layer.height);
-      const mask=brush.createLinearGradient(0,0,layer.width,0);
-      mask.addColorStop(.72,'black');mask.addColorStop(1,'transparent');
-      brush.globalCompositeOperation='destination-in';brush.fillStyle=mask;brush.fillRect(0,0,layer.width,layer.height);
+      brush.globalCompositeOperation='destination-in';
       const bottomMask=brush.createLinearGradient(0,0,0,layer.height);
       bottomMask.addColorStop(.80,'black');bottomMask.addColorStop(1,'transparent');
       brush.fillStyle=bottomMask;brush.fillRect(0,0,layer.width,layer.height);
