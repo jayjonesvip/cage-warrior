@@ -126,19 +126,23 @@
       ctx.save();ctx.translate(mid,artTop+Math.max(0,artHeight-ih)*.86);
       if(flip)ctx.scale(-1,1);
       if(!lit){ctx.globalAlpha=.42;ctx.filter='grayscale(90%)'}
-      // Fade the inside shoulder where the two cutouts meet.
+      // Keep the foreground silhouette opaque where the fighters overlap. Fade only into the billing below.
       const layer=document.createElement('canvas');layer.width=Math.ceil(iw*3);layer.height=Math.ceil(ih*3);
       const brush=layer.getContext('2d');
+      // Round off the frame edge on wide portraits cropped at the elbow.
+      if(!result&&!flip&&brush.roundRect){
+        brush.beginPath();
+        brush.roundRect(0,0,layer.width,layer.height,[0,0,{x:layer.width*.13,y:layer.height*.30},0]);
+        brush.clip();
+      }
       brush.drawImage(img,0,0,layer.width,layer.height);
-      const mask=brush.createLinearGradient(0,0,layer.width,0);
-      mask.addColorStop(.72,'black');mask.addColorStop(1,'transparent');
-      brush.globalCompositeOperation='destination-in';brush.fillStyle=mask;brush.fillRect(0,0,layer.width,layer.height);
+      brush.globalCompositeOperation='destination-in';
       const bottomMask=brush.createLinearGradient(0,0,0,layer.height);
       bottomMask.addColorStop(.80,'black');bottomMask.addColorStop(1,'transparent');
       brush.fillStyle=bottomMask;brush.fillRect(0,0,layer.width,layer.height);
       ctx.drawImage(layer,-iw/2,0,iw,ih);ctx.restore();
     }
-    if(result&&won){portrait(images.opponent,'opponent');portrait(images.player,'player')}
+    if(!result||won){portrait(images.opponent,'opponent');portrait(images.player,'player')}
     else{portrait(images.player,'player');portrait(images.opponent,'opponent')}
     const shadow=ctx.createLinearGradient(0,bottom-45,0,bottom+52);
     shadow.addColorStop(0,'transparent');shadow.addColorStop(.52,'#03060c91');shadow.addColorStop(1,'#03060c');
