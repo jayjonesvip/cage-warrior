@@ -85,7 +85,7 @@ body.landing-active #app{visibility:hidden;pointer-events:none}
     display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
     padding:clamp(28px,4vh,60px) 46% clamp(28px,4vh,60px) clamp(32px,4vw,66px);
     min-height:clamp(408px,55vh,600px);margin-bottom:clamp(16px,3vh,32px);
-    background:linear-gradient(90deg,#081424 4%,#09182bed 39%,#08498752 90%),url("../assets/to-the-cage-walkout.png?v=2.7.250") center 41%/cover;
+    background:linear-gradient(90deg,#081424 4%,#09182bed 39%,#08498752 90%),url("../assets/to-the-cage-walkout.png?v=2.7.251") center 41%/cover;
   }
   .landing-intro:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(115deg,transparent 55%,#38baff44 55%,#217dff18 68%,transparent 68%),radial-gradient(ellipse 35% 70% at 78% 62%,#2485d49c,transparent)}
   .landing-hero{display:contents}
