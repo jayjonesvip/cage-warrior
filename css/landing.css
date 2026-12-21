@@ -68,3 +68,49 @@ body.landing-active #app{visibility:hidden;pointer-events:none}
 .landing-free{display:none}
 .landing-page[data-mode=new] .landing-free{display:block;margin:9px auto 14px;text-align:center;color:#b9cde3;font:600 clamp(11px,2.85vw,13px)/1.4 system-ui}
 .landing-page[data-mode=new] #landingEyebrow{max-width:23ch;letter-spacing:.09em}
+
+/* Keep the mobile reading order while putting the portrait beside the entire introduction. */
+@media(min-width:850px){
+  #landingPage{padding:clamp(14px,2.5vh,32px) 4vw;background:radial-gradient(ellipse at 70% 25%,#10243b,transparent 65%),#070e17}
+  #landingPage .landing-card{
+    width:100%;max-width:1320px;padding:0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+    column-gap:clamp(28px,5vw,80px);align-items:start;
+  }
+  .landing-mast,.landing-intro,.landing-links{grid-column:1/-1}
+  .landing-mast{margin-bottom:clamp(12px,2vh,24px)}
+  .landing-logo{width:clamp(110px,14vh,145px)}
+  .landing-mast a{padding:0 20px;border:1px solid #3b526b;border-radius:9px;background:#122033}
+  .landing-intro{
+    position:relative;isolation:isolate;overflow:hidden;border:1px solid #2b4561;border-radius:18px;
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+    padding:clamp(28px,4vh,60px) 46% clamp(28px,4vh,60px) clamp(32px,4vw,66px);
+    min-height:clamp(408px,55vh,600px);margin-bottom:clamp(16px,3vh,32px);
+    background:linear-gradient(90deg,#081424 4%,#09182bed 39%,#08498752 90%),url("../assets/to-the-cage-walkout.png?v=2.7.250") center 41%/cover;
+  }
+  .landing-intro:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(115deg,transparent 55%,#38baff44 55%,#217dff18 68%,transparent 68%),radial-gradient(ellipse 35% 70% at 78% 62%,#2485d49c,transparent)}
+  .landing-hero{display:contents}
+  .landing-hero:before{display:none}
+  .landing-fighter{width:49%;right:0;height:97%;object-fit:contain;object-position:center bottom;mask-image:linear-gradient(black 80%,transparent)}
+  .landing-hero-copy{width:100%;order:-2}
+  #landingPage #landingEyebrow{max-width:none;font:700 16px/1.2 "Barlow Condensed",sans-serif;color:var(--sky);letter-spacing:.11em;margin-bottom:14px}
+  #landingTitle,.landing-page[data-mode=returning] #landingTitle{font-size:clamp(56px,min(6.6vw,10vh),104px);line-height:.96;transform:skew(-5deg)}
+  .landing-page[data-mode=returning] #landingTitleAccent{font-size:clamp(28px,3.4vw,50px);margin-top:8px}
+  .landing-description{margin:16px 0 22px;max-width:46ch;font-size:clamp(16px,1.25vw,19px)}
+  .landing-details{order:-1;justify-content:flex-start;margin:22px 0 28px;font:700 18px/1.25 "Barlow Condensed",sans-serif;letter-spacing:.05em;gap:14px;color:#e0edff}
+  #landingDetailThree{color:#ffce73}
+  .landing-enter{width:min(100%,380px)}
+  #landingAction{font-size:21px;border-radius:9px;background:linear-gradient(170deg,#228cff,#1561e8)}
+  #landingFirstPack{min-height:44px;justify-content:flex-start;color:#ffda8a;font-weight:600;margin-top:6px}
+  .landing-page[data-mode=new] .landing-free{margin:4px 0 0;font-size:13px}
+  .landing-card details summary{font-size:16px;min-height:60px}
+  .landing-card details>p{line-height:1.65}
+  .landing-links{margin-top:14px;column-gap:clamp(16px,2.5vw,44px)}
+  .landing-links a{font-size:13px}
+  @media(max-height:780px){
+    .landing-intro{padding-block:20px;min-height:365px;margin-bottom:14px}
+    .landing-card details summary{min-height:50px}
+    #cageColumn summary{padding-block:8px}
+    .landing-description{margin:12px 0 16px}
+    .landing-links{margin-top:6px;padding-top:0}
+  }
+}
