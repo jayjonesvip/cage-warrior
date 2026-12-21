@@ -129,6 +129,12 @@
       // Keep the foreground silhouette opaque where the fighters overlap. Fade only into the billing below.
       const layer=document.createElement('canvas');layer.width=Math.ceil(iw*3);layer.height=Math.ceil(ih*3);
       const brush=layer.getContext('2d');
+      // Round off the frame edge on wide portraits cropped at the elbow.
+      if(!result&&!flip&&brush.roundRect){
+        brush.beginPath();
+        brush.roundRect(0,0,layer.width,layer.height,[0,0,{x:layer.width*.13,y:layer.height*.30},0]);
+        brush.clip();
+      }
       brush.drawImage(img,0,0,layer.width,layer.height);
       brush.globalCompositeOperation='destination-in';
       const bottomMask=brush.createLinearGradient(0,0,0,layer.height);
@@ -136,7 +142,7 @@
       brush.fillStyle=bottomMask;brush.fillRect(0,0,layer.width,layer.height);
       ctx.drawImage(layer,-iw/2,0,iw,ih);ctx.restore();
     }
-    if(result&&won){portrait(images.opponent,'opponent');portrait(images.player,'player')}
+    if(!result||won){portrait(images.opponent,'opponent');portrait(images.player,'player')}
     else{portrait(images.player,'player');portrait(images.opponent,'opponent')}
     const shadow=ctx.createLinearGradient(0,bottom-45,0,bottom+52);
     shadow.addColorStop(0,'transparent');shadow.addColorStop(.52,'#03060c91');shadow.addColorStop(1,'#03060c');
