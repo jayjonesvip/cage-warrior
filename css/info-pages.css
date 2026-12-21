@@ -27,7 +27,7 @@ th{color:#94daff}
 th:first-child{text-align:left}
 
 /* Public guides */
-@font-face{font-family:Bebas;src:url("../assets/fonts/BebasNeue-Regular.ttf?v=2.7.247") format("truetype");font-display:swap}
+@font-face{font-family:Bebas;src:url("../assets/fonts/BebasNeue-Regular.ttf?v=2.7.248") format("truetype");font-display:swap}
 .discovery{min-height:100vh;background:radial-gradient(ellipse at top,#102844,transparent 680px),#050a12}
 .discovery header{padding:14px 0 20px}
 .discovery h1,.discovery h2{font:400 clamp(40px,7vw,64px)/1.06 Bebas,Impact,sans-serif;letter-spacing:.025em}

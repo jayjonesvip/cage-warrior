@@ -1344,7 +1344,9 @@ test('Aura fight skins appear on Home and stay outside perks and drops',()=>{
   assert.doesNotMatch(gearSource,/aura-(?:unknown|noticed|magnetic|superstar|iconic)-(?:gloves|wraps|mouthguard|shorts)/);
   assert.match(game,/function currentAuraFightSkin\(\)/);
   assert.match(game,/fightSkinCard\.style\.setProperty\('--fight-skin-accent',fightSkin\.accent\)/);
-  assert.equal((game.match(/currentAuraFightSkin\(\)\.accent/g)||[]).length,3);
+  for(const target of ['playerAccent=',"liveCard.style.setProperty('--player-accent',","resultTape.style.setProperty('--player-accent',","modal.style.setProperty('--walkout-kit',"]){
+    assert.ok(game.includes(target+'currentAuraFightSkin().accent'),target);
+  }
   assert.match(styles,/\.hero-art img\{[^}]*mask-image:linear-gradient\(90deg,transparent 0,#000 10%,#000 90%,transparent 100%\)/);
 });
 
