@@ -132,8 +132,9 @@ test('Fight prep offers playable plans for recent bouts and fighters without a r
 
 test('Train replaces empty upgrades with fight prep and restores them when points return',()=>{
  const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{setAttribute(){},replaceChildren(...items){this.textContent=items.map(item=>item.textContent||item).join('')}});return nodes.get(key)};
- const ctx={$,currentScreen:'home',document:{createElement:()=>({})},state:{attributePoints:0,fightHistory:[win('TKO')]},$$:()=>[],trainingStats:()=>stats,effectiveStat:key=>stats[key],CAGE_FIGHT_HISTORY:require('../js/fight-history.js')};
+ const ctx={$,currentStyle:()=>({name:'Striker'}),currentAvatar:()=>({asset:'player.png'}),formatStat:String,currentScreen:'home',document:{createElement:()=>({})},state:{attributePoints:0,fightHistory:[win('TKO')]},$$:()=>[],trainingStats:()=>stats,effectiveStat:key=>stats[key],CAGE_FIGHT_HISTORY:require('../js/fight-history.js')};
  vm.runInNewContext(source.slice(source.indexOf('  function renderAttributeAssignment('),source.indexOf('  function renderPostFightTutorial(')),ctx);
+ vm.runInNewContext(source.slice(source.indexOf('  function renderProfileAttributes('),source.indexOf('  function renderOpponentProfile(')),ctx);
  for(const points of [0,1,0]){
   ctx.state.attributePoints=points;
   ctx.renderAttributeAssignment();
@@ -141,7 +142,13 @@ test('Train replaces empty upgrades with fight prep and restores them when point
   assert.equal($('#trainNextFight').hidden,points>0);
   for(const key of ['#trainBadge','#pointBalance','[data-attribute-assignment]','#confirmUpgrade','#upgradeHint'])assert.equal($(key).hidden,!points);
   assert.equal($('[data-training="improve"]').textContent,points?'Improve':'Fight prep');
-  if(!points)assert.equal($('#prepOffense').textContent,'Pressure');
+  assert.equal($('#practicePlan').hidden,points>0);
+  if(!points){
+   assert.equal($('#prepOffense').textContent,'Pressure');
+   assert.match($('#prepOffenseTip').textContent,/finish/);
+   assert.equal($('#prepPortrait').src,'player.png');
+   assert.match($('#prepStats').innerHTML,new RegExp('POWER</small><b>'+stats.power+'</b>'));
+  }
   else assert.match($('#coachAdvice').textContent,/power/);
  }
 });
