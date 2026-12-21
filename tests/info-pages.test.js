@@ -5,27 +5,28 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-const pages=['index.html','origins.html','how-to-play.html','fighter-builds.html','privacy.html'];
+const pages=['index.html','origins.html','how-to-play.html','fighter-builds.html','privacy.html','fight-simulator.html','striker-vs-grappler.html','power-vs-speed.html','fight-scoring.html','ko-vs-tko.html','knockout-build.html','world-championship.html','fighter-nicknames.html','legendary-gear.html','guides.html'];
 test('all landing and information pages link to the official Facebook page',()=>{
   for(const file of pages){
     assert.match(read(file),/href="https:\/\/facebook.com\/CageGrind" target="_blank" rel="noopener noreferrer"/);
   }
 });
 test('landing information pages are linked, discoverable, and cached',()=>{
-  for(const file of ['how-to-play.html','fighter-builds.html','privacy.html']){
+  for(const file of pages.filter(f=>!['index.html','origins.html'].includes(f))){
     const page=read(file);
-    assert.ok(read('index.html').includes('href="'+file+'"'));
+    assert.ok((read('index.html')+read('guides.html')).includes('href="'+file+'"'),file);
     assert.ok(read('sitemap.xml').includes('https://cagegrind.com/'+file));
     assert.ok(read('service-worker.js').includes("'./"+file+"'"));
     assert.match(page,/<main>/);
-    assert.match(page,/aria-current="page"/);
+    if(['how-to-play.html','fighter-builds.html','privacy.html','guides.html','fight-simulator.html'].includes(file))assert.match(page,/aria-current="page"/);
     assert.match(page,/css\/info-pages.css\?v=/);
     for(const match of page.matchAll(/(?:href|src)="([^"]+)"/g)){
       const url=new URL(match[1],'https://cagegrind.com/'+file);
       if(url.origin!=='https://cagegrind.com')continue;
       const target=url.pathname.slice(1)||'index.html';
       assert.ok(fs.existsSync(path.join(root,target)),match[1]);
-      if(url.hash)assert.ok(read(target).includes('id="'+url.hash.slice(1)+'"'),match[1]);
+      if(target==='fight-simulator.html'&&url.hash)assert.ok(require('../js/fight-simulator.js').decode(url.hash.slice(1)),match[1]);
+      else if(url.hash)assert.ok(read(target).includes('id="'+url.hash.slice(1)+'"'),match[1]);
     }
   }
 });

@@ -10,6 +10,7 @@ const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const html=read('index.html');
 const game=read('js/game.js');
+const engine=read('js/fight-engine.js');
 
 test('Origins describes current systems rather than retired activities',()=>{
   const current=read('origins.html').split('CURRENT CAGE GRIND SYSTEMS')[1].split('</article>')[0];
@@ -847,8 +848,8 @@ test('live fight log separates structure, consequences, routine flavor, and repe
 });
 
 test('rocked fighters and every stoppage receive dedicated live-fight toasts',()=>{
-  assert.match(game,/type:'rocked'/);
-  assert.match(game,/fighterName:D\.name/);
+  assert.match(engine,/type:'rocked'/);
+  assert.match(engine,/fighterName:D\.name/);
   assert.match(game,/\$\{String\(item\.fighterName\|\|'FIGHTER'\)\.toUpperCase\(\)\} IS ROCKED!/);
   assert.match(game,/\['ko','submission'\]\.includes\(item\.type\)/);
   assert.match(game,/\$\{fightMethodLabel\(fight\)\.toUpperCase\(\)\} · \$\{winner\.name\.toUpperCase\(\)\} FORCES \$\{loser\.name\.toUpperCase\(\)\} TO TAP/);
@@ -860,8 +861,8 @@ test('rocked fighters and every stoppage receive dedicated live-fight toasts',()
 test('submission finishes name the technique throughout the fight and result flow',()=>{
   for(const move of ['Rear-Naked Choke','Guillotine Choke','Armbar','Triangle Choke','Kimura'])assert.ok(game.includes(`name:'${move}'`),move);
   assert.match(game,/function selectSubmissionFinish\(random=Math\.random\)/);
-  assert.match(game,/sim\.method='SUBMISSION';sim\.submissionMove=submissionMove/);
-  assert.match(game,/TAP! \$\{A\.name\} \$\{submissionMove\.call\}!/);
+  assert.match(engine,/sim\.method='SUBMISSION';sim\.submissionMove=submissionMove/);
+  assert.match(engine,/TAP! \$\{A\.name\} \$\{submissionMove\.call\}!/);
   assert.match(game,/function fightMethodLabel\(result\).*SUBMISSION \(\$\{result\.submissionMove\.name\}\)/);
   assert.match(game,/\$\('#resultMethod'\)\.textContent=`\$\{fightMethodLabel\(f\)\} · ROUND/);
   assert.match(game,/method:fightMethodLabel\(fight\)/);
@@ -1148,8 +1149,8 @@ test('Home invites award a server-validated nonduplicate referral drop after the
 test('Aura can create a visible but bounded final-round crowd comeback edge',()=>{
   assert.match(logic,/function auraComebackEdge\(/);
   assert.match(logic,/if\(whole\(round\)!==3\)return 0/);
-  assert.match(game,/crowdEdge=LOGIC\.auraComebackEdge\(\{round,rounds:sim\.rounds,playerAura:sim\.playerAura,opponentAura:sim\.opponentAura\}\)/);
-  assert.match(game,/THE FANS ARE TRYING TO WILL \$\{favorite\.name\.toUpperCase\(\)\}'S COMEBACK INTO EXISTENCE/);
+  assert.match(engine,/crowdEdge=LOGIC\.auraComebackEdge\(\{round,rounds:sim\.rounds,playerAura:sim\.playerAura,opponentAura:sim\.opponentAura\}\)/);
+  assert.match(engine,/THE FANS ARE TRYING TO WILL \$\{favorite\.name\.toUpperCase\(\)\}'S COMEBACK INTO EXISTENCE/);
   assert.match(game,/THE CROWD CAN LIFT ITS FAVORITE WHEN A COMEBACK IS NEEDED/);
   assert.doesNotMatch(game,/CROWD AURA|HIGHER AURA (?:SPARKS|CAN SPARK)/);
   assert.match(styles,/\.action-line\.crowd-surge\{[^}]*border-color:#f3a447/);

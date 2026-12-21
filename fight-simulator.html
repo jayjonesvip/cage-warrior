@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050a12">
+<meta name="description" content="Simulate 100 MMA fights for free. Compare strikers and grapplers, set two fight plans and share knockout, submission and decision results.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cage Grind">
+<meta property="og:url" content="https://cagegrind.com/fight-simulator.html">
+<meta property="og:title" content="Free MMA Fight Simulator | Cage Grind">
+<meta property="og:description" content="Simulate 100 MMA fights for free. Compare strikers and grapplers, set two fight plans and share knockout, submission and decision results.">
+<meta property="og:image" content="https://cagegrind.com/assets/cage-grind-social-card.png">
+<meta property="og:image:alt" content="Cage Grind. Build the fighter. Live the career.">
+<meta name="twitter:card" content="summary_large_image">
+<title>Free MMA Fight Simulator | Cage Grind</title>
+<link rel="canonical" href="https://cagegrind.com/fight-simulator.html">
+<link rel="icon" href="assets/app-icon-192.png" type="image/png">
+<link rel="stylesheet" href="css/info-pages.css?v=2.7.247">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Free MMA Fight Simulator","description":"Simulate 100 MMA fights for free. Compare strikers and grapplers, set two fight plans and share knockout, submission and decision results.","url":"https://cagegrind.com/fight-simulator.html","isPartOf":{"@id":"https://cagegrind.com/#website"},"applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"}}</script>
+<script defer src="js/fight-rules.js?v=2.7.247"></script>
+<script defer src="js/game-logic.js?v=2.7.247"></script>
+<script defer src="js/fight-engine.js?v=2.7.247"></script>
+<script defer src="js/onboarding.js?v=2.7.247"></script>
+<script defer src="js/fight-simulator.js?v=2.7.247"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LMT6RLVT5L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-LMT6RLVT5L');
+</script>
+</head>
+<body class="discovery">
+<header>
+  <nav aria-label="Site navigation">
+    <a class="brand" href="./"><img src="assets/cage-grind-logo.png" alt="Play Cage Grind"></a>
+    <a href="guides.html">Strategy guides</a>
+  </nav>
+  <h1>MMA fight simulator</h1>
+  <p>Build two fighters. Set their tactics. Find out who wins over 100 fights.</p>
+</header>
+<main>
+<form id="matchup">
+  <fieldset>
+    <legend>Blue corner</legend>
+    <img alt="" width="146" height="146" src="assets/sim-01.webp?v=2.7.247">
+    <output>Striker · 20/20</output>
+    <label>Build<select name="build"><option value="striker" selected>Striker</option><option value="balanced">Balanced</option><option value="grappler">Grappler</option><option value="custom" disabled>Custom</option></select></label>
+    <details open>
+      <summary>Attributes</summary>
+      <label>Power <b>7</b><input type="range" name="power" min="2" max="8" value="7"></label>
+      <label>Speed <b>6</b><input type="range" name="speed" min="2" max="8" value="6"></label>
+      <label>Chin <b>4</b><input type="range" name="chin" min="2" max="8" value="4"></label>
+      <label>Cardio <b>3</b><input type="range" name="cardio" min="2" max="8" value="3"></label>
+    </details>
+    <label>Pace<select name="pace"><option value="slow" selected>Slow</option><option value="fast">Fast</option></select></label>
+    <label>Offense<select name="offense"><option value="conservative">Conservative</option><option value="aggressive" selected>Aggressive</option></select></label>
+    <label>Tactics<select name="tactics"><option value="stick" selected>Stick</option><option value="adapt">Adapt</option></select></label>
+  </fieldset>
+  <fieldset>
+    <legend>Red corner</legend>
+    <img alt="" width="146" height="146" src="assets/sim-23.webp?v=2.7.247">
+    <output>Grappler · 20/20</output>
+    <label>Build<select name="build"><option value="striker">Striker</option><option value="balanced">Balanced</option><option value="grappler" selected>Grappler</option><option value="custom" disabled>Custom</option></select></label>
+    <details open>
+      <summary>Attributes</summary>
+      <label>Power <b>4</b><input type="range" name="power" min="2" max="8" value="4"></label>
+      <label>Speed <b>3</b><input type="range" name="speed" min="2" max="8" value="3"></label>
+      <label>Chin <b>6</b><input type="range" name="chin" min="2" max="8" value="6"></label>
+      <label>Cardio <b>7</b><input type="range" name="cardio" min="2" max="8" value="7"></label>
+    </details>
+    <label>Pace<select name="pace"><option value="slow" selected>Slow</option><option value="fast">Fast</option></select></label>
+    <label>Offense<select name="offense"><option value="conservative" selected>Conservative</option><option value="aggressive">Aggressive</option></select></label>
+    <label>Tactics<select name="tactics"><option value="stick" selected>Stick</option><option value="adapt">Adapt</option></select></label>
+  </fieldset>
+  <button class="play-link" type="submit" disabled>Simulate 100 fights</button>
+</form>
+<noscript><p>Enable JavaScript to run the fights, or read the <a href="guides.html">strategy guides</a>.</p></noscript>
+<section id="results" hidden>
+  <h2 tabindex="-1"></h2>
+  <div class="split" aria-hidden="true"></div>
+  <table>
+    <thead><tr><th scope="col">Results</th><th scope="col">Blue</th><th scope="col">Red</th></tr></thead>
+    <tbody>
+      <tr data-result="wins"><th scope="row">Win rate</th><td></td><td></td></tr>
+      <tr data-result="ko"><th scope="row">KO / TKO</th><td></td><td></td></tr>
+      <tr data-result="submission"><th scope="row">Submission</th><td></td><td></td></tr>
+      <tr data-result="decision"><th scope="row">Decision</th><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p>These are 100 simulated fights. Run another set to see how much the results vary.</p>
+  <button type="button" id="share">Share results</button>
+  <a href="./" class="play-link">Start your own career →</a>
+  <p role="status" id="shareStatus"></p>
+</section>
+<section>
+  <h2>How the fight simulator works</h2>
+  <p>Spend exactly 20 points per corner. If Power and Speed add up to at least 10, you get a Striker with +1 Power and +1 Speed. Otherwise you get a Grappler with +1 Power and +1 Cardio. Sliders show base points before those bonuses.</p>
+  <p>Both fighters start each bout at full condition with no gear or Aura advantage. The same engine that powers Cage Grind’s Quick Sim runs up to three rounds. None of these fights affect your career.</p>
+  <p>Stick keeps your starting style. Adapt tries to counter the other style after round one. To test a <a href="striker-vs-grappler.html">Striker against a Grappler</a>, run the defaults, then change only one fighter’s tactics. Compare how often each side wins by submission.</p>
+  <p>Shared links include both builds, both plans and a random seed so you can replay the same series under the same rules.</p>
+</section>
+</main>
+<footer>
+  <a class="play-link" href="./">Start your own career →</a>
+  <nav aria-label="More information">
+    <a href="guides.html">Strategy guides</a>
+    <a href="fight-simulator.html" aria-current="page">Fight simulator</a>
+    <a href="fighter-builds.html">Fighter builds</a>
+    <a href="how-to-play.html">How to play</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://facebook.com/CageGrind" target="_blank" rel="noopener noreferrer">Facebook</a>
+  </nav>
+</footer>
+<script>
+  if(location.protocol==='file:')document.querySelectorAll('a[href="./"]').forEach(link=>link.href='index.html');
+</script>
+</body>
+</html>

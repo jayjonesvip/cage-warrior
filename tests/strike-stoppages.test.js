@@ -16,7 +16,7 @@ test('existing rocked and late-condition finishes remain available for both figh
  assert.equal(logic.knockoutFinishChance({targetCondition:9}),.3);
  assert.equal(logic.knockoutFinishChance({targetCondition:20,knockdown:true}),.48);
  assert.ok(logic.knockoutFinishChance({targetCondition:80,rocked:true,damage:10})>0);
- const source=fs.readFileSync(require.resolve('../js/game.js'),'utf8');
+ const source=fs.readFileSync(require.resolve('../js/fight-engine.js'),'utf8');
  assert.match(source,/const targetCondition=side==='player'\?sim\.oppCondition:sim\.playerCondition,koChance=landed\?LOGIC\.knockoutFinishChance\(\{[^}]*significant:type!=='jab'&&type!=='takedown'\}\):0/);
 });
 test('editable finish settings and offline defaults agree, with invalid edits rejected',()=>{

@@ -33,9 +33,10 @@ test('both tryout choices produce matching results on screen and in the saved fi
   for(const choice of ['pressure','control']){
     const ctx={state:{fighterStyle:'grappler',debut:{choice}},LOGIC:logic};
     vm.createContext(ctx);
-    for(const [start,end] of [['emptyFightStats','addFightStats'],['addFightStats','selectSubmissionFinish'],['simulateTutorialShowcase','beginPlannedFight'],['simulateTryout','finishTryout']]){
+    Object.assign(ctx,require('../js/fight-engine.js').create({LOGIC:logic}));
+    for(const [start,end] of [['simulateTutorialShowcase','beginPlannedFight'],['simulateTryout','finishTryout']]){
       const from=game.indexOf('  function '+start+'(');
-      const to=start.endsWith('Stats')?game.indexOf('\n',from):game.indexOf('  function '+end+'(',from);
+      const to=game.indexOf('  function '+end+'(',from);
       vm.runInContext(game.slice(from,to),ctx);
     }
     const stats={power:5,speed:5,chin:5,cardio:5};
