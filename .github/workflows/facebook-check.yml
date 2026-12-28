@@ -1,0 +1,38 @@
+name: Daily Cage Facebook access
+on:
+  workflow_dispatch:
+    inputs:
+      share_current:
+        description: Share the current live edition if missing
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: daily-cage
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test tests/facebook.test.js
+      - name: Verify CageGrind Page and read access
+        env:
+          CAGEGRIND_PAGE_TOKEN: ${{ secrets.CAGEGRIND_PAGE_TOKEN }}
+        run: node scripts/facebook.mjs check
+      - if: inputs.share_current
+        run: node scripts/facebook.mjs wait
+      - name: Share current live edition if missing
+        if: inputs.share_current
+        env:
+          CAGEGRIND_PAGE_TOKEN: ${{ secrets.CAGEGRIND_PAGE_TOKEN }}
+        run: node scripts/facebook.mjs post

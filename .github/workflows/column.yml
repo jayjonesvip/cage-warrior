@@ -53,6 +53,8 @@ jobs:
     permissions:
       contents: write
       pages: write
+    outputs:
+      revision: ${{ steps.release.outputs.revision }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v6
@@ -62,7 +64,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: column
-      - name: Verify and publish the edition
+      - id: release
+        name: Verify and publish the edition
         run: |
           node scripts/edition.mjs apply
           npm test
@@ -71,7 +74,35 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Publish The Daily Cage"
           git push origin HEAD:main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Request the branch-based Pages build
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+  facebook:
+    needs: publish
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && needs.publish.outputs.revision != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.publish.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Wait for the matching edition on Cage Grind
+        run: node scripts/facebook.mjs wait
+      - name: Share The Daily Cage on Facebook
+        env:
+          CAGEGRIND_PAGE_TOKEN: ${{ secrets.CAGEGRIND_PAGE_TOKEN }}
+        run: |
+          if [ -z "$CAGEGRIND_PAGE_TOKEN" ]; then
+            echo "::notice::Facebook disabled until CAGEGRIND_PAGE_TOKEN is set."
+            exit 0
+          fi
+          node scripts/facebook.mjs post
