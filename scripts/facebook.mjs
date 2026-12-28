@@ -15,7 +15,7 @@ export function formatEdition({end,headline,paragraphs,stats},now=Date.now()){
      ![headline,...paragraphs,...stats].every(t=>typeof t==='string'&&t.trim()&&!/[\r\n]/.test(t)))
     throw Error('Incomplete edition.');
   const marker='THE DAILY CAGE · DANNY CUTMAN\n'+end.slice(0,10);
-  return {marker,message:[marker,headline,...paragraphs,stats.join(' · '),'Play Cage Grind below.'].join('\n\n')};
+  return {marker,message:[marker,headline,...paragraphs,stats.join(' · '),'Play Cage Grind at '+site].join('\n\n')};
 }
 
 export async function waitForLive(edition,request=fetch,pause=sleep){
@@ -32,7 +32,7 @@ export async function waitForLive(edition,request=fetch,pause=sleep){
   throw Error('Published edition did not appear on cagegrind.com.');
 }
 
-export async function share(token,edition,request=fetch){
+export async function share(token,edition,request=fetch,photo){
   if(!token) throw Error('Missing CAGEGRIND_PAGE_TOKEN.');
   async function call(path,body){
     let response,data;
@@ -58,9 +58,16 @@ export async function share(token,edition,request=fetch){
   const {marker,message}=formatEdition(edition);
   if(recent.data.some(p=>p.message?.includes(marker))) return 'Already shared.';
   // A timeout can mean Facebook accepted the post. Never retry POST automatically.
-  const result=await call(page.id+'/feed',new URLSearchParams({message,link:site,published:'true'}));
-  if(!/^\d+_\d+$/.test(result.id)) throw Error('Missing post ID. Inspect the Page before retrying.');
-  return 'Shared The Daily Cage https://www.facebook.com/'+result.id.replace('_','/posts/');
+  if(!photo?.length) throw Error('Missing edition artwork.');
+  const body=new FormData();
+  body.set('source',new Blob([photo],{type:'image/jpeg'}),'daily-cage.jpg');
+  body.set('caption',message);
+  body.set('published','true');
+  const result=await call(page.id+'/photos',body);
+  if(/^\d+_\d+$/.test(result.post_id))
+    return 'Shared The Daily Cage https://www.facebook.com/'+result.post_id.replace('_','/posts/');
+  if(/^\d+$/.test(result.id)) return 'Shared The Daily Cage https://www.facebook.com/photo/?fbid='+result.id;
+  throw Error('Missing photo ID. Inspect the Page before retrying.');
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
@@ -68,7 +75,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const token=process.env.CAGEGRIND_PAGE_TOKEN;
   const read=()=>JSON.parse(readFileSync('daily-cage.json','utf8'));
   if(mode==='wait') await waitForLive(read());
-  else if(mode==='post') console.log(await share(token,read()));
+  else if(mode==='post') console.log(await share(token,read(),fetch,readFileSync(process.argv[3])));
   else if(mode==='check') console.log(await share(token));
   else throw Error('Expected wait, post or check.');
 }

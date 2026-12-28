@@ -96,7 +96,10 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Wait for the matching edition on Cage Grind
-        run: node scripts/facebook.mjs wait
+        run: |
+          node scripts/facebook.mjs wait
+          npm ci --prefix scripts/social --ignore-scripts --no-audit --no-fund
+          node scripts/social/render.mjs "$RUNNER_TEMP/daily-cage.jpg"
       - name: Share The Daily Cage on Facebook
         env:
           CAGEGRIND_PAGE_TOKEN: ${{ secrets.CAGEGRIND_PAGE_TOKEN }}
@@ -105,4 +108,4 @@ jobs:
             echo "::notice::Facebook disabled until CAGEGRIND_PAGE_TOKEN is set."
             exit 0
           fi
-          node scripts/facebook.mjs post
+          node scripts/facebook.mjs post "$RUNNER_TEMP/daily-cage.jpg"
