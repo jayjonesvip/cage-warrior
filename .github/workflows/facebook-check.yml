@@ -29,10 +29,19 @@ jobs:
         env:
           CAGEGRIND_PAGE_TOKEN: ${{ secrets.CAGEGRIND_PAGE_TOKEN }}
         run: node scripts/facebook.mjs check
+      - name: Render the edition artwork
+        run: |
+          npm ci --prefix scripts/social --ignore-scripts --no-audit --no-fund
+          node scripts/social/render.mjs "$RUNNER_TEMP/daily-cage.jpg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-cage-preview
+          path: ${{ runner.temp }}/daily-cage.jpg
+          retention-days: 3
       - if: inputs.share_current
         run: node scripts/facebook.mjs wait
       - name: Share current live edition if missing
         if: inputs.share_current
         env:
           CAGEGRIND_PAGE_TOKEN: ${{ secrets.CAGEGRIND_PAGE_TOKEN }}
-        run: node scripts/facebook.mjs post
+        run: node scripts/facebook.mjs post "$RUNNER_TEMP/daily-cage.jpg"

@@ -30,3 +30,12 @@ Facebook. A Facebook failure leaves the website release intact. If a request
 times out, inspect the Page before rerunning the failed Facebook job. The job
 checks recent published messages for the dated byline and rejects editions
 older than the current cutoff.
+
+The Facebook job renders a 1200 × 1000 JPEG from the published JSON, Danny's
+portrait and the game logo. The column and game URL go in the photo caption.
+To preview without Facebook access, run these commands from the repo root.
+
+```
+npm ci --prefix scripts/social --ignore-scripts
+node scripts/social/render.mjs daily-cage.jpg
+```
