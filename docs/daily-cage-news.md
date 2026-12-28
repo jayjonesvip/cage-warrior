@@ -14,3 +14,19 @@ career/bout keys prevent retries from increasing the count. No private cloud sav
 are queried. Only authenticated aggregate RPCs are exposed; direct result-table
 access is disabled. Clearing browser storage can reset seen state or lose unsynced
 results. Cross-device dismissal is not currently synchronized.
+
+## Facebook distribution
+
+Add a Page access token for facebook.com/CageGrind with pages_read_engagement
+and pages_manage_posts as the repository Actions secret CAGEGRIND_PAGE_TOKEN.
+Removing the secret disables sharing. Never put this token in game files.
+To check identity and read access without posting, run
+`node scripts/facebook.mjs check` with the token in the process environment.
+
+Only a scheduled release on main can share an edition. After Pages serves
+the exact published JSON, the job shares the dated column, public fighter
+handles, scorecard and game link. Manual drafts and inactive days stay off
+Facebook. A Facebook failure leaves the website release intact. If a request
+times out, inspect the Page before rerunning the failed Facebook job. The job
+checks recent published messages for the dated byline and rejects editions
+older than the current cutoff.
