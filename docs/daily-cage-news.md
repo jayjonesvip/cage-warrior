@@ -23,7 +23,7 @@ Removing the secret disables sharing. Never put this token in game files.
 To check identity and read access without posting, run
 `node scripts/facebook.mjs check` with the token in the process environment.
 
-Only a scheduled release on main can share an edition. After Pages serves
+Scheduled releases on main share automatically. The Daily Cage Facebook access workflow checks access without posting by default. Select share_current on main to recover a missed live edition. After Pages serves
 the exact published JSON, the job shares the dated column, public fighter
 handles, scorecard and game link. Manual drafts and inactive days stay off
 Facebook. A Facebook failure leaves the website release intact. If a request

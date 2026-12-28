@@ -48,8 +48,8 @@ export async function share(token,edition,request=fetch){
     if(!response.ok||!data||data.error) throw Error('Facebook request rejected. Check Page access.');
     return data;
   }
-  const page=await call('me?fields=id,username');
-  if(!/^\d+$/.test(page.id)||page.username?.toLowerCase()!=='cagegrind')
+  const page=await call('me?fields=id,name');
+  if(page.id!=='1282783591581030'||page.name!=='CageGrind')
     throw Error('Expected the @CageGrind Page token.');
   const since=Math.floor(Date.now()/1000)-172800;
   const recent=await call(page.id+'/published_posts?fields=id,message&limit=100&since='+since);
@@ -60,7 +60,7 @@ export async function share(token,edition,request=fetch){
   // A timeout can mean Facebook accepted the post. Never retry POST automatically.
   const result=await call(page.id+'/feed',new URLSearchParams({message,link:site,published:'true'}));
   if(!/^\d+_\d+$/.test(result.id)) throw Error('Missing post ID. Inspect the Page before retrying.');
-  return 'Shared The Daily Cage.';
+  return 'Shared The Daily Cage https://www.facebook.com/'+result.id.replace('_','/posts/');
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

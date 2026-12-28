@@ -5,7 +5,7 @@ const cutoff=new Date();
 cutoff.setUTCHours(13,0,0,0);
 if(cutoff>Date.now()) cutoff.setUTCDate(cutoff.getUTCDate()-1);
 const edition={...require('../daily-cage.json'),end:cutoff.toISOString()};
-const page={id:'123',username:'CageGrind'};
+const page={id:'1282783591581030',name:'CageGrind'};
 function mock(...responses){
   const calls=[];
   return Object.assign(async(url,options)=>{
@@ -22,7 +22,7 @@ test('share the exact column and scorecard once per cutoff',async()=>{
   await share('test',edition,request);
   const post=request.calls[2];
   assert.equal(post.method,'POST');
-  assert.ok(post.url.endsWith('/123/feed'));
+  assert.ok(post.url.endsWith('/1282783591581030/feed'));
   assert.equal(post.body.get('link'),'https://cagegrind.com/');
   const message=post.body.get('message');
   for(const part of [edition.end.slice(0,10),edition.headline,...edition.paragraphs,edition.stats.join(' · ')])
@@ -34,7 +34,7 @@ test('share the exact column and scorecard once per cutoff',async()=>{
 
 test('wrong Page, incomplete history and expired or invalid issues fail closed',async()=>{
   const {share,formatEdition}=await api;
-  for(const request of [mock({...page,username:'PitBlend'}),mock(page,{data:[],paging:{next:'more'}}),mock(page,{})]){
+  for(const request of [mock({...page,id:'1180463418490582'}),mock(page,{data:[],paging:{next:'more'}}),mock(page,{})]){
     await assert.rejects(share('test',edition,request));
     assert.ok(request.calls.every(c=>c.method==='GET'));
   }
